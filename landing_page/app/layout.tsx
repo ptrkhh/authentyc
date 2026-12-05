@@ -8,7 +8,7 @@ import type { Metadata } from 'next';
 import { Inter, Space_Grotesk } from 'next/font/google';
 import './globals.css';
 import { Providers } from './providers';
-import { COMPANY_INFO } from '@/lib/constants';
+import { COMPANY_INFO, SITE_URL } from '@/lib/constants';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -27,7 +27,7 @@ const description =
   'Hire Indonesian virtual assistants, customer support staff and developers who passed a real work test. See their written English, a voice recording and their test results before you reach out.';
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://authentyc.ai'),
+  metadataBase: new URL(SITE_URL),
   title,
   description,
   openGraph: { title, description, siteName: COMPANY_INFO.NAME, locale: 'en_US', type: 'website' },

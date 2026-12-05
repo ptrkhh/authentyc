@@ -33,8 +33,8 @@ The advisor's full memo is the appendix. It looked at eleven directions and drop
 
 ## Where this decision adds to the memo
 
-1. **Fix production before any outreach.** The live waitlist still has the email-bombing hole fixed on branch `fix/2026-12-review`. Outreach needs a clean sender reputation, so those fixes ship first. The ChatGPT analyzer comes off the live site when the new landing page replaces it.
-2. **Revenue before a company.** Sell as the owner's sole proprietorship through a merchant of record. Indonesia's small-business turnover tax may apply: under PP 55/2022 the first IDR 500M a year is exempt and the rest is taxed at 0.5% final (confirm with an adviser). The Delaware-plus-PT structure waits until revenue passes about $10K a month or we raise money. A foreign-owned PT needs IDR 2.5B paid-up capital.
+1. **Fix production before any outreach.** Done on 2026-12-05. The security fixes (#11) and the new employer and worker pages (#12) are live, and the ChatGPT analyzer is gone.
+2. **Revenue before a company.** Sell as the owner's sole proprietorship through a merchant of record (Dodo Payments; see owner task 2). Indonesia's small-business turnover tax may apply: under PP 55/2022 the first IDR 500M a year is exempt and the rest is taxed at 0.5% final (confirm with an adviser). The Delaware-plus-PT structure waits until revenue passes about $10K a month or we raise money. A foreign-owned PT needs IDR 2.5B paid-up capital.
 3. **One fixed-fee consult with an Indonesian lawyer.** Questions:
    - Does a job-matching platform for foreign employers need a job-portal licence under Permenaker 14/2025, or the private placement-agency (LPTKS) rules?
    - Is remote work for a foreign employer outside the migrant-worker law (UU 18/2017), given that nobody moves?
@@ -49,32 +49,57 @@ The advisor's full memo is the appendix. It looked at eleven directions and drop
    - US: follow CAN-SPAM (real sender, postal address, opt-out).
    - Australia: the Spam Act needs consent. Consent is inferred only for addresses a business publishes for that role, so Australian demand comes from ads and listings first.
    - Singapore: individually written emails with an opt-out.
-5. **The four existing waitlist signups** (the live counter shows 3; see REVIEW §1) joined for the old product. Two or three are the founder and friends; one came from LinkedIn. A notice with an opt-in to the new list is drafted but not sent, because the owner has not approved it. Delete the rest when the new list launches.
-6. **The share-link canary stays disabled.** The analyzer it watches is being retired.
+5. **The four old waitlist signups** joined for the old product. Two or three are the founder and friends; one came from LinkedIn. They are not on the new list: new rows have `side` set and old rows have it empty. The notice below invites them to sign up again. It is not sent, because the owner has not approved it. If it is still unapproved on 2027-01-05, I delete the old rows without sending it.
+6. **The analyzer and its share-link canary are deleted** (#12).
 
 Kill criteria and gates are unchanged from the memo (section 4 of the appendix).
 
 ## What the owner needs to do
 
-1. Approve and fund the $1,500 cap, with ads capped at $300.
-2. Pass identity checks with a merchant of record (Paddle or Lemon Squeezy). I check first that it accepts Indonesian sellers.
-3. Approve the outward-facing actions:
-   - recruiting posts in Indonesian channels from new company accounts
-   - about 150 individually written emails from an authentyc.ai mailbox
-   - capped search ads
-4. Pay for the lawyer consult. I write the brief.
-5. Approve merging `fix/2026-12-review` into `main`. Merging deploys the security fixes.
-6. Sign the terms and privacy policy. I draft both.
+Approved on 2026-12-05: shipping code, and outreach in the company name (recruiting posts and about 150 individually written employer emails). Not approved: the budget, and the notice to old signups.
+
+1. Approve and fund the $1,500 cap, with ads capped at $300. Without it there is no judge server, no ads and no lawyer, so the developer test and Australian demand wait.
+2. Open a Dodo Payments account as an individual by mid-December. It is the only merchant of record that takes Indonesian individuals and treats hiring tools as needing review rather than banned ([acceptance policy](https://docs.dodopayments.com/miscellaneous/merchant-acceptance)). The others fail:
+   - Paddle and Polar ban job boards.
+   - Lemon Squeezy closed to new sellers on 2026-11-16.
+   - Stripe Managed Payments does not support Indonesian businesses.
+   - Stripe Indonesia does not support cross-border charges.
+   - Creem is the fallback. It bans contact databases, so our "contact access" wording is a risk there.
+
+   Steps:
+   - Email compliance@dodopayments.com first to pre-clear the category. Dodo prohibits marketplaces, so describe the product as it is: employers subscribe to search profiles of workers who opted in, nothing is scraped, and no money passes between employer and worker through us.
+   - Have a physical Indonesian photo ID for the selfie check, and an Indonesian bank or Payoneer account in the same name.
+   - The site must show pricing, terms, privacy, a refund policy and contact details. Pricing, terms, privacy and contact are live; I add the refund policy before you apply.
+   - Fees are about 4% + 40¢, plus 1.5% on non-US cards. Payouts come twice a month above a $50–100 minimum. Approval is at Dodo's discretion.
+3. Give me a sending mailbox on authentyc.ai: connect the Lark mailbox to Composio, or create one I can use. Also give a postal address for the email footer, which US law (CAN-SPAM) requires. Watch hello@authentyc.ai, because the privacy policy promises answers to data requests within 72 hours.
+4. Pay for the lawyer consult once the budget is approved. I write the brief.
+5. Read and sign off the terms and privacy policy, which are live at /terms and /privacy.
+6. Delete the unused OPENAI_API_KEY, GEMINI_API_KEY and CANARY_SECRET variables in Vercel, and revoke those keys.
 7. Review progress for 30 minutes a week.
 
 ## Next 7 days (Dec 7–13), AI work
 
-- Put the sandboxed judge (`leetvibecode/judge`) on one small server, about $10–20 a month within the cap.
-- Build a bilingual landing page on authentyc.ai to replace the current one.
+- Done early: the bilingual landing page is live, with `/` for employers and `/id` for workers.
 - Write two tests:
-  - reply to a client email and record a voice sample
-  - direct an AI coding agent to finish a task, scored by hidden tests
+  - reply to a client email and record a voice sample, which needs no server
+  - direct an AI coding agent to finish a task, scored by hidden tests that stay out of the public repos
+- Prepare the sandboxed judge (`leetvibecode/judge`) so it can go on one $10–20 a month server the day the budget is approved.
+- Draft the Indonesian recruiting posts and build the employer email list, kept out of the public repos.
 - Do not reuse the browser judge in `leetvibecode/launch`: a user can forge its scores.
+
+## Notice to old signups (drafted, not sent)
+
+> **Subject:** Your Authentyc sign-up
+>
+> Hi,
+>
+> You joined the Authentyc waitlist for a tool that analysed ChatGPT conversations. We have stopped building that tool and deleted the analyses it stored.
+>
+> Authentyc now connects companies with Indonesian remote workers who have passed a real work test: https://www.authentyc.ai for employers and https://www.authentyc.ai/id for workers.
+>
+> We have not added you to the new list. To join, sign up on either page. Otherwise we will delete your old sign-up 30 days after this email. Reply if you want it deleted sooner.
+>
+> Authentyc · hello@authentyc.ai
 
 ---
 
@@ -191,7 +216,7 @@ Scores run 1 to 5; 5 is best.
 - Any date: spending passes $1,500.
 
 **Owner tasks:**
-1. Pass identity checks once with a merchant-of-record payment provider, which sells on your behalf and handles sales tax, and link a bank account. Whether these providers accept Indonesian sellers is unverified.
+1. Pass identity checks once with a merchant-of-record payment provider, which sells on your behalf and handles sales tax, and link a bank account. Whether these providers accept Indonesian sellers is unverified. *(Checked 2026-12-05: Dodo Payments does; see "What the owner needs to do".)*
 2. Fund up to $1,500 and open an ads account capped at $300.
 3. Buy one fixed-fee consult with an Indonesian lawyer on the job-portal licence, data protection and operator registration.
 4. Approve and sign the terms and privacy policy.
