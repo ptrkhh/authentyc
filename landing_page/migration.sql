@@ -475,3 +475,41 @@ SELECT cron.schedule(
   '17 3 * * *',
   $$DELETE FROM public.rate_limits WHERE window_start < now() - interval '7 days'$$
 );
+
+-- ============================================
+-- 11. 2026-12-05: WORK TEST
+-- No RLS policies: only the server (secret key) can read these. Hidden test cases are
+-- loaded into work_tests from the private ops repo and are never committed here.
+-- ============================================
+CREATE TABLE IF NOT EXISTS work_tests (
+  task_id TEXT PRIMARY KEY,
+  fn_name TEXT NOT NULL,
+  examples JSONB NOT NULL,
+  hidden JSONB NOT NULL
+);
+
+-- One submission per worker. Deleting the lead deletes the row, but the recording at
+-- audio_path in the work-samples bucket must be removed through the Storage API.
+CREATE TABLE IF NOT EXISTS work_samples (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  waitlist_lead_id UUID NOT NULL UNIQUE REFERENCES waitlist_leads(id) ON DELETE CASCADE,
+  task_id TEXT NOT NULL,
+  display_name TEXT NOT NULL,
+  experience TEXT NOT NULL,
+  availability TEXT NOT NULL,
+  expected_pay_usd INTEGER NOT NULL,
+  answer TEXT NOT NULL,
+  tests_passed INTEGER,
+  tests_total INTEGER,
+  audio_path TEXT NOT NULL,
+  consent_version TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+ALTER TABLE work_tests ENABLE ROW LEVEL SECURITY;
+ALTER TABLE work_samples ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON work_tests, work_samples FROM anon, authenticated;
+
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES ('work-samples', 'work-samples', false, 3145728, ARRAY['audio/webm', 'audio/ogg', 'audio/mp4'])
+ON CONFLICT (id) DO NOTHING;

@@ -16,7 +16,8 @@ export function middleware(request: NextRequest) {
   response.headers.set('X-Content-Type-Options', 'nosniff');
   response.headers.set('X-Frame-Options', 'DENY');
   response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
-  response.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  // The work test records a voice message.
+  response.headers.set('Permissions-Policy', 'camera=(), microphone=(self), geolocation=()');
   response.headers.set(
     'Strict-Transport-Security',
     'max-age=63072000; includeSubDomains; preload'
@@ -33,6 +34,7 @@ export function middleware(request: NextRequest) {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https://epdjtermjtfijzmhxzoo.supabase.co",
     "font-src 'self'",
+    "media-src 'self' blob:",
     `connect-src 'self' https://epdjtermjtfijzmhxzoo.supabase.co https://us.i.posthog.com https://us.posthog.com https://api.resend.com`,
     "frame-ancestors 'none'",
     "object-src 'none'",

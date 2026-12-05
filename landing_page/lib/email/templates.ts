@@ -2,7 +2,8 @@
  * Email Templates
  *
  * Signup emails: English for employers, Bahasa Indonesia for workers.
- * No user input is interpolated, so the HTML needs no escaping.
+ * No user input is interpolated, so the HTML needs no escaping. The only variable is the
+ * work-test link, built from a UUID and a base64url signature.
  */
 
 import { COMPANY_INFO } from '@/lib/constants';
@@ -39,7 +40,16 @@ const WORKER_SCAM_WARNING =
   'dan tidak pernah menawarkan kerja yang mengharuskanmu berangkat ke luar negeri. ' +
   'Jika ada yang mengaku dari Authentyc dan meminta hal-hal itu, itu penipuan.';
 
-export function getWelcomeEmail(side: Side): Email {
+function testLinkParagraphs(testUrl: string): string[] {
+  return [
+    `<a href="${testUrl}" style="display: inline-block; background: #1a1a1a; color: #ffffff; padding: 12px 20px; border-radius: 6px; text-decoration: none; font-weight: 600;">Buka tes kerja</a>`,
+    `Jika tombolnya tidak bisa diklik, buka link ini: <a href="${testUrl}" style="word-break: break-all;">${testUrl}</a>`,
+    'Link ini khusus untukmu, jadi jangan dibagikan. Kerjakan kapan saja; tesnya hanya bisa dikirim sekali.',
+  ];
+}
+
+/** `testUrl` is the worker's work-test link; employers get none. */
+export function getWelcomeEmail(side: Side, testUrl?: string): Email {
   if (side === 'employer') {
     return {
       subject: "You're on the Authentyc early-access list",
@@ -61,9 +71,10 @@ export function getWelcomeEmail(side: Side): Email {
     html: layout(
       'id',
       [
-        'Terima kasih sudah mendaftar di Authentyc.',
-        'Mulai pertengahan Desember 2026 kami akan mengirim tes kerja ke pendaftar gelombang pertama secara bertahap: membalas email dari klien, merekam suara singkat dalam bahasa Inggris, dan untuk developer, tugas coding dengan bantuan AI. Tesnya online dan bisa dikerjakan kapan saja.',
-        'Setelah lulus, kamu mendapat profil terverifikasi yang bisa dilihat perusahaan di Singapura, Australia, dan Amerika yang mencari pekerja remote.',
+        'Terima kasih sudah mendaftar di Authentyc. Tes kerjamu sudah siap.',
+        'Asisten virtual dan customer support membalas email dari klien. Developer menyelesaikan tugas coding, boleh dengan bantuan AI. Semua merekam pesan suara singkat dalam bahasa Inggris. Waktunya sekitar 30 sampai 45 menit.',
+        ...(testUrl ? testLinkParagraphs(testUrl) : []),
+        'Setelah kamu mengirim tes, hasil kerjamu menjadi profil terverifikasi. Mulai Januari 2027, perusahaan di Singapura, Australia, dan Amerika yang mencari pekerja remote bisa melihatnya.',
         'Authentyc gratis untuk pekerja, selamanya.',
         WORKER_SCAM_WARNING,
         `Salam,<br>Tim ${COMPANY_INFO.NAME}`,
@@ -73,7 +84,7 @@ export function getWelcomeEmail(side: Side): Email {
   };
 }
 
-export function getAlreadyRegisteredEmail(side: Side): Email {
+export function getAlreadyRegisteredEmail(side: Side, testUrl?: string): Email {
   if (side === 'employer') {
     return {
       subject: "You're already on the Authentyc early-access list",
@@ -92,8 +103,8 @@ export function getAlreadyRegisteredEmail(side: Side): Email {
     html: layout(
       'id',
       [
-        'Ada yang mencoba mendaftar di Authentyc dengan alamat email ini. Kamu sudah terdaftar, jadi tidak perlu melakukan apa-apa.',
-        'Kami akan mengirim tes kerja mulai pertengahan Desember 2026.',
+        'Ada yang mencoba mendaftar di Authentyc dengan alamat email ini. Kamu sudah terdaftar, jadi tidak perlu mendaftar lagi.',
+        ...(testUrl ? ['Ini link tes kerjamu:', ...testLinkParagraphs(testUrl)] : []),
         WORKER_SCAM_WARNING,
       ],
       WORKER_FOOTER

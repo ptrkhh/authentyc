@@ -1,5 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // The QuickJS build inlines its WebAssembly in a string that the minifier breaks, so Node loads it as is.
+  serverExternalPackages: ['quickjs-emscripten-core', '@jitl/quickjs-singlefile-cjs-release-sync'],
   // Enable file watching for WSL2 (Windows filesystem mounted in Linux)
   webpack: (config) => {
     config.watchOptions = {

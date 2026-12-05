@@ -137,7 +137,7 @@ export const WORKER_COPY: Copy = {
   side: 'worker',
   switchLink: { href: '/', lang: 'en', label: 'Hiring? English site' },
   hero: {
-    eyebrow: 'Gelombang pertama · Tes dimulai pertengahan Desember 2026',
+    eyebrow: 'Gelombang pertama · Tes kerja sudah dibuka',
     title: 'Buktikan skill-mu sekali. Dapat kerja remote dari perusahaan luar negeri.',
     subtitle:
       'Kerjakan satu tes kerja online, dapatkan profil terverifikasi, lalu perusahaan di Singapura, Australia, dan Amerika bisa menghubungimu langsung. Kamu tetap bekerja dari Indonesia. Gratis untuk pekerja, selamanya.',
@@ -147,11 +147,11 @@ export const WORKER_COPY: Copy = {
     items: [
       {
         title: 'Daftar dengan email',
-        body: 'Pilih bidang kerjamu. Kami mengirim tes lewat email secara bertahap mulai pertengahan Desember 2026.',
+        body: 'Pilih bidang kerjamu. Link tes kerja langsung kami kirim ke emailmu.',
       },
       {
         title: 'Kerjakan tes kerja',
-        body: 'Asisten virtual dan customer support membalas email dari klien dan merekam pesan suara singkat dalam bahasa Inggris. Developer menyelesaikan tugas coding dengan bantuan AI.',
+        body: 'Asisten virtual dan customer support membalas email dari klien. Developer menyelesaikan tugas coding, boleh dengan bantuan AI. Semua merekam pesan suara singkat dalam bahasa Inggris.',
       },
       {
         title: 'Profilmu terverifikasi',
@@ -205,7 +205,7 @@ export const WORKER_COPY: Copy = {
   },
   form: {
     heading: 'Daftar gelombang pertama',
-    body: 'Gratis. Kami mengirim tes kerja lewat email mulai pertengahan Desember 2026.',
+    body: 'Gratis. Setelah daftar, link tes kerja langsung kami kirim ke emailmu.',
     email: 'Email',
     emailPlaceholder: 'nama@email.com',
     choose: 'Pilih salah satu',
@@ -225,7 +225,7 @@ export const WORKER_COPY: Copy = {
     submit: 'Daftar sekarang',
     submitting: 'Mendaftar…',
     success:
-      'Kamu sudah terdaftar! Kami akan mengirim tes kerja lewat email mulai pertengahan Desember 2026. Cek juga folder spam.',
+      'Kamu sudah terdaftar! Link tes kerja sudah kami kirim ke emailmu. Cek juga folder spam.',
     invalid: 'Periksa kembali isian formulir, lalu coba lagi.',
     rateLimited: 'Terlalu banyak percobaan. Coba lagi dalam satu jam.',
     error: 'Terjadi kesalahan. Coba lagi, atau kirim email ke hello@authentyc.ai.',
