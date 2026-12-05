@@ -1,203 +1,102 @@
 /**
  * Email Templates
  *
- * HTML email templates for waitlist and notifications.
+ * Signup emails: English for employers, Bahasa Indonesia for workers.
+ * No user input is interpolated, so the HTML needs no escaping.
  */
 
-import { SOCIAL_LINKS, LAUNCH_COPY, COMPANY_INFO } from '@/lib/constants';
+import { COMPANY_INFO } from '@/lib/constants';
 
-export interface WelcomeEmailData {
-  email: string;
-  waitlistPosition: number;
-  interests: string[];
+type Side = 'employer' | 'worker';
+
+interface Email {
+  subject: string;
+  html: string;
 }
 
-/**
- * Welcome email template for new waitlist signups
- */
-export function getWelcomeEmailHTML(data: WelcomeEmailData): string {
-  const interestLabels: Record<string, string> = {
-    hiring_recruiter: 'hiring/recruiting',
-    hiring_jobseeker: 'job seeking',
-    dating: 'dating',
-    cofounder: 'co-founder matching',
-    mastermind: 'mastermind groups',
-    other: 'exploring Authentyc',
-  };
+function layout(lang: 'en' | 'id', paragraphs: string[], footer: string): string {
+  return `<!DOCTYPE html>
+<html lang="${lang}">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
+<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #1a1a1a; max-width: 600px; margin: 0 auto; padding: 20px;">
+  <p style="font-size: 20px; font-weight: 700; margin: 0 0 24px;">${COMPANY_INFO.NAME}</p>
+  ${paragraphs.map((p) => `<p>${p}</p>`).join('\n  ')}
+  <p style="border-top: 1px solid #e5e7eb; padding-top: 16px; margin-top: 32px; font-size: 13px; color: #6b7280;">${footer}</p>
+</body>
+</html>`;
+}
 
-  // Format multiple interests into a readable string
-  const interestTexts = data.interests.map(i => interestLabels[i] || 'our platform');
-  let interestText: string;
+const EMPLOYER_FOOTER =
+  'You received this because you joined the Authentyc early-access list at authentyc.ai. ' +
+  'To be removed and have your data deleted, reply with "remove".';
 
-  if (interestTexts.length === 1) {
-    interestText = interestTexts[0];
-  } else if (interestTexts.length === 2) {
-    interestText = `${interestTexts[0]} and ${interestTexts[1]}`;
-  } else {
-    const last = interestTexts[interestTexts.length - 1];
-    const rest = interestTexts.slice(0, -1).join(', ');
-    interestText = `${rest}, and ${last}`;
+const WORKER_FOOTER =
+  'Kamu menerima email ini karena mendaftar di authentyc.ai. ' +
+  'Untuk berhenti menerima email dan menghapus datamu, balas email ini dengan kata "hapus".';
+
+const WORKER_SCAM_WARNING =
+  '<strong>Penting:</strong> Authentyc tidak pernah meminta biaya, deposit, atau data rekening, ' +
+  'dan tidak pernah menawarkan kerja yang mengharuskanmu berangkat ke luar negeri. ' +
+  'Jika ada yang mengaku dari Authentyc dan meminta hal-hal itu, itu penipuan.';
+
+export function getWelcomeEmail(side: Side): Email {
+  if (side === 'employer') {
+    return {
+      subject: "You're on the Authentyc early-access list",
+      html: layout(
+        'en',
+        [
+          'Thanks for joining Authentyc.',
+          'We are testing our first cohort of Indonesian remote workers now: virtual assistants, customer support staff and developers who work with AI coding tools. Each one takes a real work test, and you will see their written English, a voice recording and their results before you contact anyone.',
+          'Early-access employers get the first verified profiles in January 2027. We will email you then.',
+          'One question, if you have a minute: which role are you hiring for, and roughly when? Just reply to this email.',
+          `— The ${COMPANY_INFO.NAME} team`,
+        ],
+        EMPLOYER_FOOTER
+      ),
+    };
   }
-
-  return `
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Welcome to Authentyc</title>
-  <style>
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
-      line-height: 1.6;
-      color: #1a1a1a;
-      max-width: 600px;
-      margin: 0 auto;
-      padding: 20px;
-    }
-    .header {
-      text-align: center;
-      padding: 20px 0;
-      border-bottom: 1px solid #e5e7eb;
-    }
-    .content {
-      padding: 30px 0;
-    }
-    .position {
-      font-size: 24px;
-      font-weight: 700;
-      color: #2D3FE5;
-      margin: 20px 0;
-    }
-    .footer {
-      border-top: 1px solid #e5e7eb;
-      padding: 20px 0;
-      font-size: 14px;
-      color: #6b7280;
-      text-align: center;
-    }
-    a {
-      color: #2D3FE5;
-      text-decoration: none;
-    }
-  </style>
-</head>
-<body>
-  <div class="header">
-    <h1>Authentyc</h1>
-  </div>
-
-  <div class="content">
-    <h2>Welcome to Authentyc [#${data.waitlistPosition} on the waitlist]</h2>
-
-    <p>Hi there,</p>
-
-    <p class="position">You're officially on the Authentyc waitlist (#${data.waitlistPosition}).</p>
-
-    <p>We're building a new way to match people based on authentic compatibility—not curated profiles or rehearsed answers.</p>
-
-    <p><strong>Here's what happens next:</strong></p>
-    <ul>
-      <li>We'll email you when we launch invite-only access (${LAUNCH_COPY.SHORT})</li>
-      <li>You'll get first access to ${interestText}</li>
-      <li>We might reach out for early feedback (optional, with perks)</li>
-    </ul>
-
-    <p><strong>In the meantime, you can:</strong></p>
-    <ul>
-      <li>Follow our journey on Twitter <a href="${SOCIAL_LINKS.TWITTER}">@authentyc_ai</a></li>
-<li>Share with friends who'd benefit from authentic matching</li>
-    </ul>
-
-    <p>Questions? Just reply to this email.</p>
-
-    <p>— The Authentyc Team</p>
-
-    <p style="font-size: 14px; color: #6b7280; margin-top: 30px;">
-      P.S. We're testing multiple categories (hiring, dating, founder matching, and more) to identify which provides the strongest signal. Your preferences help us decide which to launch first. Hit reply if you have thoughts!
-    </p>
-  </div>
-
-  <div class="footer">
-    <p>© ${COMPANY_INFO.YEAR} ${COMPANY_INFO.LEGAL_NAME}</p>
-<p>
-      <a href="https://authentyc.ai/privacy">Privacy Policy</a> |
-      <a href="https://authentyc.ai/terms">Terms of Service</a>
-    </p>
-  </div>
-</body>
-</html>
-  `.trim();
+  return {
+    subject: 'Kamu sudah terdaftar di Authentyc',
+    html: layout(
+      'id',
+      [
+        'Terima kasih sudah mendaftar di Authentyc.',
+        'Mulai pertengahan Desember 2026 kami akan mengirim tes kerja ke pendaftar gelombang pertama secara bertahap: membalas email dari klien, merekam suara singkat dalam bahasa Inggris, dan untuk developer, tugas coding dengan bantuan AI. Tesnya online dan bisa dikerjakan kapan saja.',
+        'Setelah lulus, kamu mendapat profil terverifikasi yang bisa dilihat perusahaan di Singapura, Australia, dan Amerika yang mencari pekerja remote.',
+        'Authentyc gratis untuk pekerja, selamanya.',
+        WORKER_SCAM_WARNING,
+        `Salam,<br>Tim ${COMPANY_INFO.NAME}`,
+      ],
+      WORKER_FOOTER
+    ),
+  };
 }
 
-/**
- * Email template for duplicate waitlist signup attempts
- */
-export function getAlreadyOnWaitlistEmailHTML(): string {
-  return `
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>You're already on the Authentyc waitlist</title>
-  <style>
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
-      line-height: 1.6;
-      color: #1a1a1a;
-      max-width: 600px;
-      margin: 0 auto;
-      padding: 20px;
-    }
-    .header {
-      text-align: center;
-      padding: 20px 0;
-      border-bottom: 1px solid #e5e7eb;
-    }
-    .content {
-      padding: 30px 0;
-    }
-    .footer {
-      border-top: 1px solid #e5e7eb;
-      padding: 20px 0;
-      font-size: 14px;
-      color: #6b7280;
-      text-align: center;
-    }
-    a {
-      color: #2D3FE5;
-      text-decoration: none;
-    }
-  </style>
-</head>
-<body>
-  <div class="header">
-    <h1>Authentyc</h1>
-  </div>
-
-  <div class="content">
-    <p>Hi there,</p>
-
-    <p>It looks like you tried to join the Authentyc waitlist again — good news, <strong>you're already on it!</strong></p>
-
-    <p>We have your spot saved. We'll email you as soon as we launch invite-only access in ${LAUNCH_COPY.SHORT}.</p>
-
-    <p>In the meantime, follow our journey on <a href="${SOCIAL_LINKS.TWITTER}">Twitter</a> or <a href="${SOCIAL_LINKS.LINKEDIN}">LinkedIn</a>.</p>
-
-    <p>Questions? Just reply to this email.</p>
-
-    <p>— The Authentyc Team</p>
-  </div>
-
-  <div class="footer">
-    <p>&copy; ${COMPANY_INFO.YEAR} ${COMPANY_INFO.LEGAL_NAME}</p>
-    <p>
-      <a href="https://authentyc.ai/privacy">Privacy Policy</a> |
-      <a href="https://authentyc.ai/terms">Terms of Service</a>
-    </p>
-  </div>
-</body>
-</html>
-  `.trim();
+export function getAlreadyRegisteredEmail(side: Side): Email {
+  if (side === 'employer') {
+    return {
+      subject: "You're already on the Authentyc early-access list",
+      html: layout(
+        'en',
+        [
+          'Someone (probably you) tried to join the Authentyc early-access list with this address. You are already on it, so there is nothing to do.',
+          'We will email you when the first verified profiles are ready in January 2027.',
+        ],
+        EMPLOYER_FOOTER
+      ),
+    };
+  }
+  return {
+    subject: 'Kamu sudah terdaftar di Authentyc',
+    html: layout(
+      'id',
+      [
+        'Ada yang mencoba mendaftar di Authentyc dengan alamat email ini. Kamu sudah terdaftar, jadi tidak perlu melakukan apa-apa.',
+        'Kami akan mengirim tes kerja mulai pertengahan Desember 2026.',
+        WORKER_SCAM_WARNING,
+      ],
+      WORKER_FOOTER
+    ),
+  };
 }

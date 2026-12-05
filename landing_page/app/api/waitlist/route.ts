@@ -2,14 +2,15 @@
  * Waitlist API Route
  *
  * POST /api/waitlist
- * Handles waitlist signups and sends welcome email.
+ * Waitlist signups for employers (English page) and workers (Indonesian page); sends a welcome email.
  */
 
 import { NextRequest, NextResponse } from 'next/server';
 import { waitlistSchema, MAX_BODY_SIZE } from '@/lib/utils/validation';
 import { supabaseServer } from '@/lib/supabase/server';
 import { sendEmail } from '@/lib/email/resend';
-import { getWelcomeEmailHTML, getAlreadyOnWaitlistEmailHTML } from '@/lib/email/templates';
+import { getWelcomeEmail, getAlreadyRegisteredEmail } from '@/lib/email/templates';
+import { CONSENT_VERSION } from '@/lib/constants';
 import { checkRateLimit, getClientIP } from '@/lib/utils/ratelimit';
 
 const SUCCESS = { success: true, message: 'Successfully joined waitlist' };
@@ -28,8 +29,7 @@ async function sendTrackedEmail(job: {
   waitlist_lead_id?: string;
   email_type: 'welcome' | 'reminder';
   to: string;
-  subject: string;
-  html: string;
+  email: { subject: string; html: string };
 }) {
   const id = crypto.randomUUID();
   await supabaseServer.from('email_jobs').insert({
@@ -39,7 +39,7 @@ async function sendTrackedEmail(job: {
     recipient_email: job.to,
     status: 'queued',
   });
-  const result = await sendEmail({ to: job.to, subject: job.subject, html: job.html });
+  const result = await sendEmail({ to: job.to, ...job.email });
   if (!result.success) console.error(`[waitlist] ${job.email_type} email failed:`, result.error);
   // email_jobs has no error_message column; the error is in the log line above.
   await supabaseServer
@@ -82,11 +82,16 @@ export async function POST(request: NextRequest) {
     const referrer = request.headers.get('referer');
     const user_agent = request.headers.get('user-agent');
 
-    // Insert into database
+    // Insert into database. `interests` is a legacy NOT NULL column from the old product.
     const { data: lead, error } = await supabaseServer
       .from('waitlist_leads')
       .insert({
-        ...data,
+        email: data.email,
+        side: data.side,
+        job_role: data.job_role,
+        country: data.side === 'employer' ? data.country : null,
+        interests: [],
+        consent_version: CONSENT_VERSION,
         utm_source,
         utm_medium,
         utm_campaign,
@@ -103,13 +108,12 @@ export async function POST(request: NextRequest) {
           await sendTrackedEmail({
             email_type: 'reminder',
             to: data.email,
-            subject: "You're already on the Authentyc waitlist",
-            html: getAlreadyOnWaitlistEmailHTML(),
+            email: getAlreadyRegisteredEmail(data.side),
           });
         }
         return NextResponse.json(SUCCESS);
       }
-      // Check constraint violations (e.g., invalid has_ai_history value)
+      // Check constraint violations (e.g., invalid side value)
       if (error.code === '23514') {
         console.error('[waitlist] Database constraint violation');
         return NextResponse.json(
@@ -120,18 +124,13 @@ export async function POST(request: NextRequest) {
       throw error;
     }
 
-    // Welcome email (max 1 email per 24 hours per recipient). The position goes in the email only.
+    // Welcome email (max 1 email per 24 hours per recipient).
     if (process.env.RESEND_API_KEY && !(await emailedInLastDay(data.email))) {
-      const { data: positionData } = await supabaseServer.rpc('get_waitlist_position', {
-        lead_id: lead.id,
-      });
-      const position = positionData || 1;
       await sendTrackedEmail({
         waitlist_lead_id: lead.id,
         email_type: 'welcome',
         to: data.email,
-        subject: `Welcome to Authentyc [#${position} on the waitlist]`,
-        html: getWelcomeEmailHTML({ email: data.email, waitlistPosition: position, interests: data.interests }),
+        email: getWelcomeEmail(data.side),
       });
     }
 

@@ -22,58 +22,17 @@ const spaceGrotesk = Space_Grotesk({
   variable: '--font-space-grotesk',
 });
 
+const title = 'Authentyc: Indonesian remote talent with proven skills';
+const description =
+  'Hire Indonesian virtual assistants, customer support staff and developers who passed a real work test. See their written English, a voice recording and their test results before you reach out.';
+
 export const metadata: Metadata = {
   metadataBase: new URL('https://authentyc.ai'),
-  title: `${COMPANY_INFO.NAME} - ${COMPANY_INFO.TAGLINE.replace('.', ', not who they claim to be')}`,
-  description:
-    'AI conversation analysis reveals authentic compatibility for hiring, dating, and co-founder matching. See how people really think before you commit.',
-  keywords: [
-    'AI matching',
-    'personality analysis',
-    'ChatGPT analysis',
-    'hiring',
-    'dating',
-    'co-founder matching',
-    'founder compatibility',
-    'authentic compatibility',
-  ],
-  authors: [{ name: 'Authentyc AI, Inc.' }],
-  openGraph: {
-    title: 'Authentyc - Authentic Compatibility Matching',
-    description:
-      'Stop guessing. Start knowing. We analyze AI conversations to reveal real personality, capability, and compatibility.',
-    url: 'https://authentyc.ai',
-    siteName: 'Authentyc',
-    images: [
-      {
-        url: 'https://epdjtermjtfijzmhxzoo.supabase.co/storage/v1/object/public/Public/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: `${COMPANY_INFO.NAME} - ${COMPANY_INFO.TAGLINE}`,
-      },
-    ],
-    locale: 'en_US',
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Authentyc - Authentic Compatibility Matching',
-    description:
-      'Stop guessing. Start knowing. We analyze AI conversations to reveal real personality, capability, and compatibility.',
-    images: ['https://epdjtermjtfijzmhxzoo.supabase.co/storage/v1/object/public/Public/og-image.jpg'],
-    creator: '@authentyc_ai',
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      'max-video-preview': -1,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
-    },
-  },
+  title,
+  description,
+  openGraph: { title, description, siteName: COMPANY_INFO.NAME, locale: 'en_US', type: 'website' },
+  twitter: { card: 'summary_large_image', title, description },
+  robots: { index: true, follow: true },
   icons: {
     icon: '/favicon.ico',
     apple: '/apple-touch-icon.png',
