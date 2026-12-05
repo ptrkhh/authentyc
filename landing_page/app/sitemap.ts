@@ -5,9 +5,10 @@
  */
 
 import { MetadataRoute } from 'next';
+import { SITE_URL } from '@/lib/constants';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://authentyc.ai';
+  const baseUrl = SITE_URL;
 
   return [
     {
