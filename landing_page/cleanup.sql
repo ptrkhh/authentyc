@@ -20,6 +20,8 @@ DROP POLICY IF EXISTS "Service role full access" ON rate_limits;
 DROP POLICY IF EXISTS "Service role full access" ON email_jobs;
 
 -- Drop tables in correct order (respect foreign key constraints)
+DROP TABLE IF EXISTS work_samples CASCADE;
+DROP TABLE IF EXISTS work_tests CASCADE;
 DROP TABLE IF EXISTS email_jobs CASCADE;
 DROP TABLE IF EXISTS rate_limits CASCADE;
 DROP TABLE IF EXISTS chat_analyses CASCADE;

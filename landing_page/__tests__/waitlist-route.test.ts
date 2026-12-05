@@ -8,6 +8,8 @@ import { NextRequest } from 'next/server';
 const inserts: { table: string; row: Record<string, unknown> }[] = [];
 let leadInsertError: { code: string } | null = null;
 let emailsToday = 0;
+let existingSide = 'worker';
+const EXISTING_ID = '6f1c1d1e-0000-4000-8000-000000000001';
 
 jest.mock('../lib/utils/ratelimit', () => ({
   getClientIP: () => '203.0.113.1',
@@ -27,6 +29,7 @@ jest.mock('../lib/supabase/server', () => {
       update: () => q,
       eq: () => q,
       gte: async () => ({ count: emailsToday }),
+      maybeSingle: async () => ({ data: { id: EXISTING_ID, side: existingSide }, error: null }),
       single: async () =>
         table === 'waitlist_leads' && leadInsertError
           ? { data: null, error: leadInsertError }
@@ -57,7 +60,9 @@ beforeEach(() => {
   inserts.length = 0;
   leadInsertError = null;
   emailsToday = 0;
+  existingSide = 'worker';
   process.env.RESEND_API_KEY = 'test';
+  process.env.WORKTEST_SECRET = 'test-secret';
   (sendEmail as jest.Mock).mockClear();
 });
 
@@ -116,4 +121,27 @@ it.each([
   expect(response.status).toBe(400);
   expect(inserts).toHaveLength(0);
   expect(sendEmail).not.toHaveBeenCalled();
+});
+
+const sentHtml = () => (sendEmail as jest.Mock).mock.calls[0][0].html as string;
+
+it("puts a new worker's test link in the welcome email", async () => {
+  await signup('w@example.com');
+  expect(sentHtml()).toContain('https://www.authentyc.ai/id/tes/lead-1.');
+});
+
+it('sends a registered worker their test link again', async () => {
+  leadInsertError = { code: '23505' };
+  await signup('w@example.com');
+  expect(sentHtml()).toContain(`/id/tes/${EXISTING_ID}.`);
+});
+
+it('sends no test link to employers', async () => {
+  await post({ side: 'employer', email: 'boss@example.com', job_role: 'developer', country: 'US', consent: true });
+  expect(sentHtml()).not.toContain('/id/tes/');
+  leadInsertError = { code: '23505' };
+  existingSide = 'employer';
+  (sendEmail as jest.Mock).mockClear();
+  await signup('boss@example.com');
+  expect(sentHtml()).not.toContain('/id/tes/');
 });

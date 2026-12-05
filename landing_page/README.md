@@ -33,7 +33,7 @@ Without `RESEND_API_KEY` the API stores signups but sends no email.
 
 ## Database
 
-The schema is in `migration.sql`. Section 10 (2026-12-05) adds the `side`, `job_role`, `country` and `consent_version` columns. It also schedules the pg_cron job `purge-rate-limits`, which deletes IP-address rows after 7 days, as the privacy policy promises.
+The schema is in `migration.sql`. Section 10 (2026-12-05) adds the `side`, `job_role`, `country` and `consent_version` columns. It also schedules the pg_cron job `purge-rate-limits`, which deletes IP-address rows after 7 days, as the privacy policy promises. Section 11 adds the work test: `work_tests` (hidden test cases, loaded from the private ops repo) and `work_samples`, plus the private `work-samples` storage bucket for voice recordings. To delete a worker, delete their `waitlist_leads` row (this also deletes their `work_samples` row), then remove their `<lead id>.*` file from the bucket through the Storage API.
 
 Apply new sections to production before deploying code that needs them.
 

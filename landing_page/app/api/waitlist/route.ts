@@ -12,6 +12,7 @@ import { sendEmail } from '@/lib/email/resend';
 import { getWelcomeEmail, getAlreadyRegisteredEmail } from '@/lib/email/templates';
 import { CONSENT_VERSION } from '@/lib/constants';
 import { checkRateLimit, getClientIP } from '@/lib/utils/ratelimit';
+import { testUrl } from '@/lib/worktest/token';
 
 const SUCCESS = { success: true, message: 'Successfully joined waitlist' };
 
@@ -105,10 +106,17 @@ export async function POST(request: NextRequest) {
       // Duplicate email: answer exactly like a new signup so the response can't reveal who is registered.
       if (error.code === '23505') {
         if (process.env.RESEND_API_KEY && !(await emailedInLastDay(data.email))) {
+          // A registered worker gets their test link again; it is the same link as before.
+          const { data: existing } = await supabaseServer
+            .from('waitlist_leads')
+            .select('id, side')
+            .eq('email', data.email)
+            .maybeSingle();
           await sendTrackedEmail({
+            waitlist_lead_id: existing?.id,
             email_type: 'reminder',
             to: data.email,
-            email: getAlreadyRegisteredEmail(data.side),
+            email: getAlreadyRegisteredEmail(data.side, existing?.side === 'worker' ? testUrl(existing.id) : undefined),
           });
         }
         return NextResponse.json(SUCCESS);
@@ -130,7 +138,7 @@ export async function POST(request: NextRequest) {
         waitlist_lead_id: lead.id,
         email_type: 'welcome',
         to: data.email,
-        email: getWelcomeEmail(data.side),
+        email: getWelcomeEmail(data.side, data.side === 'worker' ? testUrl(lead.id) : undefined),
       });
     }
 
