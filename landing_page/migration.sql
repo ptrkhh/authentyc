@@ -457,3 +457,21 @@ BEGIN
   RETURN lead_interests @> jsonb_build_array(interest_value);
 END;
 $$ LANGUAGE plpgsql IMMUTABLE;
+
+-- ============================================
+-- 10. 2026-12-05: EMPLOYER / WORKER WAITLIST
+-- Additive, so it can run before the new code deploys. Leads from the old product keep side = NULL.
+-- ============================================
+ALTER TABLE waitlist_leads
+  ADD COLUMN IF NOT EXISTS side TEXT CHECK (side IN ('employer', 'worker')),
+  ADD COLUMN IF NOT EXISTS job_role TEXT,
+  ADD COLUMN IF NOT EXISTS country TEXT,
+  ADD COLUMN IF NOT EXISTS consent_version TEXT;
+
+-- The privacy policy promises that rate-limit rows (IP addresses) are deleted after 7 days.
+CREATE EXTENSION IF NOT EXISTS pg_cron WITH SCHEMA pg_catalog;
+SELECT cron.schedule(
+  'purge-rate-limits',
+  '17 3 * * *',
+  $$DELETE FROM public.rate_limits WHERE window_start < now() - interval '7 days'$$
+);

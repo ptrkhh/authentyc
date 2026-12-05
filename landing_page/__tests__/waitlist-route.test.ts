@@ -35,23 +35,23 @@ jest.mock('../lib/supabase/server', () => {
     };
     return q;
   };
-  return {
-    supabaseServer: { from: query, rpc: async () => ({ data: 7 }) },
-  };
+  return { supabaseServer: { from: query } };
 });
 
 import { POST } from '@/app/api/waitlist/route';
 import { sendEmail } from '@/lib/email/resend';
 
-function signup(email: string) {
+function post(body: Record<string, unknown>) {
   return POST(
     new NextRequest('https://www.authentyc.ai/api/waitlist', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ email, interests: ['dating'] }),
+      body: JSON.stringify(body),
     })
   );
 }
+
+const signup = (email: string) => post({ side: 'worker', email, job_role: 'developer', consent: true });
 
 beforeEach(() => {
   inserts.length = 0;
@@ -92,4 +92,28 @@ it('stores emails lowercased so case variants are the same lead', async () => {
     table: 'waitlist_leads',
     row: expect.objectContaining({ email: 'mixed@example.com' }),
   });
+});
+
+it('stores the employer country and the policy version, but not the consent flag', async () => {
+  await post({ side: 'employer', email: 'boss@example.com', job_role: 'customer_support', country: 'SG', consent: true });
+  const row = inserts[0].row;
+  expect(row).toMatchObject({ side: 'employer', job_role: 'customer_support', country: 'SG', consent_version: '2026-12-05' });
+  expect(row).not.toHaveProperty('consent');
+});
+
+it('stores no country for a worker even if one is sent', async () => {
+  await post({ side: 'worker', email: 'w@example.com', job_role: 'developer', country: 'SG', consent: true });
+  expect(inserts[0].row).toMatchObject({ side: 'worker', country: null });
+});
+
+it.each([
+  ['no consent', { side: 'worker', email: 'a@example.com', job_role: 'developer', consent: false }],
+  ['an unknown side', { side: 'agency', email: 'a@example.com', job_role: 'developer', consent: true }],
+  ['an employer without a country', { side: 'employer', email: 'a@example.com', job_role: 'developer', consent: true }],
+  ['an EU employer', { side: 'employer', email: 'a@example.com', job_role: 'developer', country: 'DE', consent: true }],
+])('rejects %s without storing or emailing', async (_, body) => {
+  const response = await post(body);
+  expect(response.status).toBe(400);
+  expect(inserts).toHaveLength(0);
+  expect(sendEmail).not.toHaveBeenCalled();
 });
