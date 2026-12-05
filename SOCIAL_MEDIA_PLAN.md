@@ -1,5 +1,7 @@
   # Social Media Strategy & Content Plan for Authentyc
 
+> **Superseded 2026-12-05.** Every "Q1 2026" launch date below has passed and the product is pivoting (see [PIVOT_MEMO_2026-12.md](PIVOT_MEMO_2026-12.md)). Do not post this copy.
+
   > **Note:** Ensure all launch dates ("Q1 2026") align with `LAUNCH_COPY` in `landing_page/lib/constants/index.ts`.
 
   ## Strategic Decision: Waitlist vs. Awareness

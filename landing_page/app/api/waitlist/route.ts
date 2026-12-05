@@ -12,6 +12,46 @@ import { sendEmail } from '@/lib/email/resend';
 import { getWelcomeEmailHTML, getAlreadyOnWaitlistEmailHTML } from '@/lib/email/templates';
 import { checkRateLimit, getClientIP } from '@/lib/utils/ratelimit';
 
+const SUCCESS = { success: true, message: 'Successfully joined waitlist' };
+
+async function emailedInLastDay(email: string): Promise<boolean> {
+  const { count } = await supabaseServer
+    .from('email_jobs')
+    .select('*', { count: 'exact', head: true })
+    .eq('recipient_email', email)
+    .gte('created_at', new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString());
+  return (count ?? 0) >= 1;
+}
+
+/** Sends one email and records it in email_jobs, so emailedInLastDay counts every send. */
+async function sendTrackedEmail(job: {
+  waitlist_lead_id?: string;
+  email_type: 'welcome' | 'reminder';
+  to: string;
+  subject: string;
+  html: string;
+}) {
+  const id = crypto.randomUUID();
+  await supabaseServer.from('email_jobs').insert({
+    id,
+    waitlist_lead_id: job.waitlist_lead_id ?? null,
+    email_type: job.email_type,
+    recipient_email: job.to,
+    status: 'queued',
+  });
+  const result = await sendEmail({ to: job.to, subject: job.subject, html: job.html });
+  if (!result.success) console.error(`[waitlist] ${job.email_type} email failed:`, result.error);
+  // email_jobs has no error_message column; the error is in the log line above.
+  await supabaseServer
+    .from('email_jobs')
+    .update({
+      status: result.success ? 'sent' : 'failed',
+      resend_email_id: result.emailId || null,
+      sent_at: result.success ? new Date().toISOString() : null,
+    })
+    .eq('id', id);
+}
+
 export async function POST(request: NextRequest) {
   try {
     // Enforce body size limit
@@ -57,35 +97,17 @@ export async function POST(request: NextRequest) {
       .single();
 
     if (error) {
-      // Return same response for duplicate emails to prevent email enumeration.
-      // Send differentiated feedback via email only.
+      // Duplicate email: answer exactly like a new signup so the response can't reveal who is registered.
       if (error.code === '23505') {
-        if (process.env.RESEND_API_KEY) {
-          // Check email rate limit before sending duplicate notification
-          const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-          const { count: recentEmailCount } = await supabaseServer
-            .from('email_jobs')
-            .select('*', { count: 'exact', head: true })
-            .eq('recipient_email', data.email)
-            .gte('created_at', oneDayAgo);
-
-          if ((recentEmailCount ?? 0) < 1) {
-            try {
-              await sendEmail({
-                to: data.email,
-                subject: "You're already on the Authentyc waitlist",
-                html: getAlreadyOnWaitlistEmailHTML(),
-              });
-            } catch (emailError) {
-              console.error('[waitlist] Duplicate notification email error:', emailError);
-            }
-          }
+        if (process.env.RESEND_API_KEY && !(await emailedInLastDay(data.email))) {
+          await sendTrackedEmail({
+            email_type: 'reminder',
+            to: data.email,
+            subject: "You're already on the Authentyc waitlist",
+            html: getAlreadyOnWaitlistEmailHTML(),
+          });
         }
-
-        return NextResponse.json({
-          success: true,
-          message: 'Successfully joined waitlist',
-        });
+        return NextResponse.json(SUCCESS);
       }
       // Check constraint violations (e.g., invalid has_ai_history value)
       if (error.code === '23514') {
@@ -98,86 +120,22 @@ export async function POST(request: NextRequest) {
       throw error;
     }
 
-    // Get waitlist position
-    const { data: positionData } = await supabaseServer.rpc('get_waitlist_position', {
-      lead_id: lead.id,
-    });
-    const position = positionData || 1;
-
-    // Check email rate limit: max 1 email per 24 hours per recipient
-    if (process.env.RESEND_API_KEY) {
-      const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-      const { count: recentEmailCount } = await supabaseServer
-        .from('email_jobs')
-        .select('*', { count: 'exact', head: true })
-        .eq('recipient_email', data.email)
-        .gte('created_at', oneDayAgo);
-
-      if ((recentEmailCount ?? 0) >= 1) {
-        // Skip email but still return success
-        return NextResponse.json({
-          success: true,
-          message: 'Successfully joined waitlist',
-          position,
-        });
-      }
-    }
-
-    // Send welcome email via Resend with job tracking
-    if (process.env.RESEND_API_KEY) {
-      const emailJobId = crypto.randomUUID();
-      const emailSubject = `Welcome to Authentyc [#${position} on the waitlist]`;
-      const emailHtml = getWelcomeEmailHTML({
-        email: data.email,
-        waitlistPosition: position,
-        interests: data.interests,
+    // Welcome email (max 1 email per 24 hours per recipient). The position goes in the email only.
+    if (process.env.RESEND_API_KEY && !(await emailedInLastDay(data.email))) {
+      const { data: positionData } = await supabaseServer.rpc('get_waitlist_position', {
+        lead_id: lead.id,
       });
-
-      await supabaseServer.from('email_jobs').insert({
-        id: emailJobId,
+      const position = positionData || 1;
+      await sendTrackedEmail({
         waitlist_lead_id: lead.id,
         email_type: 'welcome',
-        recipient_email: data.email,
-        status: 'queued',
+        to: data.email,
+        subject: `Welcome to Authentyc [#${position} on the waitlist]`,
+        html: getWelcomeEmailHTML({ email: data.email, waitlistPosition: position, interests: data.interests }),
       });
-
-      try {
-        const emailResult = await sendEmail({
-          to: data.email,
-          subject: emailSubject,
-          html: emailHtml,
-        });
-
-        await supabaseServer
-          .from('email_jobs')
-          .update({
-            status: emailResult.success ? 'sent' : 'failed',
-            resend_email_id: emailResult.emailId || null,
-            sent_at: emailResult.success ? new Date().toISOString() : null,
-            error_message: emailResult.success ? null : emailResult.error,
-          })
-          .eq('id', emailJobId);
-
-        if (!emailResult.success) {
-          console.error('[waitlist] Email sending failed:', emailResult.error);
-        }
-      } catch (emailError: unknown) {
-        console.error('[waitlist] Email error:', emailError);
-        await supabaseServer
-          .from('email_jobs')
-          .update({
-            status: 'failed',
-            error_message: emailError instanceof Error ? emailError.message : String(emailError),
-          })
-          .eq('id', emailJobId);
-      }
     }
 
-    return NextResponse.json({
-      success: true,
-      message: 'Successfully joined waitlist',
-      position,
-    });
+    return NextResponse.json(SUCCESS);
   } catch (error: unknown) {
     console.error('Waitlist error:', error);
 

@@ -1,5 +1,7 @@
 # Master Legal Plan: Authentyc.AI - Indonesia-Based, Globally-Focused
 
+> **Reviewed 2026-12-05.** Facts and assumptions were checked against current sources; inline fixes are marked *(corrected 2026-12)*. Full findings: [REVIEW_2026-12.md](REVIEW_2026-12.md). Decision on direction: [PIVOT_MEMO_2026-12.md](PIVOT_MEMO_2026-12.md). Legal and tax figures are a starting point, not advice: confirm each with an Indonesian notary or tax adviser and a US CPA before acting.
+
 ## Overview: Dual-Entity Structure
 
 **The Setup**: Two legal entities working together
@@ -65,7 +67,7 @@
 - Handles local compliance (BPJS, tax withholding, labor law)
 
 **Setup Requirements**:
-1. **Capital**: Minimum IDR 50M (~$3,300) paid-up capital
+1. **Capital** *(corrected 2026-12)*: a PT owned only by Indonesians (Option A) has had no fixed minimum since PP 8/2021; the founders set it. Once any shareholder is foreign, including the US Corp in Option B, it is a PT PMA: planned investment above IDR 10B per business line (KBLI) per location, and paid-up capital of IDR 2.5B since BKPM Reg. 5/2025 (was IDR 10B; source: UNCTAD Investment Policy Monitor). Confirm with a notary.
 2. **Directors**: Minimum 1 director (can be foreigner)
 3. **Shareholders**: Minimum 2 shareholders
    - Option A: Founder + trusted person (family/friend) with minority stake
@@ -128,7 +130,7 @@
 - Create option pool (10-15% for future employees)
 
 **Annual Compliance**:
-- Delaware annual franchise tax ($400-500/year minimum)
+- Delaware annual franchise tax: $400 minimum plus the $50 annual report fee, but only if you file with the Assumed Par Value Capital method. Delaware's default invoice uses the Authorized Shares method, which bills about $85K for 10M authorized shares *(corrected 2026-12)*
 - Annual report filing
 - Board meetings (quarterly recommended, annual required)
 - Corporate record keeping
@@ -200,11 +202,13 @@ Result:
 **Template Language** (from service agreement):
 > "All intellectual property created by PT in performance of services shall be deemed work-made-for-hire owned exclusively by US Corp. To the extent any IP is not work-made-for-hire, PT hereby irrevocably assigns all right, title, and interest to US Corp."
 
+*(corrected 2026-12: under US law "work made for hire" covers employees' work and nine listed kinds of commissioned work. Software made by a contractor such as the PT is not one of them, so the assignment sentence is what transfers the IP; keep it. Under Indonesia's Copyright Law (UU 28/2014, Art. 36) the person who makes a work owns it unless agreed otherwise, so every PT employment contract must assign IP to the PT in writing.)*
+
 ### Employment Structure
 
 **Indonesian Employees** (Engineering, Ops):
 - Employed by PT
-- Indonesian employment contracts (comply with Labor Law 13/2003)
+- Indonesian employment contracts (comply with Labor Law 13/2003 as amended by the Job Creation Law, UU 6/2023, and GR 35/2021; the Constitutional Court (168/PUU-XXI/2023) ordered a new manpower law, so check whether it has passed) *(corrected 2026-12)*
 - BPJS (health + employment insurance) contributions required
 - Severance requirements if terminated (complex - consult lawyer)
 - Can receive US Corp stock options (via separate agreement)
@@ -266,17 +270,17 @@ US Corp → Wire Transfer ($60K) → PT Bank → Convert to IDR
 - Payments: Monthly installments based on prior year
 
 **WHT (Withholding Tax)**:
-- 23% WHT on dividends paid to foreign shareholders (if US Corp is shareholder)
-- May be reduced by tax treaty (US-Indonesia tax treaty: 10-15% on dividends)
+- 20% WHT on dividends paid to foreign shareholders (PPh Art. 26) if the US Corp is a shareholder *(corrected 2026-12: was 23%)*
+- May be reduced by tax treaty (US-Indonesia tax treaty: 10% if the US Corp holds 25%+, otherwise 15%; the US Corp must give the PT a DGT form with IRS residency certification)
 - Not applicable if founder is shareholder directly
 
 **Employee Taxes**:
-- Progressive rates: 5% to 30% (income > IDR 500M)
-- PT withholds monthly (PPh 21)
-- BPJS contributions (~10% of salary, shared employer/employee)
+- Progressive rates: 5% to 35% (30% from IDR 500M, 35% above IDR 5B, per UU HPP) *(corrected 2026-12)*
+- PT withholds monthly (PPh 21, using the TER tables since 2024)
+- BPJS contributions: roughly 10-11% employer and 4% employee, some capped *(corrected 2026-12)*
 
 **VAT** (if applicable):
-- 11% VAT on services provided to Indonesian customers
+- VAT on services to Indonesian customers: 12% headline rate, but 11% in effect for non-luxury services because PMK 131/2024 taxes 11/12 of the price *(corrected 2026-12)*
 - Export of services to US Corp may be VAT-exempt (0-rated)
 - Must register if revenue > IDR 4.8B (~$320K)
 
@@ -285,16 +289,16 @@ US Corp → Wire Transfer ($60K) → PT Bank → Convert to IDR
 **Corporate Income Tax**:
 - 21% federal corporate tax on taxable income
 - Calculate: Revenue from customers - Expenses (including PT service fees) = Taxable Income
-- Due: Form 1120 filed by March 15 (or 15th day of 3rd month after year-end)
+- Due: Form 1120 by April 15 (15th day of the 4th month after year-end; March 15 is the S-corp date) *(corrected 2026-12)*
 
 **State Taxes**:
-- Delaware: Franchise tax ($400-500 minimum)
+- Delaware: Franchise tax ($400 minimum only with the Assumed Par Value Capital method; see Annual Compliance) *(corrected 2026-12)*
 - If you have employees/sales in other states → nexus → state tax obligations
 - California: Particularly aggressive (even remote employees create nexus)
 
 **Founder Taxes**:
-- If founder takes salary from US Corp: W-2 income, subject to US payroll tax
-- If founder lives in Indonesia: May be exempt from US tax under tax treaty (depends on "permanent establishment")
+- A non-US founder who lives and works in Indonesia owes no US income or payroll tax on salary for that work, because it is foreign-source income; Indonesia taxes it at 5-35%. Dividends from the US Corp to the founder bear 30% US withholding, 15% under the treaty *(corrected 2026-12)*
+- "Permanent establishment" is a risk for the US Corp, not a founder exemption: if the founder runs the US Corp from Indonesia, Indonesia can treat the US Corp as having a taxable presence (BUT) there *(corrected 2026-12)*
 - Consult cross-border tax accountant
 
 **Important**: C-Corps have double taxation (corporate income taxed, then dividends taxed). Don't pay dividends; exit via acquisition or IPO.
@@ -307,7 +311,7 @@ The price charged between related entities (PT and US Corp) must be at "arm's le
 **Why it matters**:
 - Indonesian tax authorities want to ensure PT isn't underpricing services (shifting profits to US)
 - US tax authorities want to ensure US Corp isn't overpaying (shifting profits to Indonesia)
-- Penalties for getting this wrong: 50-200% of underpaid tax + interest
+- Penalties for getting this wrong: US accuracy penalties are 20-40% of the underpayment (IRC §6662); Indonesia adds the adjustment plus administrative sanctions *(corrected 2026-12: the old 50-200% figure had no source)*
 
 **How to get it right**:
 1. **Document the arrangement**: Service agreement with clear scope and pricing
@@ -319,9 +323,9 @@ The price charged between related entities (PT and US Corp) must be at "arm's le
    - Project documentation
    - Invoices matching actual work
 4. **Annual Transfer Pricing Study**: Required if transactions > certain threshold
-   - Indonesia: Required for related-party transactions > IDR 20B (~$1.3M)
-   - US: Form 5472 disclosure required (no revenue threshold)
-5. **Hire specialist**: Transfer pricing accountant/consultant (when revenue > $500K)
+   - Indonesia (PMK 172/2023): a local file is required if prior-year revenue > IDR 50B, related-party goods > IDR 20B, services, royalties or interest > IDR 5B, **or any transaction with an affiliate in a country taxed below 22%**. The US federal rate is 21%, so this may apply from the first invoice; confirm with a tax adviser *(corrected 2026-12)*
+   - US: Form 5472 with every Form 1120 while a foreign person owns 25%+ (no revenue threshold); the penalty is $25,000 per missed form *(corrected 2026-12)*
+5. **Hire specialist**: Transfer pricing accountant/consultant before the first intercompany invoice, because of the below-22% trigger above *(corrected 2026-12)*
 
 **Safe Harbor Approach for Early Stage**:
 - PT bills cost + 15% markup
@@ -333,10 +337,10 @@ The price charged between related entities (PT and US Corp) must be at "arm's le
 ### Tax Treaties (US-Indonesia)
 
 **Benefits**:
-- Reduced withholding tax on dividends (10-15% vs 23%)
+- Reduced withholding tax on dividends (10-15% vs 20%) *(corrected 2026-12)*
 - Reduced withholding tax on royalties (10% vs 20%)
 - Reduced withholding tax on interest (10% vs 20%)
-- Permanent establishment rules (may avoid US tax on Indonesian operations)
+- Permanent establishment rules decide whether Indonesia can tax the US Corp's profits; they shelter nothing from US tax *(corrected 2026-12)*
 
 **To claim treaty benefits**:
 - File IRS Form W-8BEN-E (for Indonesian entity claiming treaty benefits)
@@ -403,10 +407,10 @@ The price charged between related entities (PT and US Corp) must be at "arm's le
 - Seed Investors: 1,000,000 shares (10%, post-$5M @ $50M valuation example)
 
 **PT Ownership**:
-- Option A (Early stage): Founder 99%, Nominee 1%
-- Option B (Post-US Corp): US Corp 100% (cleanest for exit)
+- Option A (Early stage): Founder 99% + a second real shareholder 1% (not a nominee: nominee agreements are void under Investment Law 25/2007, Art. 33) *(corrected 2026-12)*
+- Option B (Post-US Corp): US Corp 99% + one other shareholder 1% (a PT needs two shareholders, so 100% is not possible); this makes the PT a PT PMA with the capital rules in Setup Requirements *(corrected 2026-12)*
 
-**Recommendation**: Move to Option B (US Corp owns PT 100%) before Series A for cleanest structure.
+**Recommendation**: Move to Option B (US Corp owns 99%) before Series A for cleanest structure.
 
 ## Payment Processing & Customer Contracts
 
@@ -513,7 +517,7 @@ PT Authentyc Indonesia
 - Cross-border tax accountant: $5K-10K/year
 - Firms: Deloitte, PwC, EY (for transfer pricing), Kruze Consulting (for startups)
 
-**When to get transfer pricing help**: Revenue > $500K or raising Series A
+**When to get transfer pricing help**: before the first intercompany invoice (see the below-22% trigger under Transfer Pricing) *(corrected 2026-12)*
 
 ### Corporate Secretary / Compliance
 
@@ -561,7 +565,7 @@ PT Authentyc Indonesia
 
 ### 9. Indonesian Employment Law Violations
 ❌ **Mistake**: US-style "at-will" employment, firing without severance
-✅ **Correct**: Indonesian employment contracts complying with UU 13/2003, proper severance
+✅ **Correct**: Indonesian employment contracts complying with UU 13/2003 as amended by UU 6/2023 and GR 35/2021, proper severance *(corrected 2026-12)*
 
 ### 10. Privacy Law Non-Compliance
 ❌ **Mistake**: No privacy policy, storing EU data without GDPR compliance
@@ -607,13 +611,13 @@ PT Authentyc Indonesia
 - [ ] Quarterly board meetings (minutes required)
 - [ ] 409A valuation (if issuing options): $2K-5K
 - [ ] Review/update service agreement
-- [ ] Consider having US Corp acquire PT (100% ownership)
+- [ ] Consider having US Corp acquire PT (99%; a PT needs two shareholders)
 
 **Tax/Accounting**:
-- [ ] Transfer pricing study (if revenue > $500K): $5K-15K
+- [ ] Transfer pricing study (before intercompany invoicing starts): $5K-15K
 - [ ] Annual tax returns (both US and Indonesia)
 - [ ] File Form 5472 (US) for related-party transactions
-- [ ] Indonesian transfer pricing documentation (if transactions > IDR 20B)
+- [ ] Indonesian transfer pricing documentation (thresholds in PMK 172/2023; may apply from day one)
 
 **Cost**: $10K-30K/year (legal, accounting, compliance)
 
