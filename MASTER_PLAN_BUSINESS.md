@@ -1,15 +1,17 @@
 # Master Plan: Authentyc.AI - Revealing Authentic Personalities from ChatGPT History
 
+> **Reviewed 2026-12-05.** Facts and assumptions were checked against current sources; inline fixes are marked *(corrected 2026-12)*. Full findings: [REVIEW_2026-12.md](REVIEW_2026-12.md). Decision on direction: [PIVOT_MEMO_2026-12.md](PIVOT_MEMO_2026-12.md).
+
 ## Vision & End Goal
 
-Build the **authenticity layer for conversational AI** — the infrastructure that verifies genuine human personality and thought patterns in an AI-saturated world.
+Build the **authenticity layer for conversational AI** — the infrastructure that verifies genuine human personality and thought patterns in an AI-saturated world. *(corrected 2026-12: nothing in the product verifies who wrote a chat; read "verify" in this doc as "infer from what the user chooses to share".)*
 
 We're not building another insights tool. We're building the **protocol for verified conversational identity** by analyzing how people authentically think, communicate, and solve problems through their AI conversation histories.
 
 **End Goal**: Become the standard for conversational authenticity verification
-- **B2B Primary**: Enterprise talent assessment, executive recruiting ($500B+ TAM)
+- **B2B Primary**: Enterprise talent assessment, executive recruiting (pre-employment assessment software is roughly a $2-3B market; the old $500B+ figure was all staffing revenue, which is not addressable) *(corrected 2026-12)*
 - **Platform Play**: API/SDK for HR platforms, dating apps, team formation tools (long-term)
-- **B2G Optional**: Security clearance evaluation, government hiring ($50B+ market) - long-term only
+- **B2G Optional**: Security clearance evaluation, government hiring (the old $50B+ figure had no source) - long-term only *(corrected 2026-12)*
 
 **Think**: OpenAI is the intelligence layer. Stripe is the payments layer. **Authentyc is the authenticity layer.**
 
@@ -27,7 +29,7 @@ We're not building another insights tool. We're building the **protocol for veri
 - Indonesian senior engineers: $30K-50K/year vs $150K-200K in US
 - Operations costs: 3-5x cheaper (office, legal, HR, infrastructure)
 - **Same revenue targets, 40-60% less capital required**
-- Extended runway: 24-36 months on $5M vs 18-24 months for US-based startups
+- Extended runway: about 33-42 months on $5M at the $120K-150K/month burn below, vs 11-14 months at a US team's $350K-450K *(corrected 2026-12: this doc quoted 24-36, 30-36 and 18-24 months in different places)*
 
 **Global Market Access**:
 - Product indistinguishable from US/EU startups (English-first, world-class quality)
@@ -58,7 +60,7 @@ We're not building another insights tool. We're building the **protocol for veri
 
 **The Problem**: We've entered the era of AI-saturated identity. Every profile is performative. Every resume is polished. Every interview is rehearsed. Meanwhile, AI-generated content makes distinguishing real humans from synthetic personas nearly impossible. Modern profiles are curated fiction — resumes, dating bios, and interviews are all performative. Truth hides in ChatGPT chats where people reveal authentic thinking.
 
-**The Insight**: Truth hides where people think no one is watching — their private AI conversations. ChatGPT has become humanity's most candid mirror: 200M+ weekly users revealing authentic thinking patterns, problem-solving approaches, values, and communication styles.
+**The Insight**: Truth hides where people think no one is watching — their private AI conversations. ChatGPT has become humanity's most candid mirror: 800M+ weekly users (OpenAI, Oct 2025) revealing authentic thinking patterns, problem-solving approaches, values, and communication styles. *(corrected 2026-12: the old figure was 200M. A chat also stops being candid once its author knows it will be scored: they can curate it or have the AI write it.)*
 
 **The Solution**: Build the **infrastructure for conversational authenticity** — a verification layer that proves genuine human personality based on AI conversation patterns.
 
@@ -74,7 +76,7 @@ We analyze candidates' authentic AI conversation histories (ChatGPT, Claude, Gem
 - Every conversation analyzed = proprietary dataset competitors can't replicate
 - First-mover advantage in a greenfield category
 
-**Start with ChatGPT. Why?** 80% marketshare, 200M+ weekly users, humanity's most candid mirror.
+**Start with ChatGPT. Why?** It is the largest assistant (800M+ weekly users, Oct 2025), but its share is falling as Gemini, Meta AI and Claude grow, so accept other assistants' exports too *(corrected 2026-12: was "80% marketshare, 200M+ weekly users")*.
 
 **Multi-LLM Roadmap**: Launch with ChatGPT (Phase 1), market Claude + Gemini support as "coming soon" to signal platform ambitions. Full multi-LLM support in Phase 2b/3 establishes us as the cross-platform authenticity layer, not an OpenAI-dependent tool.
 
@@ -107,7 +109,7 @@ We analyze candidates' authentic AI conversation histories (ChatGPT, Claude, Gem
 
 ### Investor Narrative
 
-> "In a world full of AI-generated content and performative personas, Authentyc provides a **proof-of-human authenticity layer**. We're not building features—we're building the trust infrastructure for verified conversational identity. Think OpenAI for intelligence, Stripe for payments, **Authentyc for authenticity**."
+> "Authentyc turns the AI conversations you choose to share into a personality profile you control, and uses it to introduce you to people who fit." *(corrected 2026-12: the old line promised a "proof-of-human authenticity layer" and "verified conversational identity". The product can deliver neither: anyone can paste a curated or AI-written transcript.)*
 
 ## Strategy: Multi-Category Testing → B2B SaaS → Platform API
 
@@ -162,12 +164,12 @@ We analyze candidates' authentic AI conversation histories (ChatGPT, Claude, Gem
 
 ## Market Economics & Revenue Model
 
-| Market | TAM | Revenue Model | Our Focus |
+| Market | TAM *(corrected 2026-12)* | Revenue Model | Our Focus |
 |--------|-----|---------------|-----------|
 | Consumer (Dating/Founder) | $5B | $10-30/mo subscriptions | Phase 1 validation |
-| Enterprise Hiring (SaaS) | $500B+ | $30K-75K/yr contracts | **Phase 2 PRIMARY** |
-| Platform/API Licensing | $50B+ | $0.50-5 per verification | **Phase 2b/3 SECONDARY** |
-| Government | $50B+ | $1M-10M/contract | Phase 3 (conditional) |
+| Enterprise Hiring (SaaS) | ~$2-3B (assessment software; $500B+ was all staffing) | $30K-75K/yr contracts | **Phase 2 PRIMARY** |
+| Platform/API Licensing | unsourced (was $50B+) | $0.50-5 per verification | **Phase 2b/3 SECONDARY** |
+| Government | unsourced (was $50B+) | $1M-10M/contract | Phase 3 (conditional) |
 
 ### Sequential Revenue Strategy
 
@@ -209,7 +211,7 @@ We analyze candidates' authentic AI conversation histories (ChatGPT, Claude, Gem
 
 ### Timeline
 ```
-Month 1-6: Build without permission
+Month 1-6: Build only on allowed surfaces: user-shared links, user-uploaded exports, OpenAI's Apps SDK (corrected 2026-12: OpenAI's terms bar automated extraction of data, so "without permission" risks a ban)
 Month 7-12: Reach 1K+ users, prepare materials
 Month 13-18: First contact (Option A)
 Month 19-24: Formalize or deploy multi-LLM backup
@@ -224,7 +226,7 @@ Month 19-24: Formalize or deploy multi-LLM backup
 1. Browse landing page → Learn about product
 2. Click "Get Early Access" → Enter email + select interests
 3. Join waitlist → Receive confirmation
-4. Wait for invite (Q1 2026)
+4. Wait for invite (corrected 2026-12: "Q1 2026" has passed, and the live site still says Q2 2026)
 ```
 *Simple, straightforward, honest. No mention of the psychological hooks.*
 
@@ -252,7 +254,7 @@ Month 19-24: Formalize or deploy multi-LLM backup
 - **Gradual Commitment**: Browse → Swipe → Create Profile → Share Data (small steps)
 - **Social Proof**: Seeing real matches first proves the concept before asking for data
 
-**Important**: NEVER advertise the swipe-first trick. Landing page should position as simple "sign up → share data → get matches" flow. The psychological hook is a product feature, not a marketing message.
+**Important**: NEVER advertise the swipe-first trick. Landing page should position as simple "sign up → share data → get matches" flow. The psychological hook is a product feature, not a marketing message. *(corrected 2026-12: designing around sunk cost and hiding it from users is a dark pattern; the FTC and the EU (DSA Art. 25, Unfair Commercial Practices Directive) act against these. Keep the swipe-first flow if it helps, but describe it plainly on the landing page.)*
 
 **Cold Start Solution (Initial Match Seeding)**:
 To enable the swipe-first experience from day 1, you need pre-populated profiles: Recruit 20-30 early users per category before public launch, get their ChatGPT profiles, use them as initial match pool. New users see these seeded profiles for their first 5 swipes, then graduate to the real user pool once they submit their own profile.
@@ -355,7 +357,7 @@ To enable the swipe-first experience from day 1, you need pre-populated profiles
 1. **Bootstrap to traction** (Months 1-9): Reach 500-1K users on personal capital
 2. **Seed round** (Month 10-12): Raise $5M-10M from US VCs
    - Pitch: "Same milestones, 40-60% less capital due to Indonesia cost base"
-   - 24-36 month runway vs 18-24 for US-based competitors
+   - About 33-42 month runway vs 11-14 for US-based competitors *(corrected 2026-12)*
    - Must have US entity established (Delaware C-Corp)
 
 ### Target: $5M-10M Seed Round (Path B) or $1M-2M (Path A)
@@ -376,7 +378,7 @@ To enable the swipe-first experience from day 1, you need pre-populated profiles
 
 **Based on $5M raise (Path B)**:
 - **Monthly burn: $120K-150K** (vs $300K-400K for US-based startup)
-- **Runway: 30-36 months** (vs 18-24 months)
+- **Runway: 33-42 months** (vs 11-14 months) *(corrected 2026-12: $5M ÷ $120K-150K)*
 
 **Allocation**:
 - **Product/Engineering** (50% / $2.5M):
@@ -405,7 +407,7 @@ To enable the swipe-first experience from day 1, you need pre-populated profiles
 | Sales Rep (remote) | $80K-120K | $120K-180K | 30-40% |
 | ML Engineer | $50K-60K | $160K-200K | 65-70% |
 | Monthly Burn (15 people) | $120K-150K | $350K-450K | 60-65% |
-| Runway on $5M | 30-36 months | 11-14 months | 2-3x longer |
+| Runway on $5M | 33-42 months *(corrected 2026-12)* | 11-14 months | about 3x longer |
 
 **Based on $1M raise (Path A - SEA investors)**:
 - **Monthly burn: $50K-70K**

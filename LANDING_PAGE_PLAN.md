@@ -1,4 +1,6 @@
 # Authentyc.AI Landing Page Plan
+
+> **Historical plan (Q4 2025), reviewed 2026-12-05.** Out of date: launch dates (Q1 2026 has passed; the live site says Q2 2026), "200M+ weekly users" (800M+ since Oct 2025), Next.js 14 (now 15.5), and hosting costs (Vercel Hobby is non-commercial only, Pro is $20/month; a .ai domain costs about $70-100/year). See [REVIEW_2026-12.md](REVIEW_2026-12.md) and [PIVOT_MEMO_2026-12.md](PIVOT_MEMO_2026-12.md).
 ## Strategy A: Multi-Persona Testing Page
 
 **Date**: 2025-11-21

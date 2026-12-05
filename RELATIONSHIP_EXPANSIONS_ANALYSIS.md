@@ -36,7 +36,7 @@ Each use case evaluated across 7 dimensions:
 ## Tier 1: Strategic Priority Use Cases
 
 ### 1. Jobseeking & Talent Screening (B2B)
-- **Market Size**: 10/10 ($500B+ TAM, enterprise hiring)
+- **Market Size**: 10/10 (enterprise hiring; assessment software is roughly $2-3B, the old $500B+ figure was all staffing) *(corrected 2026-12)*
 - **Monetization**: 10/10 ($30K-500K ACV, budget exists)
 - **Validation Difficulty**: 7/10 (requires correlation studies, but doable)
 - **Legal/Regulatory Risk**: 8/10 (EEOC, disparate impact, HIGH liability)

@@ -1,5 +1,7 @@
 # Master Plan: ChatGPT-Based Matching Platform
 
+> **Reviewed 2026-12-05.** Facts and assumptions were checked against current sources; inline fixes are marked *(corrected 2026-12)*. Full findings: [REVIEW_2026-12.md](REVIEW_2026-12.md). Decision on direction: [PIVOT_MEMO_2026-12.md](PIVOT_MEMO_2026-12.md).
+
 
 
 
@@ -44,9 +46,9 @@ Example prompt:
 
 
 
-* Parent Company: "AuthenticAI" (enterprise-credible)
+* Parent Company: "AuthenticAI" (enterprise-credible) *(superseded 2026-12: the live brand is Authentyc, authentyc.ai)*
 
-* Consumer Product: "RealMatch" (dating)
+* Consumer Product: "RealMatch" (dating) *(superseded 2026-12: never used; check trademarks before reviving)*
 
 * Enterprise Product: "TalentSignal" (hiring)
 
@@ -132,8 +134,8 @@ workers/
 - Dashboard doubles as internal tooling—no separate admin app.
 
 ### Share Link Retrieval & Validation
-- Require prompt token (e.g., `AUTHENTYC_TOKEN=abc123`) embedded in the user prompt so transcripts prove provenance.
-- `share-link/validate` performs a standard `fetch` with descriptive `User-Agent`; ChatGPT share pages return static HTML so no Playwright/automation needed.
+- Require prompt token (e.g., `AUTHENTYC_TOKEN=abc123`) embedded in the user prompt so transcripts prove provenance. *(corrected 2026-12: the token only shows the chat started after the user saw it. It cannot show who typed the messages or that the answers weren't coached or AI-written.)*
+- `share-link/validate` performs a standard `fetch` with descriptive `User-Agent`. *(corrected 2026-12: share pages are not static HTML. They are client-rendered, with the conversation in an embedded React Router turbo-stream payload behind bot protection; `landing_page/lib/chatgpt` parses that payload and a daily canary workflow catches format changes.)*
 - Parse with `cheerio` to extract assistant response, message count, and confirm prompt checksum + token.
 - On failure (captcha, 4xx, missing token), leave job `pending_review` for manual follow-up instead of aggressive retries to stay ToS-friendly.
 - Store HTML snapshot in Supabase Storage with 30-day TTL; persist hashed share URL + metadata in Postgres for dedupe/audit.
@@ -142,7 +144,7 @@ workers/
 1. Valid submissions create a `transcript_jobs` row (`status='pending_review'`).
 2. Concierge dashboard lists pending jobs with parsed preview text.
 3. Reviewer verifies authenticity, fixes obvious prompt typos, and presses “Run analysis”.
-4. Worker script (manual CLI or cron) calls OpenAI (gpt-4o-mini) to structure traits into `chat_analyses`.
+4. Worker script (manual CLI or cron) calls Gemini 2.5 Flash (`landing_page/lib/ai/client.ts`; corrected 2026-12, was gpt-4o-mini) to structure traits into `chat_analyses`.
 5. Reviewer curates 2-3 suggested matches/groups from `curated_profiles` or other consenting users, adding rationale notes.
 6. `matches/send-email` merges traits + curated suggestions into HTML email via Resend/Postmark.
 7. Post-send feedback (opens, replies) logged in Supabase for KPI tracking.
@@ -210,7 +212,7 @@ CREATE TABLE chat_analyses (
   traits JSONB NOT NULL,
   summary TEXT,
   confidence INTEGER CHECK (confidence BETWEEN 0 AND 100),
-  model_version TEXT DEFAULT 'gpt-4o-mini:1',
+  model_version TEXT DEFAULT 'gemini-2.5-flash:1', -- corrected 2026-12: the code uses Gemini
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 ```
@@ -310,7 +312,7 @@ CREATE POLICY "Concierge access" ON transcript_jobs
 
 ### Infrastructure Choices
 - **Vercel** (hobby tier) deploys the entire Next.js app, including API routes and server actions.
-- **Supabase** (free tier) for Postgres, Auth, Storage, and Edge Functions used for concierge role actions.
+- **Supabase** (free tier pauses after a week without activity; Pro is $25/mo — corrected 2026-12) for Postgres, Auth, Storage, and Edge Functions used for concierge role actions.
 - **Resend or Postmark** for transactional email delivery; keep provider selection flexible via env var.
 - **Logflare + Vercel Analytics** for logging/metrics; PostHog snippet for product analytics.
 - Optional: **Supabase Edge Function** can run scheduled jobs (auto-analysis) if Vercel cron limits are hit.
@@ -353,10 +355,11 @@ CONCIERGE_WEBHOOK_SECRET=
 - Add simple health check endpoint (`/api/ping`) consumed by UptimeRobot once automation increases.
 
 ### Cost Snapshot (MVP)
-- Vercel Hobby: $0
-- Supabase Free: $0 (monitor 500MB limit)
-- Resend Free tier: up to 3k emails/month
+- Vercel Pro: $20/month per member (Hobby is for non-commercial use only)
+- Supabase Pro: $25/month (free projects pause after a week without activity)
+- Resend Free tier: up to 3k emails/month, 100/day
 - PostHog Cloud Free: up to 1M events/month
-- Domain: ~$12/year (Namecheap)
-- Total MVP run-rate ≈ $12/year until volume grows.
+- Domain: a .ai domain costs roughly $70-100/year, not $12
+- Gemini API: pay-as-you-go on a billed project (on the free tier Google may use prompts to improve its products, which private chats can't allow)
+- Total MVP run-rate ≈ $50/month plus Gemini usage *(corrected 2026-12: was "≈ $12/year")*
 

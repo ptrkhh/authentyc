@@ -1,5 +1,7 @@
 # Authentyc.AI: Comprehensive Project Analysis
 
+> **Reviewed 2026-12-05.** Facts and assumptions were checked against current sources; inline fixes are marked *(corrected 2026-12)*. Full findings: [REVIEW_2026-12.md](REVIEW_2026-12.md). Decision on direction: [PIVOT_MEMO_2026-12.md](PIVOT_MEMO_2026-12.md).
+
 ## Executive Summary
 
 Authentyc.AI proposes to extract authentic personality insights from ChatGPT conversation histories to revolutionize matching across dating, hiring, and 16 other relationship categories. The vision is bold and the market opportunity is massive ($500B+ TAM), but the execution plan carries significant technical, legal, and strategic risks that require careful mitigation.
@@ -20,7 +22,7 @@ The fundamental observation is compelling: people reveal authentic selves in pri
 - Strong unit economics potential in B2B segment
 
 ### 3. **Thoughtful Go-To-Market Strategy**
-The phased approach (Consumer validation � B2B monetization � Optional B2G) shows strategic thinking:
+The phased approach (Consumer validation → B2B monetization → Optional B2G) shows strategic thinking:
 - Use dating for proof-of-concept and PR
 - Pivot resources to B2B for revenue
 - Maintain optionality for government contracts
@@ -67,7 +69,7 @@ MVP economics are lean:
 **Severity: EXISTENTIAL**
 
 The entire business model depends on OpenAI:
-- No official API accessscraping HTML share links
+- No official API access—scraping HTML share links
 - OpenAI could block this approach at any time (rate limiting, CAPTCHA, ToS changes)
 - ChatGPT's 80% market share could erode (Claude, Gemini gaining ground)
 - User-Agent-based scraping is fragile and ToS-gray-area
@@ -88,9 +90,10 @@ Zero evidence that ChatGPT conversations predict compatibility/job performance:
 - Could spend 12-18 months building something that fundamentally doesn't work
 
 **Comparison to established methods**:
-- Big Five personality assessments: 40-60% prediction accuracy for job performance
-- Structured interviews: 50-70% accuracy
-- Dating app algorithms: ~30% success rate for long-term relationships
+- Big Five personality assessments: conscientiousness, the strongest trait, correlates r ≈ .19-.31 with job performance (Sackett et al. 2022; Schmidt & Hunter 1998) *(corrected 2026-12: validity is a correlation, not an "accuracy %")*
+- Structured interviews: r ≈ .42 (Sackett et al. 2022; .51 in Schmidt & Hunter 1998)
+- LLMs inferring Big Five traits from text: r ≈ .29 against self-reports (Peters & Matz 2024, social-media posts)
+- Dating app algorithms: ~30% success rate for long-term relationships *(unsourced)*
 - Claiming ChatGPT analysis will outperform these is unsubstantiated
 
 ### 3. **Legal and Regulatory Minefield**
@@ -107,8 +110,8 @@ Multiple jurisdictions and use cases create complex compliance landscape:
 **Privacy Regulations**:
 - GDPR (EU): Personality profiling requires explicit consent, right to explanation
 - CCPA (California): Complex data deletion and portability requirements
-- HIPAA implications if analyzing health-related conversations
-- 30-day data retention conflicts with "right to be forgotten" requests
+- Health details in chats: HIPAA does not apply (Authentyc is not a covered entity), but the FTC Health Breach Notification Rule, Washington's My Health My Data Act and GDPR Art. 9 do *(corrected 2026-12)*
+- 30-day retention does not conflict with erasure requests: delete on request within a month *(corrected 2026-12)*
 
 **Liability Exposure**:
 - Dating: What if algorithm matches stalker with victim?
@@ -119,7 +122,7 @@ Multiple jurisdictions and use cases create complex compliance landscape:
 **Current mitigation is insufficient**:
 - Legal section is 8 lines in a 178-line business plan
 - No mention of insurance, legal counsel budget, or compliance roadmap
-- "Manual deletion/export (<7 days turnaround)" is not GDPR-compliant
+- "Manual deletion/export (<7 days turnaround)" is GDPR-compliant: Art. 12(3) allows one month *(corrected 2026-12)*
 
 ### 4. **User Adoption Barriers**
 **Severity: HIGH**
@@ -130,16 +133,16 @@ Multiple friction points reduce addressable market:
 - Target users must already use ChatGPT extensively
 - Need substantial conversation history (10+ meaningful exchanges minimum)
 - Most people have shallow ChatGPT usage (one-off questions)
-- ChatGPT Plus ($20/mo) required for longer contextadds friction
+- ChatGPT Plus ($20/mo) required for longer context—adds friction
 
 **Privacy Concerns**:
 - Asking users to share intimate conversation histories is invasive
 - "Black Mirror" dystopian feel could trigger backlash
 - One negative media story could destroy brand
-- Consent fatigueusers weary of data sharing
+- Consent fatigue—users weary of data sharing
 
 **Workflow Friction**:
-- 5-step process (swipe � info � copy prompt � ChatGPT � paste link)
+- 5-step process (swipe → info → copy prompt → ChatGPT → paste link)
 - Requires leaving app, opening ChatGPT, generating new response, finding share link
 - "70% completion rate" target optimistic given complexity
 - Comparing to dating apps with photo upload (30 seconds) vs. this (5-10 minutes)
@@ -153,7 +156,7 @@ Trying to serve too many masters simultaneously:
 - Authentyc.AI (platform brand)
 - RealMatch (dating brand)
 - TalentSignal (hiring brand)
-- ClearanceIQ (government brandnot building yet)
+- ClearanceIQ (government brand—not building yet)
 
 **Consumer vs. B2B Conflict**:
 - "Dating app" brand damages enterprise credibility ("Aren't you that dating app?")
@@ -164,7 +167,7 @@ Trying to serve too many masters simultaneously:
 **Horizontal Expansion Risk**:
 - 18 relationship categories is unfocused for a startup
 - Each category has different workflows, sales motions, and regulations
-- "Recommended Pilots" mentions 5 different verticalsspreading too thin
+- "Recommended Pilots" mentions 5 different verticals—spreading too thin
 - Should pick ONE and dominate before expanding
 
 ### 6. **Technical Complexity Underestimated**
@@ -192,7 +195,7 @@ Trying to serve too many masters simultaneously:
 **Revenue Assumptions**:
 - "$10K-100K annual contracts" for B2B unvalidated
 - No evidence companies will pay premium over existing ATS tools (Greenhouse, Lever)
-- ROI calculation unclearhow much does bad hire cost vs. Authentyc fee?
+- ROI calculation unclear—how much does bad hire cost vs. Authentyc fee?
 - Churn assumptions missing
 
 **Cost Underestimation**:
@@ -217,7 +220,7 @@ ChatGPT conversations may not predict real-world compatibility/performance:
 **Psychological validity issues**:
 - People use ChatGPT for specific tasks (coding help, brainstorming), not holistic self-expression
 - Conversations reflect aspirational thinking, not actual behavior
-- No temporal consistencypersonality can vary by context
+- No temporal consistency—personality can vary by context
 - "Evidence-based" prompts still filtered through user memory and AI interpretation
 
 **Alternative explanation**:
@@ -291,7 +294,7 @@ High-risk scenarios across use cases:
 **Therapy/Recovery Malpractice**:
 - Bad therapist-client match leads to patient harm
 - Recovery sponsor match leads to relapse
-- "We're just a platform" defense fails (precedent: Uber, Airbnb held liable)
+- "We're just a platform" is partly true in the US: Section 230 shielded Grindr from claims over a user's conduct (Herrick v. Grindr, 2d Cir. 2019) but not Snap from a product-design claim (Lemmon v. Snap, 9th Cir. 2021). Our match scores are our own product, so expect design and negligence claims *(corrected 2026-12: replaced the uncited Uber/Airbnb claim)*
 
 **Current insurance/legal budget**: $0 mentioned in plan.
 
@@ -364,7 +367,7 @@ Users can easily fabricate "authentic" ChatGPT histories:
 - Research adversarial detection methods (conversation coherence, temporal consistency)
 - Require multiple conversations from different dates
 - Cross-reference with other data sources (LinkedIn for hiring)
-- Accept that some % will game itfocus on making gaming unprofitable
+- Accept that some % will game it—focus on making gaming unprofitable
 
 ### 6. **Market Timing and Competition**
 
@@ -385,7 +388,7 @@ Users can easily fabricate "authentic" ChatGPT histories:
 - Brand and trust are defensible but take time
 - Network effects weak until critical mass
 
-**Recommendation**: Assume 12-month exclusivity window maximum. File provisional patents on specific implementations. Build defensibility through partnerships (exclusive deals with universities, companies).
+**Recommendation**: Assume 12-month exclusivity window maximum. File provisional patents on specific implementations. Build defensibility through partnerships (exclusive deals with universities, companies). *(corrected 2026-12: after Alice v. CLS Bank (2014) such software-method claims usually fail §101, and a provisional is only a 12-month placeholder. Defensibility has to come from data and distribution.)*
 
 ---
 
@@ -497,11 +500,11 @@ If OpenAI partnership fails:
 
 **Multi-LLM adapter pattern**:
 ```
-User submits conversation �
-Adapter detects source (ChatGPT/Claude/Gemini) �
-Normalizes format �
-Applies source-specific prompt �
-Extracts structured traits �
+User submits conversation →
+Adapter detects source (ChatGPT/Claude/Gemini) →
+Normalizes format →
+Applies source-specific prompt →
+Extracts structured traits →
 Stores in unified schema
 ```
 
@@ -526,7 +529,7 @@ Stores in unified schema
 
 ### Phase 5: Financial Realism (Months 1-24)
 
-**Realistic budget for MVP � Revenue**:
+**Realistic budget for MVP → Revenue**:
 
 **Pre-revenue (Months 1-12): $1.5M-2.5M**
 - Engineering (3 FTE): $600K-900K
@@ -562,7 +565,7 @@ Stores in unified schema
 ### Phase 6: Build Defensibility (Months 12-36)
 
 **Patents and IP**:
-- File provisional patents on specific methods (conversation-to-trait extraction, compatibility scoring)
+- File provisional patents on specific methods (conversation-to-trait extraction, compatibility scoring) *(weak after Alice v. CLS Bank, 2014; see above — corrected 2026-12)*
 - Trademark brand names (Authentyc, TalentSignal)
 - Open-source non-core components to build community
 
@@ -574,8 +577,8 @@ Stores in unified schema
 
 **Network effects**:
 - Two-sided marketplace (candidates with profiles, companies searching)
-- More candidates � better matches � more companies
-- More companies � more validation data � better algorithm
+- More candidates → better matches → more companies
+- More companies → more validation data → better algorithm
 
 **Strategic partnerships**:
 - Integrate with ATS platforms (Greenhouse, Lever, Workday)
@@ -698,7 +701,7 @@ Stores in unified schema
 17. **How do you comply with GDPR right to explanation?** (Technical + legal)
 18. **What liability insurance is required?** (Coverage analysis)
 19. **Can you defend against discrimination lawsuits?** (Legal strategy)
-20. **What's the regulatory roadmap for EU AI Act compliance?** (2025 deadline)
+20. **What's the regulatory roadmap for EU AI Act compliance?** *(corrected 2026-12: hiring tools are high-risk under Annex III. Those duties were due 2 Aug 2026; a provisional Digital Omnibus deal moves them to 2 Dec 2027, so check whether it was formally adopted. The bans in force since Feb 2025 cover biometric emotion recognition at work, not text-based scoring.)*
 
 ### Business Questions
 21. **Consumer or enterprise focus?** (Strategic decision)
@@ -722,7 +725,7 @@ Stores in unified schema
 3. **Month 4-6**: Build legal foundation and compliance framework ($200K)
 4. **Month 6-9**: Build B2B-only MVP with 3-5 pilot companies ($500K)
 5. **Month 9-12**: Measure outcomes and iterate ($300K)
-6. **Month 12**: Decision gateif 60%+ accuracy AND positive customer feedback AND OpenAI support, raise Series A ($3-5M)
+6. **Month 12**: Decision gate—if 60%+ accuracy AND positive customer feedback AND OpenAI support, raise Series A ($3-5M)
 
 **Total capital required**: $1.5M-2M for validation + MVP
 
@@ -740,13 +743,13 @@ If validation study shows <55% accuracy OR OpenAI refuses partnership OR legal a
 ### What Would Make This a "Go"
 
 Required conditions for building full product:
-1.  Validation study shows 60%+ prediction accuracy (p < 0.05)
-2.  OpenAI partnership agreement or ironclad multi-LLM strategy
-3.  Legal opinion that disparate impact risk is manageable
-4.  $2M+ in committed funding
-5.  3-5 pilot customers willing to pay (LOIs signed)
-6.  Clear focus (hiring OR dating, not both)
-7.  Experienced founding team (AI, product, enterprise sales, legal)
+1. ✅ Validation study shows 60%+ prediction accuracy (p < 0.05)
+2. ✅ OpenAI partnership agreement or ironclad multi-LLM strategy
+3. ✅ Legal opinion that disparate impact risk is manageable
+4. ✅ $2M+ in committed funding
+5. ✅ 3-5 pilot customers willing to pay (LOIs signed)
+6. ✅ Clear focus (hiring OR dating, not both)
+7. ✅ Experienced founding team (AI, product, enterprise sales, legal)
 
 ### What Would Make This a "No Go"
 
@@ -763,7 +766,7 @@ Red flags that indicate pivot or abandon:
 
 ## Conclusion
 
-Authentyc.AI tackles a real problemcurated profiles hide authentic selveswith a novel solution: mining ChatGPT conversations for genuine personality insights. The market opportunity is massive, the planning is thorough, and the first-mover advantage is real.
+Authentyc.AI tackles a real problem—curated profiles hide authentic selves—with a novel solution: mining ChatGPT conversations for genuine personality insights. The market opportunity is massive, the planning is thorough, and the first-mover advantage is real.
 
 However, the execution plan significantly underestimates:
 - **Technical risk**: Unvalidated hypothesis that ChatGPT predicts compatibility
