@@ -12,7 +12,8 @@ let uploadError: Error | null = null;
 jest.mock('../lib/utils/ratelimit', () => ({ checkRateLimit: async () => ({ allowed: true }) }));
 jest.mock('../lib/worktest/server', () => ({
   findInvite: async (token: string) =>
-    token === 'good' ? { leadId: LEAD, task: { id: 'dev-1', kind: 'code' }, submitted } : null,
+    token === 'good' ? { leadId: LEAD, task: { id: 'dev-1', kind: 'code' }, submitted }
+      : token === 'text' ? { leadId: LEAD, task: { id: 'va-1', kind: 'text' }, submitted } : null,
   getTestCases: async () => ({
     fnName: 'add',
     examples: [{ args: [1, 2], expected: 3 }],
@@ -59,6 +60,13 @@ it('stores a code submission and returns only the count of passed tests', async 
     ['insert', expect.objectContaining({ waitlist_lead_id: LEAD, task_id: 'dev-1', expected_pay_usd: 800, tests_passed: 2, tests_total: 3, audio_path: `${LEAD}.webm` })],
     ['upload', 'work-samples', `${LEAD}.webm`, { contentType: 'audio/webm', upsert: true }],
   ]);
+});
+
+it('counts a line break once, as the textarea does', async () => {
+  // 5,000 characters in the textarea, 5,005 as the browser sends them.
+  const response = await submit({ token: 'text', answer: 'a'.repeat(4_990) + '\r\nb'.repeat(5) });
+  expect(await response.json()).toEqual({ ok: true, tests: null });
+  expect(calls[0]).toEqual(['insert', expect.objectContaining({ task_id: 'va-1', answer: 'a'.repeat(4_990) + '\nb'.repeat(5) })]);
 });
 
 it('accepts one submission per worker', async () => {
