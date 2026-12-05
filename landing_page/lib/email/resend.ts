@@ -5,6 +5,7 @@
  */
 
 import { Resend } from 'resend';
+import { COMPANY_INFO } from '@/lib/constants';
 
 export interface SendEmailParams {
   to: string;
@@ -31,8 +32,7 @@ function getResendClient(): Resend {
  */
 export async function sendEmail(params: SendEmailParams): Promise<SendEmailResult> {
   const resend = getResendClient();
-  const emailDomain = process.env.RESEND_FROM_DOMAIN || 'authentyc.ai';
-  const fromEmail = params.from || `Authentyc <hello@${emailDomain}>`;
+  const fromEmail = params.from || `${COMPANY_INFO.NAME} <${COMPANY_INFO.EMAIL}>`;
 
   try {
     const { data, error } = await resend.emails.send({
