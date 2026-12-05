@@ -179,7 +179,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Invalid request' }, { status: 400 });
     }
 
-    const urlHash = hashShareUrl(shareUrl);
+    // Pasted text keys the cache on its own content: keying it on shareUrl served stale results and let anyone overwrite a link's cached analysis.
+    const urlHash = hashShareUrl(manualText?.trim() ? `manual:${manualText.trim()}` : shareUrl);
 
     // Check cache for existing analysis with this category.
     // Skipped on canary runs so the real fetch→parse→Gemini path always runs.

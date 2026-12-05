@@ -25,7 +25,8 @@ export const MAX_BODY_SIZE = 50 * 1024;
  */
 export const waitlistSchema = z
   .object({
-    email: z.string().email('Invalid email address').max(254),
+    // Lowercased so case variants can't re-register an address or dodge the per-recipient email cap.
+    email: z.string().trim().toLowerCase().email('Invalid email address').max(254),
     interests: z
       .array(
         z.enum([

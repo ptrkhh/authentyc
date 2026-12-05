@@ -60,7 +60,6 @@ interface WaitlistFormProps {
 
 export function WaitlistForm({ open, onOpenChange, preselectedCategory }: WaitlistFormProps) {
   const [submitted, setSubmitted] = useState(false);
-  const [position, setPosition] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [formStartTime, setFormStartTime] = useState<number | null>(null);
   const [emailCompleted, setEmailCompleted] = useState(false);
@@ -184,7 +183,6 @@ export function WaitlistForm({ open, onOpenChange, preselectedCategory }: Waitli
         throw new Error(result.error || 'Failed to join waitlist');
       }
 
-      setPosition(result.position);
       setSubmitted(true);
 
       const timeSpent = formStartTime ? Math.round((Date.now() - formStartTime) / 1000) : 0;
@@ -195,7 +193,6 @@ export function WaitlistForm({ open, onOpenChange, preselectedCategory }: Waitli
         interests: data.interests,
         interests_count: data.interests.length,
         has_ai_history: data.has_ai_history || 'not_specified',
-        waitlist_position: result.position,
         time_spent_seconds: timeSpent,
       });
     } catch (err: unknown) {
@@ -222,7 +219,7 @@ export function WaitlistForm({ open, onOpenChange, preselectedCategory }: Waitli
           </DialogHeader>
           <div className="space-y-4">
             <p>
-              Thanks for joining. You&apos;re #{position} on the waitlist. We&apos;ll send you an invite as
+              Thanks for joining. Check your inbox for your place in line. We&apos;ll send you an invite as
               soon as we launch in {LAUNCH_COPY.SHORT}.
             </p>
             <p className="text-sm text-gray-600">

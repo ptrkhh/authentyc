@@ -30,13 +30,13 @@ The landing page will load with all UI working. Interactive features (ChatGPT an
 
 ## Tech Stack
 
-- **Framework**: Next.js 14 (App Router)
+- **Framework**: Next.js 15 (App Router), React 19
 - **Language**: TypeScript
 - **Styling**: Tailwind CSS + shadcn/ui
 - **Database**: Supabase (Postgres)
 - **Email**: Resend
 - **Analytics**: PostHog
-- **AI**: OpenAI (gpt-4o-mini)
+- **AI**: Google Gemini 2.5 Flash (`lib/ai`)
 - **Hosting**: Vercel
 
 ---
@@ -53,7 +53,7 @@ The landing page will load with all UI working. Interactive features (ChatGPT an
 - Analytics tracking code implemented
 
 ### ⏳ Needs API Keys to Activate
-- ChatGPT link analyzer (needs OpenAI + Supabase)
+- ChatGPT link analyzer (needs Gemini + Supabase)
 - Waitlist signup (needs Supabase + Resend)
 - Email delivery (needs Resend)
 - Analytics tracking (needs PostHog)
@@ -86,7 +86,7 @@ landing_page/
 │
 ├── lib/
 │   ├── supabase/             # Database clients
-│   ├── openai/               # AI integration
+│   ├── ai/                   # Gemini integration
 │   ├── chatgpt/              # HTML parser (FRAGILE!)
 │   ├── email/                # Email templates
 │   ├── analytics/            # PostHog tracking
@@ -113,8 +113,8 @@ NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY=sb_publishable_your-key
 SUPABASE_SECRET_KEY=sb_secret_your-key
 
-# OpenAI
-OPENAI_API_KEY=sk-your-key
+# Gemini (use a billed Google Cloud project: on the free tier Google may use prompts to improve its products)
+GEMINI_API_KEY=your-key
 
 # Resend (Email)
 RESEND_API_KEY=re_your-key
@@ -131,7 +131,7 @@ NEXT_PUBLIC_SITE_URL=http://localhost:3000
 | Service | Purpose | URL |
 |---------|---------|-----|
 | **Supabase** | Database | https://supabase.com |
-| **OpenAI** | AI Analysis | https://platform.openai.com |
+| **Google AI Studio** | Gemini API key | https://aistudio.google.com |
 | **Resend** | Email Delivery | https://resend.com |
 | **PostHog** | Analytics | https://posthog.com |
 | **Vercel** | Hosting (optional) | https://vercel.com |
@@ -155,7 +155,7 @@ NEXT_PUBLIC_SITE_URL=http://localhost:3000
 ## Key Features
 
 ### 🎯 ChatGPT Link Analyzer (Core Differentiator)
-Users paste ChatGPT shared links → Server fetches HTML → OpenAI analyzes personality → Returns 3 insights + vibe
+Users paste ChatGPT shared links → Server fetches the page and decodes its embedded conversation data → Gemini analyzes personality → Returns 3 insights + vibe
 
 **Files**: `lib/chatgpt/parser.ts`, `app/api/analyze-chat/route.ts`
 
@@ -280,17 +280,17 @@ If parsing drops below 50% success rate, update parser immediately.
 ### 💰 Cost Management
 
 **Expected Monthly Costs:**
-- OpenAI: ~$0.01 per analysis with gpt-4o-mini
-- Supabase: Free tier sufficient for MVP
+- Gemini 2.5 Flash: around $0.01 per analysis
+- Supabase: free projects pause after a week without activity; Pro is $25/month
 - Resend: Free tier (3,000 emails/month)
 - PostHog: Free tier (1M events/month)
-- Vercel: Free tier sufficient
+- Vercel: Pro, $20/month (Hobby is for non-commercial use only)
 
-**Total**: $10-30/month for 500-1,000 analyses
+**Total**: about $55-75/month for 500-1,000 analyses
 
 **Recommendations:**
-- Set OpenAI budget limit: $50/month
-- Monitor usage in OpenAI dashboard
+- Set a $50/month budget alert in Google Cloud billing
+- Monitor usage in Google AI Studio
 - Set up billing alerts for all services
 
 ---
@@ -350,7 +350,7 @@ vercel
 - [ ] Test email delivery from production
 - [ ] Monitor Vercel Analytics
 - [ ] Set up error monitoring (optional: Sentry)
-- [ ] Monitor costs (Supabase, OpenAI, Resend)
+- [ ] Monitor costs (Supabase, Gemini, Resend)
 
 ---
 
@@ -440,7 +440,7 @@ See **TODO.md** for complete task checklist.
 **Critical Path:**
 1. ⚠️ Wire up waitlist form to CTA buttons (UI integration needed)
 2. Configure environment variables
-3. Set up accounts (Supabase, OpenAI, Resend, PostHog)
+3. Set up accounts (Supabase, Google AI Studio, Resend, PostHog)
 4. Run database migration
 5. Test with real data
 6. Create assets
@@ -472,7 +472,7 @@ See **TODO.md** for complete task checklist.
 - **Implementation Plan**: `/home/p/.claude/plans/crystalline-riding-eich.md`
 - **Task Checklist**: `TODO.md`
 - **Supabase Docs**: https://supabase.com/docs
-- **OpenAI Docs**: https://platform.openai.com/docs
+- **Gemini API Docs**: https://ai.google.dev/gemini-api/docs
 - **PostHog Docs**: https://posthog.com/docs
 - **Next.js Docs**: https://nextjs.org/docs
 

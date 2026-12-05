@@ -7,6 +7,7 @@
  */
 
 import type { Metadata } from 'next';
+import Link from 'next/link';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy | Authentyc',
@@ -17,9 +18,9 @@ export default function PrivacyPage() {
   return (
     <div className="max-w-4xl mx-auto px-4 py-16">
       <div className="mb-4">
-        <a href="/" className="text-brand-primary underline text-sm">
+        <Link href="/" className="text-brand-primary underline text-sm">
           &larr; Back to Home
-        </a>
+        </Link>
       </div>
 
       <h1 className="text-4xl font-bold mb-8">Privacy Policy</h1>
