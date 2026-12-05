@@ -19,7 +19,8 @@ const oneOf = (options: object) => z.string().refine((value) => Object.hasOwn(op
 
 const schema = z.object({
   token: z.string().max(200),
-  answer: z.string().trim().min(1).max(MAX_ANSWER_CHARS.code),
+  // Browsers send textarea line breaks as \r\n; count each once, as the textarea's maxLength does.
+  answer: z.string().overwrite((s) => s.replace(/\r\n?/g, '\n')).trim().min(1).max(MAX_ANSWER_CHARS.code),
   name: z.string().trim().min(1).max(60),
   experience: oneOf(EXPERIENCE),
   availability: oneOf(AVAILABILITY),
