@@ -49,7 +49,7 @@ The advisor's full memo is the appendix. It looked at eleven directions and drop
    - US: follow CAN-SPAM (real sender, postal address, opt-out).
    - Australia: the Spam Act needs consent. Consent is inferred only for addresses a business publishes for that role, so Australian demand comes from ads and listings first.
    - Singapore: individually written emails with an opt-out.
-5. **The three existing waitlist signups** joined for the old product. They get one notice about the change with an opt-in to the new list; we delete the rest.
+5. **The four existing waitlist signups** (the live counter shows 3; see REVIEW §1) joined for the old product. Two or three are the founder and friends; one came from LinkedIn. A notice with an opt-in to the new list is drafted but not sent, because the owner has not approved it. Delete the rest when the new list launches.
 6. **The share-link canary stays disabled.** The analyzer it watches is being retired.
 
 Kill criteria and gates are unchanged from the memo (section 4 of the appendix).
