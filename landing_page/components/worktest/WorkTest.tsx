@@ -284,7 +284,7 @@ export function WorkTest({ token, task, examples }: { token: string; task: Task;
             <input id="consent" type="checkbox" required className="mt-1 h-4 w-4 shrink-0 accent-brand-primary" />
             <Label htmlFor="consent" className="font-normal leading-snug text-muted-foreground">
               Saya setuju Authentyc menampilkan nama, pengalaman, ketersediaan, gaji yang saya harapkan, jawaban,
-              rekaman suara, dan hasil tes saya kepada perusahaan yang terdaftar di Authentyc. Saya bisa menarik
+              rekaman suara, dan hasil tes saya kepada perusahaan di luar Indonesia yang terdaftar di Authentyc. Saya bisa menarik
               persetujuan ini kapan saja dengan membalas email kami dengan kata &quot;hapus&quot;. Lihat{' '}
               <a href="/privacy#id" target="_blank" className="text-foreground underline underline-offset-2">
                 kebijakan privasi
