@@ -67,7 +67,7 @@ export default function PrivacyPage() {
           {
             heading: 'Earlier sign-ups',
             body: [
-              'Before 5 December 2026 this site offered a different product. If you signed up then, you are not on the new list unless you sign up again, and you can ask us to delete your old sign-up at any time. The conversation analyses that product stored have been deleted.',
+              'Before 5 December 2026 this site offered a different product. We have deleted the sign-ups and conversation analyses from that product.',
             ],
           },
           {
@@ -75,6 +75,10 @@ export default function PrivacyPage() {
             body: [
               'When we change this policy, we update the date above. We will email you before any change to how we use your data takes effect.',
             ],
+          },
+          {
+            heading: 'Language',
+            body: ['For users in Indonesia the Bahasa Indonesia text prevails; elsewhere the English text prevails.'],
           },
         ],
       }}
@@ -137,7 +141,7 @@ export default function PrivacyPage() {
           {
             heading: 'Pendaftar sebelumnya',
             body: [
-              'Sebelum 5 Desember 2026 situs ini menawarkan produk yang berbeda. Jika kamu mendaftar saat itu, kamu tidak masuk daftar baru kecuali mendaftar lagi, dan kamu bisa meminta kami menghapus pendaftaran lamamu kapan saja. Hasil analisis percakapan yang disimpan produk tersebut sudah dihapus.',
+              'Sebelum 5 Desember 2026 situs ini menawarkan produk yang berbeda. Pendaftaran dan hasil analisis percakapan dari produk tersebut sudah kami hapus.',
             ],
           },
           {
@@ -145,6 +149,10 @@ export default function PrivacyPage() {
             body: [
               'Jika kebijakan ini berubah, kami memperbarui tanggal di atas. Kami akan mengirim email kepadamu sebelum perubahan cara kami menggunakan datamu mulai berlaku.',
             ],
+          },
+          {
+            heading: 'Bahasa',
+            body: ['Bagi pengguna di Indonesia, teks Bahasa Indonesia yang berlaku; di luar Indonesia, teks bahasa Inggris yang berlaku.'],
           },
         ],
       }}
