@@ -3,7 +3,7 @@ import { LegalPage } from '@/components/legal/LegalPage';
 
 export const metadata: Metadata = {
   title: 'Terms of Use · Ketentuan Penggunaan | Authentyc',
-  description: 'The terms for using authentyc.ai and the Authentyc early-access list.',
+  description: 'The terms for using authentyc.ai, the Authentyc early-access list and the work test.',
 };
 
 export default function TermsPage() {
@@ -12,12 +12,12 @@ export default function TermsPage() {
       title="Terms of Use · Ketentuan Penggunaan"
       en={{
         language: 'English',
-        updated: 'Last updated 5 December 2026',
+        updated: 'Last updated 6 December 2026',
         sections: [
           {
             heading: 'About these terms',
             body: [
-              'These terms apply to authentyc.ai and the Authentyc early-access list. Authentyc is run by its founder, an individual based in Indonesia. By using the site or joining the list, you agree to these terms and to our privacy policy.',
+              'These terms apply to authentyc.ai, the Authentyc early-access list and the work test. Authentyc is run by its founder, an individual based in Indonesia. By using the site or joining the list, you agree to these terms and to our privacy policy.',
             ],
           },
           {
@@ -41,19 +41,27 @@ export default function TermsPage() {
             body: ['Sign up only with your own email address and give accurate information. Do not use bots or try to disrupt the site.'],
           },
           {
+            heading: 'The work test',
+            body: [
+              'Do the test yourself. You may use AI tools as the task allows, but the recording must be your own voice. Your answer and recording stay yours. You allow us to store them and show them to employers as the privacy policy describes, until you ask us to remove them.',
+            ],
+          },
+          {
             heading: 'Paid plans',
             body: ['Paid access for employers will have its own price, terms and refund policy, shown to you before you pay.'],
           },
           {
             heading: 'Liability',
             body: [
-              'The site and the list are provided as they are. To the extent the law allows, we are not liable for indirect or consequential losses, and our total liability to you is limited to the amount you paid us in the 12 months before the claim.',
+              'The site, the list and the work test are provided as they are. To the extent the law allows, we are not liable for indirect or consequential losses, and our total liability to you is limited to the greater of US$100 and the amount you paid us in the 12 months before the claim.',
+              'Nothing in these terms excludes liability for fraud, intent or gross negligence, or any guarantee the law does not let us exclude, including under the Australian Consumer Law.',
             ],
           },
           {
             heading: 'Governing law',
             body: [
               'Indonesian law governs these terms. Nothing in them limits any rights you have under the consumer protection laws of the country where you live.',
+              'For users in Indonesia the Bahasa Indonesia text prevails; elsewhere the English text prevails.',
             ],
           },
           {
@@ -64,12 +72,12 @@ export default function TermsPage() {
       }}
       id={{
         language: 'Bahasa Indonesia',
-        updated: 'Terakhir diperbarui 5 Desember 2026',
+        updated: 'Terakhir diperbarui 6 Desember 2026',
         sections: [
           {
             heading: 'Tentang ketentuan ini',
             body: [
-              'Ketentuan ini berlaku untuk authentyc.ai dan daftar tunggu Authentyc. Authentyc dijalankan oleh pendirinya, seorang individu yang berdomisili di Indonesia. Dengan menggunakan situs ini atau mendaftar, kamu menyetujui ketentuan ini dan kebijakan privasi kami.',
+              'Ketentuan ini berlaku untuk authentyc.ai, daftar tunggu Authentyc, dan tes kerja. Authentyc dijalankan oleh pendirinya, seorang individu yang berdomisili di Indonesia. Dengan menggunakan situs ini atau mendaftar, kamu menyetujui ketentuan ini dan kebijakan privasi kami.',
             ],
           },
           {
@@ -95,6 +103,12 @@ export default function TermsPage() {
             body: ['Daftar hanya dengan alamat emailmu sendiri dan berikan informasi yang benar. Jangan menggunakan bot atau mencoba mengganggu situs ini.'],
           },
           {
+            heading: 'Tes kerja',
+            body: [
+              'Kerjakan tes ini sendiri. Kamu boleh memakai AI sesuai yang diizinkan tugasnya, tetapi rekamannya harus suaramu sendiri. Jawaban dan rekamanmu tetap milikmu. Kamu mengizinkan kami menyimpan dan menampilkannya kepada perusahaan seperti dijelaskan dalam kebijakan privasi, sampai kamu meminta kami menghapusnya.',
+            ],
+          },
+          {
             heading: 'Layanan berbayar',
             body: [
               'Akses berbayar untuk perusahaan akan memiliki harga, ketentuan, dan kebijakan pengembalian dana sendiri, yang ditampilkan sebelum pembayaran.',
@@ -103,13 +117,15 @@ export default function TermsPage() {
           {
             heading: 'Tanggung jawab',
             body: [
-              'Situs dan daftar tunggu ini disediakan apa adanya. Sejauh diizinkan hukum, kami tidak bertanggung jawab atas kerugian tidak langsung, dan total tanggung jawab kami kepadamu terbatas pada jumlah yang kamu bayarkan kepada kami dalam 12 bulan sebelum klaim.',
+              'Situs, daftar tunggu, dan tes kerja ini disediakan apa adanya. Sejauh diizinkan hukum, kami tidak bertanggung jawab atas kerugian tidak langsung, dan total tanggung jawab kami kepadamu terbatas pada jumlah yang lebih besar antara US$100 dan jumlah yang kamu bayarkan kepada kami dalam 12 bulan sebelum klaim.',
+              'Tidak ada bagian dari ketentuan ini yang mengecualikan tanggung jawab atas penipuan, kesengajaan, atau kelalaian berat, atau jaminan apa pun yang menurut hukum tidak boleh dikecualikan, termasuk berdasarkan Australian Consumer Law.',
             ],
           },
           {
             heading: 'Hukum yang berlaku',
             body: [
               'Ketentuan ini tunduk pada hukum Republik Indonesia. Tidak ada bagian dari ketentuan ini yang membatasi hakmu berdasarkan hukum perlindungan konsumen di negara tempat kamu tinggal.',
+              'Bagi pengguna di Indonesia, teks Bahasa Indonesia yang berlaku; di luar Indonesia, teks bahasa Inggris yang berlaku.',
             ],
           },
           {

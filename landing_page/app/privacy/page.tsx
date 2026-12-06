@@ -12,7 +12,7 @@ export default function PrivacyPage() {
       title="Privacy Policy · Kebijakan Privasi"
       en={{
         language: 'English',
-        updated: 'Last updated 5 December 2026',
+        updated: 'Last updated 6 December 2026',
         sections: [
           {
             heading: 'Who we are',
@@ -25,7 +25,7 @@ export default function PrivacyPage() {
             body: [
               'When you join the early-access list: your email address, whether you are an employer or a worker, the role you chose, for employers the country where the business is based, and the date and version of this policy you agreed to.',
               'If you take the work test: your answer or code, a voice recording, and the name, experience, availability and expected pay you enter. For coding tasks, also how many automatic tests your code passed.',
-              'Automatically: the page that sent you to us, campaign tags in the link you followed, your browser type and your IP address. We use the IP address only to stop abuse of the sign-up form, and delete it after 7 days.',
+              'Automatically: the page that sent you to us, campaign tags in the link you followed, your browser type and your IP address. Our sign-up form stores your IP address to stop abuse and deletes it after 7 days. Our website host and PostHog also receive your IP address when your browser connects to them.',
               "Analytics: PostHog records the pages you visit and what you click, using a cookie and your browser's local storage.",
             ],
           },
@@ -33,14 +33,14 @@ export default function PrivacyPage() {
             heading: 'Why we use it',
             body: [
               'To send you early-access updates and, if you are a worker, an invitation to take a work test; to stop abuse; and to measure how many people are interested.',
-              'We process your data with your consent, which you give by ticking the box on the sign-up form and, for the work test, the box on the test form. We do not sell your data and do not use it to make automated decisions about you. The only automatic assessment is the check that counts how many tests your code passes.',
+              'We process your sign-up and work-test data with your consent, which you give by ticking the box on the sign-up form and, for the work test, the box on the test form. We process IP addresses and visit analytics on the basis of our legitimate interest in stopping abuse and understanding how the site is used. We do not sell your data and do not use it to make automated decisions about you. The only automatic assessment is the check that counts how many tests your code passes.',
             ],
           },
           {
             heading: 'Who receives it',
             body: [
-              'Only the companies that run the service for us: Supabase (database, hosted in Singapore), Vercel (website hosting), Resend (email delivery) and PostHog (analytics). Some of them process data in the United States or other countries outside Indonesia.',
-              'Employers cannot see anything about workers yet. When you submit a work test, you agree that employers who sign up with Authentyc may see your name, experience, availability, expected pay, answer, voice recording and test result. Your email address is not included, and you can withdraw this consent at any time. Work-test answers and recordings are stored privately with Supabase in Singapore.',
+              'Only the companies that run the service for us: Supabase (database and file storage, Singapore), our website host (currently Vercel), Resend (email delivery), Lark (our hello@authentyc.ai mailbox) and PostHog (analytics, United States). They process data in Singapore, the United States and other countries outside Indonesia. When you join the list or submit a work test, you consent to that transfer.',
+              'Employers cannot see anything about workers yet. When you submit a work test, you agree that employers who sign up with Authentyc may see your name, experience, availability, expected pay, answer, voice recording and test result. These employers are businesses outside Indonesia, mainly in Singapore, Australia and the United States. Your email address is not included, and you can withdraw this consent at any time. Work-test answers and recordings are stored privately with Supabase in Singapore.',
             ],
           },
           {
@@ -80,7 +80,7 @@ export default function PrivacyPage() {
       }}
       id={{
         language: 'Bahasa Indonesia',
-        updated: 'Terakhir diperbarui 5 Desember 2026',
+        updated: 'Terakhir diperbarui 6 Desember 2026',
         sections: [
           {
             heading: 'Siapa kami',
@@ -93,7 +93,7 @@ export default function PrivacyPage() {
             body: [
               'Saat kamu mendaftar: alamat email, apakah kamu perusahaan atau pekerja, bidang kerja yang kamu pilih, negara tempat usaha berada (khusus perusahaan), serta tanggal dan versi kebijakan ini yang kamu setujui.',
               'Jika kamu mengerjakan tes kerja: jawaban atau kode, rekaman suara, serta nama, pengalaman, ketersediaan, dan gaji harapan yang kamu isi. Untuk tugas coding, juga jumlah tes otomatis yang berhasil dilewati kodemu.',
-              'Secara otomatis: halaman yang mengarahkanmu ke situs kami, tag kampanye pada tautan yang kamu buka, jenis browser, dan alamat IP. Alamat IP hanya kami gunakan untuk mencegah penyalahgunaan formulir pendaftaran, dan kami hapus setelah 7 hari.',
+              'Secara otomatis: halaman yang mengarahkanmu ke situs kami, tag kampanye pada tautan yang kamu buka, jenis browser, dan alamat IP. Formulir pendaftaran kami menyimpan alamat IP untuk mencegah penyalahgunaan dan menghapusnya setelah 7 hari. Penyedia hosting situs kami dan PostHog juga menerima alamat IP-mu saat browser-mu terhubung ke mereka.',
               'Analitik: PostHog mencatat halaman yang kamu kunjungi dan apa yang kamu klik, menggunakan cookie dan penyimpanan lokal browser.',
             ],
           },
@@ -101,14 +101,14 @@ export default function PrivacyPage() {
             heading: 'Untuk apa kami menggunakannya',
             body: [
               'Untuk mengirim kabar terbaru tentang Authentyc dan, jika kamu pekerja, undangan mengerjakan tes kerja; untuk mencegah penyalahgunaan; dan untuk mengukur berapa banyak orang yang berminat.',
-              'Kami memproses datamu berdasarkan persetujuanmu, yang kamu berikan dengan mencentang kotak di formulir pendaftaran dan, untuk tes kerja, kotak di formulir tes. Kami tidak menjual datamu dan tidak menggunakannya untuk membuat keputusan otomatis tentang dirimu. Satu-satunya penilaian otomatis adalah pengecekan yang menghitung berapa banyak tes yang berhasil dilewati kodemu.',
+              'Kami memproses data pendaftaran dan tes kerjamu berdasarkan persetujuanmu, yang kamu berikan dengan mencentang kotak di formulir pendaftaran dan, untuk tes kerja, kotak di formulir tes. Alamat IP dan analitik kunjungan kami proses berdasarkan kepentingan sah kami untuk mencegah penyalahgunaan dan memahami cara situs ini digunakan. Kami tidak menjual datamu dan tidak menggunakannya untuk membuat keputusan otomatis tentang dirimu. Satu-satunya penilaian otomatis adalah pengecekan yang menghitung berapa banyak tes yang berhasil dilewati kodemu.',
             ],
           },
           {
             heading: 'Siapa yang menerima datamu',
             body: [
-              'Hanya perusahaan yang menjalankan layanan ini untuk kami: Supabase (database, di Singapura), Vercel (hosting situs), Resend (pengiriman email), dan PostHog (analitik). Sebagian di antaranya memproses data di Amerika Serikat atau negara lain di luar Indonesia.',
-              'Saat ini perusahaan belum bisa melihat data pekerja. Saat mengirim tes kerja, kamu menyetujui bahwa perusahaan yang terdaftar di Authentyc boleh melihat nama, pengalaman, ketersediaan, gaji harapan, jawaban, rekaman suara, dan hasil tesmu. Alamat emailmu tidak termasuk, dan kamu bisa menarik persetujuan ini kapan saja. Jawaban dan rekaman tes kerja disimpan secara privat di Supabase (Singapura).',
+              'Hanya perusahaan yang menjalankan layanan ini untuk kami: Supabase (database dan penyimpanan file, Singapura), penyedia hosting situs kami (saat ini Vercel), Resend (pengiriman email), Lark (kotak surat hello@authentyc.ai), dan PostHog (analitik, Amerika Serikat). Mereka memproses data di Singapura, Amerika Serikat, dan negara lain di luar Indonesia. Saat mendaftar atau mengirim tes kerja, kamu menyetujui transfer tersebut.',
+              'Saat ini perusahaan belum bisa melihat data pekerja. Saat mengirim tes kerja, kamu menyetujui bahwa perusahaan yang terdaftar di Authentyc boleh melihat nama, pengalaman, ketersediaan, gaji harapan, jawaban, rekaman suara, dan hasil tesmu. Perusahaan tersebut adalah usaha di luar Indonesia, terutama di Singapura, Australia, dan Amerika Serikat. Alamat emailmu tidak termasuk, dan kamu bisa menarik persetujuan ini kapan saja. Jawaban dan rekaman tes kerja disimpan secara privat di Supabase (Singapura).',
             ],
           },
           {

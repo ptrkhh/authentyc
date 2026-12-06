@@ -12,4 +12,4 @@ export const COMPANY_INFO = {
 export const SITE_URL = 'https://www.authentyc.ai';
 
 /** Date of the privacy policy a signup agreed to; stored with each lead as proof of consent. */
-export const CONSENT_VERSION = '2026-12-05';
+export const CONSENT_VERSION = '2026-12-06';

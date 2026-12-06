@@ -102,7 +102,7 @@ it('stores emails lowercased so case variants are the same lead', async () => {
 it('stores the employer country and the policy version, but not the consent flag', async () => {
   await post({ side: 'employer', email: 'boss@example.com', job_role: 'customer_support', country: 'SG', consent: true });
   const row = inserts[0].row;
-  expect(row).toMatchObject({ side: 'employer', job_role: 'customer_support', country: 'SG', consent_version: '2026-12-05' });
+  expect(row).toMatchObject({ side: 'employer', job_role: 'customer_support', country: 'SG', consent_version: '2026-12-06' });
   expect(row).not.toHaveProperty('consent');
 });
 
