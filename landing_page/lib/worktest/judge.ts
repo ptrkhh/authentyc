@@ -71,6 +71,8 @@ export async function runCases(code: string, fnName: string, cases: TestCase[], 
   };
 
   try {
+    // AI-written code often logs a demo call at the end; give it a console that prints nowhere.
+    run('globalThis.console = { log() {}, info() {}, warn() {}, error() {}, debug() {} };', LOAD_MS);
     // AI tools often add `export`; plain scripts cannot have it.
     const source = code.replace(/^(\s*)export\s+(default\s+)?/gm, '$1');
     const load = run(`${source}\n;typeof ${fnName} === 'function'`, LOAD_MS);

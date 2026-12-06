@@ -22,6 +22,12 @@ it('accepts code pasted with export', async () => {
   expect(r.results.every((x) => x.passed)).toBe(true);
 });
 
+it('ignores console calls left in the code', async () => {
+  const r = await runCases('function add(a, b) { console.log(a, b); return a + b }\nconsole.log(add(1, 2));', 'add', add);
+  expect(r.loadError).toBeNull();
+  expect(r.results.every((x) => x.passed)).toBe(true);
+});
+
 it('explains code that does not load', async () => {
   expect((await runCases('function add(a, b) { return a + }', 'add', add)).loadError).toMatch(/SyntaxError/);
   expect((await runCases('function sum() {}', 'add', add)).loadError).toBe('Your code must define a function named add.');
