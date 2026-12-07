@@ -17,6 +17,8 @@ export type Recipient = { side: 'employer' } | { side: 'developer'; site: Site; 
 interface Email {
   subject: string;
   html: string;
+  /** The sender, named after the site the developer signed up on. */
+  from?: string;
 }
 
 function layout(lang: Lang, paragraphs: string[], footer: string, brand: string = COMPANY_INFO.NAME): string {
@@ -163,6 +165,7 @@ export function getWelcomeEmail(to: Recipient): Email {
   }
   const t = developerText(to);
   return {
+    from: `${t.brand} <${COMPANY_INFO.EMAIL}>`,
     subject: t.welcome.subject,
     html: layout(
       t.lang,
@@ -189,6 +192,7 @@ export function getAlreadyRegisteredEmail(to: Recipient): Email {
   }
   const t = developerText(to);
   return {
+    from: `${t.brand} <${COMPANY_INFO.EMAIL}>`,
     subject: t.reminder.subject,
     html: layout(t.lang, [...t.reminder.intro, ...t.link(to.testUrl), t.scam], t.footer, t.brand),
   };

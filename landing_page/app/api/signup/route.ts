@@ -28,7 +28,7 @@ async function canEmail(email: string): Promise<boolean> {
 }
 
 /** Sends one email and records it in email_jobs, so canEmail counts every send. */
-async function sendTrackedEmail(type: 'welcome' | 'reminder', to: string, email: { subject: string; html: string }) {
+async function sendTrackedEmail(type: 'welcome' | 'reminder', to: string, email: { subject: string; html: string; from?: string }) {
   const id = crypto.randomUUID();
   await supabaseServer.from('email_jobs').insert({ id, email_type: type, recipient_email: to, status: 'queued' });
   const result = await sendEmail({ to, ...email });

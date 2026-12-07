@@ -150,6 +150,7 @@ it('signs a LeetVibeCode player up on LeetVibeCode, with its email and link', as
   expect(inserts[0]).toEqual({ table: 'developers', row: expect.objectContaining({ site: 'lvc' }) });
   const email = (sendEmail as jest.Mock).mock.calls[0][0];
   expect(email.subject).toBe('Your LeetVibeCode challenge');
+  expect(email.from).toBe('LeetVibeCode <hello@authentyc.ai>');
   expect(email.html).toContain(`https://leetvibecode.authentyc.ai/test/${NEW_ID}.`);
 });
 

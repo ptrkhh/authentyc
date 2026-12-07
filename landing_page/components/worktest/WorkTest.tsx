@@ -284,7 +284,7 @@ function OpenToWork({ token, onDone }: { token: string; onDone: (view: TestView)
         <div className="flex items-start gap-3">
           <input id="consent" type="checkbox" required className="mt-1 h-4 w-4 shrink-0 accent-brand-primary" />
           <Label htmlFor="consent" className="font-normal leading-snug text-muted-foreground">
-            I agree that Authentyc shows my name, country, experience, availability, expected pay, GitHub profile, and my test
+            I agree that Authentyc shows my name, country, experience, availability, expected pay, GitHub profile, and my challenge
             (code, runs, voice note and score) to employers registered with Authentyc. I can switch this off at any time
             by emailing hello@authentyc.ai. See the{' '}
             <a href="/privacy" target="_blank" className="text-foreground underline underline-offset-2">
