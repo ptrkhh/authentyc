@@ -59,7 +59,7 @@ const DEVELOPER_TEXT = {
       ],
       outro: [
         'This link is yours alone, so do not share it. Start whenever you are ready: the clock starts when you press Start, and you can take the test once.',
-        'From January 2027, employers looking for remote AI-native developers can see your score, your code and your voice note, and contact you directly.',
+        'From January 2027, employers looking for remote AI-native developers can see your score, your code and your voice note, and contact you through Authentyc.',
         'Authentyc is free for developers, forever.',
       ],
       signoff: `— The ${COMPANY_INFO.NAME} team`,
@@ -89,7 +89,7 @@ const DEVELOPER_TEXT = {
       ],
       outro: [
         'Link ini khusus untukmu, jadi jangan dibagikan. Mulai kapan saja: waktunya baru berjalan saat kamu menekan tombol Start, dan tesnya hanya bisa dikerjakan sekali.',
-        'Mulai Januari 2027, perusahaan yang mencari developer remote bisa melihat skor, kode, dan pesan suaramu, lalu menghubungimu langsung.',
+        'Mulai Januari 2027, perusahaan yang mencari developer remote bisa melihat skor, kode, dan pesan suaramu, lalu menghubungimu lewat Authentyc.',
         'Authentyc gratis untuk developer, selamanya.',
       ],
       signoff: `Salam,<br>Tim ${COMPANY_INFO.NAME}`,

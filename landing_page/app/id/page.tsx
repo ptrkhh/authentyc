@@ -4,7 +4,7 @@ import { DEVELOPER_COPY_ID } from '@/lib/copy';
 
 const title = 'Authentyc: tes kerja untuk developer, dapat kerja remote';
 const description =
-  'Kerjakan satu tugas 45 menit dengan AI apa pun. Tes tersembunyi menilai kodemu, lalu perusahaan yang mencari developer remote bisa menghubungimu langsung. Gratis untuk developer.';
+  'Kerjakan satu tugas 45 menit dengan AI apa pun. Tes tersembunyi menilai kodemu, lalu perusahaan yang mencari developer remote bisa menghubungimu lewat Authentyc. Gratis untuk developer.';
 
 export const metadata: Metadata = {
   title,

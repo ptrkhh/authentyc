@@ -165,7 +165,7 @@ export const DEVELOPER_COPY: Copy = {
       },
       {
         title: 'Employers contact you',
-        body: 'From January 2027, employers see your score, your code and your voice note, and contact you directly. Authentyc takes no cut of your pay.',
+        body: 'From January 2027, employers see your score, your code and your voice note, and contact you through Authentyc. Authentyc takes no cut of your pay.',
       },
     ],
   },
@@ -271,7 +271,7 @@ export const DEVELOPER_COPY_ID: Copy = {
       },
       {
         title: 'Perusahaan menghubungimu',
-        body: 'Mulai Januari 2027, perusahaan melihat skor, kode, dan pesan suaramu, lalu menghubungimu langsung. Authentyc tidak memotong gajimu.',
+        body: 'Mulai Januari 2027, perusahaan melihat skor, kode, dan pesan suaramu, lalu menghubungimu lewat Authentyc. Authentyc tidak memotong gajimu.',
       },
     ],
   },
