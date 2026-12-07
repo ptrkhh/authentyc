@@ -7,7 +7,7 @@ Updated 7 December 2026. This replaces every earlier plan; those are in the git 
 A marketplace for hiring AI-native developers: developers who build with AI and can show what they add to it.
 
 - **Developers** take a 45-minute work test with any AI they like, including agents that call the test's API. They get an incomplete brief and old code with undocumented quirks, probe the old code with a limited number of runs, then submit code that hidden tests score out of 100. Their score sits next to what AI alone scores on the same task, and employers see the work behind it: the code, every run, and a voice walkthrough. It is free for developers, always.
-- **Employers** search the tested developers and contact them directly. Access opens in January 2027 at US$49 for 30 days, with no auto-renewal. We are not an agency and take no cut of pay.
+- **Employers** search the tested developers and message them through Authentyc, then agree terms with them directly. Access opens in January 2027 at US$49 for 30 days, with no auto-renewal. We are not an agency and take no cut of pay.
 
 **The network effect.** Every tested developer adds a profile that can be compared with every other, so each new employer finds more; every employer who hires makes the test worth taking for the next developer. Every result also calibrates the test, against AI alone and against other developers, which no CV site or job board can copy.
 
