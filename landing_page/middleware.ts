@@ -5,12 +5,18 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { LVC_URL } from '@/lib/constants';
 
 const ALLOWED_ORIGIN = process.env.NEXT_PUBLIC_SITE_URL || 'https://authentyc.ai';
+const LVC_HOST = new URL(LVC_URL).host;
 
 export function middleware(request: NextRequest) {
-  const response = NextResponse.next();
   const { pathname } = request.nextUrl;
+  // LeetVibeCode is this app on its own host, with its own home page; every other page is shared.
+  const response =
+    pathname === '/' && request.headers.get('host') === LVC_HOST
+      ? NextResponse.rewrite(new URL('/lvc', request.url))
+      : NextResponse.next();
 
   // --- Security Headers ---
   response.headers.set('X-Content-Type-Options', 'nosniff');

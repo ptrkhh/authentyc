@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { PageAnalytics } from '@/components/analytics/PageAnalytics';
 import { SignupForm } from '@/components/landing/SignupForm';
 import { COMPANY_INFO } from '@/lib/constants';
@@ -8,8 +9,11 @@ import { countryOptions } from '@/lib/countries';
 const sectionClass = 'mx-auto max-w-6xl px-6 py-16';
 const h2Class = 'font-display text-3xl font-semibold';
 
-/** The landing page for employers (English) and for developers (English or Bahasa Indonesia). */
-export function Landing({ copy }: { copy: Copy }) {
+/**
+ * The landing page for employers (English), for developers (English or Bahasa Indonesia) and for
+ * LeetVibeCode. `children` is a section after "How it works".
+ */
+export function Landing({ copy, children }: { copy: Copy; children?: ReactNode }) {
   // The legal pages hold both languages; #id jumps to the Indonesian half.
   const legalAnchor = copy.lang === 'id' ? '#id' : '';
 
@@ -17,7 +21,7 @@ export function Landing({ copy }: { copy: Copy }) {
     <div lang={copy.lang} className="min-h-screen bg-dark-950">
       <PageAnalytics />
       <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-6">
-        <span className="font-display text-xl font-bold">{COMPANY_INFO.NAME}</span>
+        <span className="font-display text-xl font-bold">{copy.brand ?? COMPANY_INFO.NAME}</span>
         <div className="flex flex-wrap justify-end gap-x-5 gap-y-1 text-sm">
           {copy.links.map((link) => (
             <Link
@@ -45,6 +49,7 @@ export function Landing({ copy }: { copy: Copy }) {
             <p className="mt-2 text-sm text-muted-foreground">{copy.form.body}</p>
             <SignupForm
               side={copy.side}
+              site={copy.site}
               lang={copy.lang}
               form={copy.form}
               countries={countryOptions(copy.lang)}
@@ -67,6 +72,8 @@ export function Landing({ copy }: { copy: Copy }) {
             ))}
           </ol>
         </section>
+
+        {children && <section className={sectionClass}>{children}</section>}
 
         <section className={sectionClass}>
           <h2 className={h2Class}>{copy.points.heading}</h2>

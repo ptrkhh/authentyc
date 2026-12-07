@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { trackEvent } from '@/lib/analytics/posthog';
 import type { Copy } from '@/lib/copy';
+import type { Site } from '@/lib/constants';
 
 const fieldClass = 'mt-2 h-11 bg-dark-950';
 const selectClass =
@@ -13,6 +14,7 @@ const selectClass =
 
 type Props = {
   side: Copy['side'];
+  site?: Site;
   lang: Copy['lang'];
   form: Copy['form'];
   /** [code, name] pairs, sorted by name. */
@@ -20,14 +22,14 @@ type Props = {
   defaultCountry: string;
 };
 
-export function SignupForm({ side, lang, form, countries, defaultCountry }: Props) {
+export function SignupForm({ side, site, lang, form, countries, defaultCountry }: Props) {
   const [status, setStatus] = useState<'idle' | 'submitting' | 'done'>('idle');
   const [error, setError] = useState('');
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const fields = Object.fromEntries(new FormData(event.currentTarget));
-    const body = { side, lang, email: fields.email, country: fields.country, consent: fields.consent === 'on' };
+    const body = { side, site, lang, email: fields.email, country: fields.country, consent: fields.consent === 'on' };
     setStatus('submitting');
     setError('');
     try {
@@ -39,7 +41,7 @@ export function SignupForm({ side, lang, form, countries, defaultCountry }: Prop
       });
       if (response.ok) {
         setStatus('done');
-        trackEvent('signup', { side, lang, country: body.country });
+        trackEvent('signup', { side, site, lang, country: body.country });
         return;
       }
       setError(

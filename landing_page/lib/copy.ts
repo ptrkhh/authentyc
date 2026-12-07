@@ -1,7 +1,9 @@
 /**
  * Landing page copy: employers in English (/), developers in English (/developers) and
- * Bahasa Indonesia (/id).
+ * Bahasa Indonesia (/id), and LeetVibeCode in English (/ on its own host, /lvc here).
  */
+
+import { LVC_URL, SITE_URL, type Site } from '@/lib/constants';
 
 type Item = { title: string; body: string };
 export type Lang = 'en' | 'id';
@@ -9,6 +11,10 @@ export type Lang = 'en' | 'id';
 export interface Copy {
   lang: Lang;
   side: 'employer' | 'developer';
+  /** Where developers sign up; Authentyc unless set. */
+  site?: Site;
+  /** The name in the header; Authentyc unless set. */
+  brand?: string;
   /** Header links to the other pages; `lang` marks a link to another language. */
   links: { href: string; label: string; lang?: Lang }[];
   hero: { eyebrow: string; title: string; subtitle: string };
@@ -101,6 +107,10 @@ export const EMPLOYER_COPY: Copy = {
         body: 'No. You hire or contract developers directly and set the terms with them. We test skills and show you the results.',
       },
       {
+        title: 'Where do the developers come from?',
+        body: 'Developers sign up on Authentyc or play on LeetVibeCode, our free coding-challenge site. Both run the same challenges. You see only developers who have switched on open to work.',
+      },
+      {
         title: 'Why compare with AI alone?',
         body: 'Because you could use AI yourself. The comparison shows how much a developer adds on top of it.',
       },
@@ -139,6 +149,7 @@ export const DEVELOPER_COPY: Copy = {
   lang: 'en',
   side: 'developer',
   links: [
+    { href: `${LVC_URL}/#leaderboard`, label: 'Leaderboard' },
     { href: '/', label: 'For employers' },
     { href: '/id', label: 'Bahasa Indonesia', lang: 'id' },
   ],
@@ -146,7 +157,7 @@ export const DEVELOPER_COPY: Copy = {
     eyebrow: 'Free for developers · The work test is open',
     title: 'AI can write code. Show employers what you add.',
     subtitle:
-      'Take one 45-minute work task with any AI tools you like. Hidden tests score your code, and you see how it compares with AI alone. Your score, your code and a short voice note become a profile that remote employers can find. Free for developers, forever.',
+      'Take one 45-minute LeetVibeCode challenge with any AI tools you like. Hidden tests score your code, and you see how it compares with AI alone. Then switch on open to work: your score, your code and a short voice note become a profile that remote employers can find. Free for developers, forever.',
   },
   steps: {
     heading: 'How it works',
@@ -156,12 +167,12 @@ export const DEVELOPER_COPY: Copy = {
         body: 'We email you a private link to your work test. Start it whenever you have an hour.',
       },
       {
-        title: 'Take the task',
-        body: '45 minutes, any AI tools. You get an incomplete brief and a few runs of the old code it describes. Find out what that code really does, then rebuild it. Hidden tests score your code.',
+        title: 'Take the challenge',
+        body: '45 minutes, any AI tools. You get an incomplete brief and a few runs of the old code it describes. Find out what that code really does, then rebuild it. Hidden tests score your code out of 100.',
       },
       {
-        title: 'Record a voice note',
-        body: 'Up to three minutes, in English, on how you approached the task. Then fill in a short profile.',
+        title: 'Switch on open to work',
+        body: 'Record a voice note of up to three minutes, in English, on how you approached the task, and fill in a short profile.',
       },
       {
         title: 'Employers contact you',
@@ -215,8 +226,12 @@ export const DEVELOPER_COPY: Copy = {
         body: 'We cannot promise work. The first employers start viewing profiles in January 2027.',
       },
       {
+        title: 'What is LeetVibeCode?',
+        body: 'Our free coding-challenge site for AI-native developers. Your work test is a LeetVibeCode challenge, so you can also put your score on its public leaderboard under a nickname, if you like.',
+      },
+      {
         title: 'Can I retake the test?',
-        body: 'Not for now. Everyone takes the test once, so that scores stay comparable.',
+        body: 'Not for now. Everyone takes the test once, so that scores stay comparable. New challenges are coming.',
       },
     ],
   },
@@ -245,6 +260,7 @@ export const DEVELOPER_COPY_ID: Copy = {
   lang: 'id',
   side: 'developer',
   links: [
+    { href: `${LVC_URL}/#leaderboard`, label: 'Papan peringkat' },
     { href: '/developers', label: 'English', lang: 'en' },
     { href: '/', label: 'Untuk perusahaan' },
   ],
@@ -252,7 +268,7 @@ export const DEVELOPER_COPY_ID: Copy = {
     eyebrow: 'Gratis untuk developer · Tes kerja sudah dibuka',
     title: 'AI bisa menulis kode. Tunjukkan nilai tambahmu.',
     subtitle:
-      'Kerjakan satu tugas 45 menit dengan AI apa pun yang kamu suka. Tes tersembunyi menilai kodemu, dan kamu melihat perbandingannya dengan AI saja. Skor, kode, dan pesan suara singkatmu menjadi profil yang bisa ditemukan perusahaan yang mencari developer remote. Gratis untuk developer, selamanya.',
+      'Kerjakan satu tantangan LeetVibeCode 45 menit dengan AI apa pun yang kamu suka. Tes tersembunyi menilai kodemu, dan kamu melihat perbandingannya dengan AI saja. Lalu aktifkan "open to work": skormu, kodemu, dan pesan suara singkatmu menjadi profil yang bisa ditemukan perusahaan yang mencari developer remote. Gratis untuk developer, selamanya.',
   },
   steps: {
     heading: 'Cara kerjanya',
@@ -262,12 +278,12 @@ export const DEVELOPER_COPY_ID: Copy = {
         body: 'Kami kirim link pribadi ke tes kerjamu. Mulai kapan saja saat kamu punya waktu satu jam.',
       },
       {
-        title: 'Kerjakan tugasnya',
-        body: '45 menit, boleh pakai AI apa pun. Kamu dapat brief yang sengaja tidak lengkap dan beberapa kesempatan menjalankan kode lama yang dijelaskannya. Cari tahu apa yang sebenarnya dilakukan kode itu, lalu buat ulang. Tes tersembunyi menilai kodemu.',
+        title: 'Kerjakan tantangannya',
+        body: '45 menit, boleh pakai AI apa pun. Kamu dapat brief yang sengaja tidak lengkap dan beberapa kesempatan menjalankan kode lama yang dijelaskannya. Cari tahu apa yang sebenarnya dilakukan kode itu, lalu buat ulang. Tes tersembunyi menilai kodemu dengan skala 0 sampai 100.',
       },
       {
-        title: 'Rekam pesan suara',
-        body: 'Maksimal tiga menit, dalam bahasa Inggris: jelaskan caramu mengerjakan tugas. Lalu isi profil singkat.',
+        title: 'Aktifkan "open to work"',
+        body: 'Rekam pesan suara maksimal tiga menit, dalam bahasa Inggris: jelaskan caramu mengerjakan tugas. Lalu isi profil singkat.',
       },
       {
         title: 'Perusahaan menghubungimu',
@@ -324,8 +340,12 @@ export const DEVELOPER_COPY_ID: Copy = {
         body: 'Kami belum bisa menjanjikan pekerjaan. Perusahaan pertama mulai melihat profil pada Januari 2027.',
       },
       {
+        title: 'Apa itu LeetVibeCode?',
+        body: 'Situs tantangan coding gratis kami untuk developer AI-native. Tes kerjamu adalah tantangan LeetVibeCode, jadi kamu juga bisa memasang skormu di papan peringkat publiknya dengan nama panggilan, kalau kamu mau.',
+      },
+      {
         title: 'Bisakah saya mengulang tes?',
-        body: 'Untuk sekarang belum. Setiap orang mengerjakan tes satu kali, supaya skornya bisa dibandingkan dengan adil.',
+        body: 'Untuk sekarang belum. Setiap orang mengerjakan tes satu kali, supaya skornya bisa dibandingkan dengan adil. Tantangan-tantangan baru akan segera hadir.',
       },
     ],
   },
@@ -350,4 +370,102 @@ export const DEVELOPER_COPY_ID: Copy = {
     error: 'Terjadi kesalahan. Coba lagi, atau kirim email ke hello@authentyc.ai.',
   },
   footer: { privacy: 'Privasi', terms: 'Ketentuan', contact: 'Kontak' },
+};
+
+export const LVC_COPY: Copy = {
+  lang: 'en',
+  side: 'developer',
+  site: 'lvc',
+  brand: 'LeetVibeCode',
+  links: [
+    { href: '#leaderboard', label: 'Leaderboard' },
+    { href: `${SITE_URL}/developers`, label: 'Looking for work?' },
+    { href: SITE_URL, label: 'Hiring?' },
+  ],
+  hero: {
+    eyebrow: 'Free coding challenges for AI-native developers',
+    title: 'Can you beat AI alone?',
+    subtitle:
+      'Solve a coding challenge with any AI you like, agents included. The brief is incomplete and the old code has undocumented quirks, so you probe it with a few runs before you build. Hidden tests score your code out of 100, and you see it next to what an AI coding agent scores working alone.',
+  },
+  steps: {
+    heading: 'How it works',
+    items: [
+      {
+        title: 'Sign up with your email',
+        body: 'We email you a private link to your challenge. Start it whenever you have an hour.',
+      },
+      {
+        title: 'Probe, then build',
+        body: '45 minutes, a limited number of runs of the old code, and up to three submissions. Use chatbots, coding agents or your own scripts: your agent can call the challenge’s API itself.',
+      },
+      {
+        title: 'See your score next to AI alone',
+        body: 'Hidden tests score your best submission out of 100, next to what AI alone scores on the same challenge.',
+      },
+      {
+        title: 'Join the leaderboard',
+        body: 'If you like, pick a nickname to put your score on the public leaderboard. Your name and email address stay private.',
+      },
+    ],
+  },
+  points: {
+    heading: 'Why AI alone finds it hard',
+    items: [
+      {
+        title: 'The brief leaves things out',
+        body: 'As in real work, the missing details are in old code you can run only a few times. Choosing what to test is the skill.',
+      },
+      {
+        title: 'Scored by tests, not by AI',
+        body: 'Fixed hidden tests score the code. No AI judges you, and nothing guesses at your personality.',
+      },
+      {
+        title: 'Open to work, only if you say so',
+        body: 'After your challenge you can switch on open to work. Employers on Authentyc, our hiring site, then see your result, your code and a short voice note, and message you through Authentyc.',
+      },
+    ],
+  },
+  faq: {
+    heading: 'Questions',
+    items: [
+      { title: 'Is it free?', body: 'Yes, always. There are no prizes: you play for the score.' },
+      { title: 'Can I use AI?', body: 'Yes, any AI: chatbots, coding agents, anything. That is the point.' },
+      {
+        title: 'Who can play?',
+        body: 'Anyone aged 18 or over, from anywhere except the EU, the EEA, the UK and countries under comprehensive US sanctions.',
+      },
+      {
+        title: 'Who sees my results?',
+        body: 'Only you, unless you pick a nickname (the leaderboard shows it with your score and the date) or switch on open to work (employers registered with Authentyc see your profile and your challenge). You can undo either.',
+      },
+      {
+        title: 'Can I play again?',
+        body: 'One challenge per person for now, so that scores stay comparable. More challenges are coming.',
+      },
+      {
+        title: 'Who runs LeetVibeCode?',
+        body: 'Authentyc, which helps employers hire AI-native developers. Neither ever asks you for fees, deposits or bank details.',
+      },
+    ],
+  },
+  form: {
+    heading: 'Take the challenge',
+    body: 'Free. We email you your challenge link right away. Set aside an hour.',
+    email: 'Email',
+    emailPlaceholder: 'you@example.com',
+    country: 'Country you live in',
+    choose: 'Choose one',
+    consent: {
+      before: 'I am 18 or over, I agree to the ',
+      link: 'privacy policy',
+      href: '/privacy',
+      after: ', and I agree to emails from LeetVibeCode.',
+    },
+    submit: 'Send me the challenge',
+    submitting: 'Sending…',
+    success: 'Check your email: your challenge link is on its way. Look in spam too.',
+    ...formErrors,
+  },
+  footer,
 };

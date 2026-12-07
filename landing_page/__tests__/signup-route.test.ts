@@ -145,6 +145,14 @@ it("puts a new developer's test link in the welcome email, in the page's languag
   expect(sentHtml()).toContain('Open your work test');
 });
 
+it('signs a LeetVibeCode player up on LeetVibeCode, with its email and link', async () => {
+  await post({ side: 'developer', site: 'lvc', email: 'ana@example.com', country: 'US', lang: 'en', consent: true });
+  expect(inserts[0]).toEqual({ table: 'developers', row: expect.objectContaining({ site: 'lvc' }) });
+  const email = (sendEmail as jest.Mock).mock.calls[0][0];
+  expect(email.subject).toBe('Your LeetVibeCode challenge');
+  expect(email.html).toContain(`https://leetvibecode.authentyc.ai/test/${NEW_ID}.`);
+});
+
 it('sends a registered developer their test link again', async () => {
   insertError = { code: '23505' };
   await developer('d@example.com');

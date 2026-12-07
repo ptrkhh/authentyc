@@ -14,8 +14,9 @@ function sign(developerId: string): string {
   return createHmac('sha256', secret).update(`worktest:${developerId}`).digest('base64url').slice(0, 22);
 }
 
-export function testUrl(developerId: string): string {
-  return `${SITE_URL}/test/${developerId}.${sign(developerId)}`;
+/** `base` is the site the developer signed up on: both serve the test. */
+export function testUrl(developerId: string, base: string = SITE_URL): string {
+  return `${base}/test/${developerId}.${sign(developerId)}`;
 }
 
 /** The developer id if the token is genuine, otherwise null. */

@@ -14,7 +14,11 @@ create table developers (
   country text not null check (country ~ '^[A-Z]{2}$'),
   lang text not null default 'en' check (lang in ('en', 'id')),
   consent_version text not null,
-  -- The profile, filled in after the test. Employers see it only once profile_consent_version is set.
+  site text not null default 'authentyc' check (site in ('authentyc', 'lvc')), -- where they signed up
+  -- Shown with their score on the public LeetVibeCode leaderboard; null keeps them off it.
+  nickname text check (nickname ~ '^[A-Za-z0-9_-]{3,20}$'),
+  -- "Open to work": the profile, filled in after the test. Employers see it only once
+  -- profile_consent_version is set.
   display_name text check (length(display_name) between 1 and 80),
   experience text check (experience in ('0-1', '1-3', '3-5', '5+')),
   availability text check (availability in ('full_time', 'part_time')),
@@ -27,6 +31,8 @@ create table developers (
   referrer text,
   created_at timestamptz not null default now()
 );
+
+create unique index developers_nickname on developers (lower(nickname));
 
 create table employers (
   id uuid primary key default gen_random_uuid(),
@@ -60,7 +66,8 @@ create table test_variants (
   created_at timestamptz not null default now()
 );
 
--- One test per developer for now.
+-- shortcut: one test per developer (the unique developer_id, and the test link names the developer);
+-- a second challenge needs a session id in the link and a unique (developer_id, variant family).
 create table test_sessions (
   id uuid primary key default gen_random_uuid(),
   developer_id uuid not null unique references developers (id) on delete cascade,
@@ -71,7 +78,8 @@ create table test_sessions (
   -- The voice walkthrough, in the work-samples bucket. Deleting the row does not delete the file:
   -- remove it through the Storage API.
   audio_path text,
-  finished_at timestamptz
+  finished_at timestamptz,
+  score real check (score between 0 and 100) -- the best submission, set when the test is finished
 );
 
 create table test_events (

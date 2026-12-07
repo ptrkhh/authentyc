@@ -1,6 +1,7 @@
 /**
  * POST /api/signup
- * Sign-ups from the employer page and the developer pages. Developers get their work-test link by email.
+ * Sign-ups from the employer page, the developer pages and LeetVibeCode. Developers get their
+ * challenge link by email, on the site they signed up on.
  */
 
 import { NextRequest, NextResponse } from 'next/server';
@@ -8,7 +9,7 @@ import { signupSchema, MAX_BODY_SIZE } from '@/lib/utils/validation';
 import { supabaseServer } from '@/lib/supabase/server';
 import { sendEmail } from '@/lib/email/resend';
 import { getWelcomeEmail, getAlreadyRegisteredEmail, type Recipient } from '@/lib/email/templates';
-import { CONSENT_VERSION } from '@/lib/constants';
+import { CONSENT_VERSION, LVC_URL, SITE_URL } from '@/lib/constants';
 import { checkRateLimit, getClientIP } from '@/lib/utils/ratelimit';
 import { testUrl } from '@/lib/worktest/token';
 
@@ -76,7 +77,7 @@ export async function POST(request: NextRequest) {
     if (data.side === 'developer') {
       const { data: created, error } = await supabaseServer
         .from('developers')
-        .insert({ ...row, lang: data.lang })
+        .insert({ ...row, lang: data.lang, site: data.site })
         .select('id')
         .single();
       if (error?.code === '23505') {
@@ -104,7 +105,14 @@ export async function POST(request: NextRequest) {
     // A duplicate answers exactly like a new sign-up, so the response can't reveal who is registered.
     if (await canEmail(data.email)) {
       const to: Recipient =
-        data.side === 'developer' ? { side: 'developer', lang: data.lang, testUrl: testUrl(id) } : { side: 'employer' };
+        data.side === 'developer'
+          ? {
+              side: 'developer',
+              site: data.site,
+              lang: data.lang,
+              testUrl: testUrl(id, data.site === 'lvc' ? LVC_URL : SITE_URL),
+            }
+          : { side: 'employer' };
       await sendTrackedEmail(
         duplicate ? 'reminder' : 'welcome',
         data.email,

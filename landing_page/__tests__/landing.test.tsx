@@ -4,7 +4,7 @@ import '@testing-library/jest-dom';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { axe, toHaveNoViolations } from 'jest-axe';
 import { Landing } from '@/components/landing/Landing';
-import { DEVELOPER_COPY, DEVELOPER_COPY_ID, EMPLOYER_COPY } from '@/lib/copy';
+import { DEVELOPER_COPY, DEVELOPER_COPY_ID, EMPLOYER_COPY, LVC_COPY } from '@/lib/copy';
 import { COUNTRIES } from '@/lib/countries';
 import { signupSchema } from '@/lib/utils/validation';
 
@@ -17,6 +17,7 @@ it.each([
   ['employer', EMPLOYER_COPY],
   ['developer', DEVELOPER_COPY],
   ['Indonesian developer', DEVELOPER_COPY_ID],
+  ['LeetVibeCode', LVC_COPY],
 ])('the %s page has no axe violations', async (_, copy) => {
   const { container } = render(<Landing copy={copy} />);
   expect(await axe(container)).toHaveNoViolations();
@@ -47,6 +48,23 @@ it('the Indonesian form defaults to Indonesia and posts a sign-up the API accept
   expect(url).toBe('/api/signup');
   const body = JSON.parse(init.body as string);
   expect(body).toEqual({ side: 'developer', lang: 'id', email: 'budi@example.com', country: 'ID', consent: true });
+  expect(signupSchema.safeParse(body).success).toBe(true);
+});
+
+it('the LeetVibeCode form signs players up on LeetVibeCode', async () => {
+  const fetchMock = jest.fn(async () => ({ ok: true, status: 200 }));
+  global.fetch = fetchMock as unknown as typeof fetch;
+  render(<Landing copy={LVC_COPY} />);
+
+  fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'ana@example.com' } });
+  fireEvent.change(screen.getByLabelText('Country you live in'), { target: { value: 'US' } });
+  fireEvent.click(screen.getByRole('checkbox'));
+  fireEvent.click(screen.getByRole('button', { name: LVC_COPY.form.submit }));
+
+  await screen.findByRole('status');
+  const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+  const body = JSON.parse(init.body as string);
+  expect(body).toMatchObject({ side: 'developer', site: 'lvc', lang: 'en', country: 'US' });
   expect(signupSchema.safeParse(body).success).toBe(true);
 });
 

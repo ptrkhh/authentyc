@@ -5,6 +5,7 @@
  * resubmission is discounted. Developers see only "n of N passed" until they finish.
  */
 
+import type { Site } from '@/lib/constants';
 import { supabaseServer } from '@/lib/supabase/server';
 import type { CaseResult, TestCase } from './judge';
 import { developerIdFromToken } from './token';
@@ -34,11 +35,14 @@ export type Session = {
   started_at: string;
   runs_left: number;
   submissions_left: number;
+  audio_path: string | null;
   finished_at: string | null;
+  score: number | null;
   variant: Variant;
 };
 
-export type Test = { developerId: string; session: Session | null };
+export type Developer = { site: Site; nickname: string | null; profile_consent_version: string | null };
+export type Test = { developerId: string; developer: Developer; session: Session | null };
 
 /** Score factor for the 1st, 2nd and 3rd submission. */
 export const SUBMIT_FACTOR = [1, 0.9, 0.8];
@@ -64,17 +68,17 @@ export async function loadTest(token: string): Promise<Test | null> {
   const developerId = developerIdFromToken(token);
   if (!developerId) return null;
   const [developer, session] = await Promise.all([
-    supabaseServer.from('developers').select('id').eq('id', developerId).maybeSingle(),
+    supabaseServer.from('developers').select('site, nickname, profile_consent_version').eq('id', developerId).maybeSingle(),
     supabaseServer
       .from('test_sessions')
-      .select('id, started_at, runs_left, submissions_left, finished_at, variant:test_variants(*)')
+      .select('id, started_at, runs_left, submissions_left, audio_path, finished_at, score, variant:test_variants(*)')
       .eq('developer_id', developerId)
       .maybeSingle(),
   ]);
   if (developer.error) throw developer.error;
   if (session.error) throw session.error;
   if (!developer.data) return null;
-  return { developerId, session: session.data as unknown as Session | null };
+  return { developerId, developer: developer.data as Developer, session: session.data as unknown as Session | null };
 }
 
 /** Spreads developers over the active variants, the same way every time. */
@@ -124,6 +128,9 @@ export type RunEvent = { input: unknown; output: unknown };
 export type SubmitEvent = { passed: number; total: number };
 export type Result = { score: number; pasteBaseline: number | null; agentBaseline: number | null };
 
+/** The best submission counts; no submission scores 0. */
+export const bestScore = (scores: number[]) => Math.max(0, ...scores);
+
 /** What the developer may see of their test. Never the oracle, the cases or the score before they finish. */
 export type TestView =
   | { started: false; minutes: number; runBudget: number; submitBudget: number }
@@ -135,6 +142,11 @@ export type TestView =
       runs: RunEvent[];
       submissions: SubmitEvent[];
       result: Result | null;
+      site: Site;
+      /** On the public leaderboard under this name; null if not on it. */
+      nickname: string | null;
+      /** Employers can see the profile and the test (from January 2027). */
+      openToWork: boolean;
     };
 
 export async function viewOf(test: Test): Promise<TestView> {
@@ -159,10 +171,13 @@ export async function viewOf(test: Test): Promise<TestView> {
     submissions: submits.map((e) => ({ passed: e.passed, total: e.total })),
     result: s.finished_at
       ? {
-          score: Math.max(0, ...submits.map((e) => e.score)),
+          score: s.score ?? bestScore(submits.map((e) => e.score)),
           pasteBaseline: s.variant.paste_baseline,
           agentBaseline: s.variant.agent_baseline,
         }
       : null,
+    site: test.developer.site,
+    nickname: test.developer.nickname,
+    openToWork: test.developer.profile_consent_version !== null && s.audio_path !== null,
   };
 }

@@ -5,6 +5,9 @@ export const VOICE_SECONDS = { min: 20, max: 180 };
 export const MAX_AUDIO_BYTES = 3 * 1024 * 1024;
 export const AUDIO_TYPES: Record<string, string> = { 'audio/webm': 'webm', 'audio/ogg': 'ogg', 'audio/mp4': 'm4a' };
 
+/** A nickname on the public leaderboard. */
+export const NICKNAME = /^[A-Za-z0-9_-]{3,20}$/;
+
 export const EXPERIENCE = {
   '0-1': 'Less than 1 year',
   '1-3': '1 to 3 years',

@@ -144,7 +144,7 @@ function Intro({ view, onStart }: { view: Extract<TestView, { started: false }>;
   const [error, setError] = useState('');
   return (
     <>
-      <h1 className="font-display text-3xl font-bold">Your work test</h1>
+      <h1 className="font-display text-3xl font-bold">Your challenge</h1>
       <p className="mt-4 text-muted-foreground">
         You will replace a small piece of old code that a business still runs. Its notes are incomplete and the old code
         has quirks that customers rely on, so your version must keep them. You find them by running the old code on
@@ -161,15 +161,12 @@ function Intro({ view, onStart }: { view: Extract<TestView, { started: false }>;
           Use any tools you like: AI chat, coding agents, your own scripts. Your agent can run the old code and submit
           through a small API.
         </li>
-        <li>
-          Then record a voice note in English, {VOICE_SECONDS.min} seconds to {VOICE_SECONDS.max / 60} minutes: what
-          you found and how you worked.
-        </li>
+        <li>When you finish, you see your score out of 100 next to what AI scores alone on the same challenge.</li>
       </ul>
       <p className="mt-6 text-muted-foreground">
-        Your score is shown next to what AI scores alone on the same task. Employers see your score, code, runs and
-        recording, so they see how you work, not only the result. You can take the test once: set aside an hour in a
-        quiet place with a microphone.
+        Afterwards you can put your score on the LeetVibeCode leaderboard under a nickname, and switch on open to work
+        so that employers on Authentyc can see your work. Both are up to you. You can take this challenge once, so set
+        aside an hour.
       </p>
       {error && (
         <p role="alert" className={errorClass}>
@@ -186,13 +183,13 @@ function Intro({ view, onStart }: { view: Extract<TestView, { started: false }>;
           setBusy(false);
         }}
       >
-        {busy ? 'Starting…' : 'Start the test'}
+        {busy ? 'Starting…' : 'Start the challenge'}
       </Button>
     </>
   );
 }
 
-function FinishForm({ token, onDone }: { token: string; onDone: (view: TestView) => void }) {
+function OpenToWork({ token, onDone }: { token: string; onDone: (view: TestView) => void }) {
   const [audio, setAudio] = useState<Blob | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -209,10 +206,9 @@ function FinishForm({ token, onDone }: { token: string; onDone: (view: TestView)
     form.set('audio', audio, 'voice');
     setBusy(true);
     setError('');
-    const { ok, reply } = await send('/api/test/finish', form, false);
+    const { ok, reply } = await send('/api/test/profile', form, false);
     if (ok) {
       onDone(reply as unknown as TestView);
-      window.scrollTo(0, 0);
       return;
     }
     setError(reply.error ?? 'Something went wrong. Try again.');
@@ -221,14 +217,20 @@ function FinishForm({ token, onDone }: { token: string; onDone: (view: TestView)
 
   return (
     <form onSubmit={onSubmit} className="[color-scheme:dark]">
-      <h2 className={headingClass}>Your voice note</h2>
+      <h2 className={headingClass}>Open to work?</h2>
       <p className="mt-3 text-muted-foreground">
+        Switch it on, and from January 2027 employers registered with Authentyc can see this challenge (your score,
+        code and runs), a voice note and the profile below, and message you through Authentyc. Messages reach you by
+        email; your address stays hidden. It stays off unless you switch it on.
+      </p>
+      <h3 className="mt-8 text-lg font-semibold">Your voice note</h3>
+      <p className="mt-2 text-muted-foreground">
         In English, {VOICE_SECONDS.min} seconds to {VOICE_SECONDS.max / 60} minutes: what did you find, how did you find
         it, and how did you use AI? Employers listen to it.
       </p>
       <Recorder onChange={setAudio} />
 
-      <h2 className={headingClass}>Your profile</h2>
+      <h3 className="mt-8 text-lg font-semibold">Your profile</h3>
       <div className="mt-4 space-y-5">
         <div>
           <Label htmlFor="display_name">Name shown to employers</Label>
@@ -283,7 +285,7 @@ function FinishForm({ token, onDone }: { token: string; onDone: (view: TestView)
           <input id="consent" type="checkbox" required className="mt-1 h-4 w-4 shrink-0 accent-brand-primary" />
           <Label htmlFor="consent" className="font-normal leading-snug text-muted-foreground">
             I agree that Authentyc shows my name, country, experience, availability, expected pay, GitHub profile, and my test
-            (code, runs, voice note and score) to employers registered with Authentyc. I can withdraw this at any time
+            (code, runs, voice note and score) to employers registered with Authentyc. I can switch this off at any time
             by emailing hello@authentyc.ai. See the{' '}
             <a href="/privacy" target="_blank" className="text-foreground underline underline-offset-2">
               privacy policy
@@ -298,32 +300,157 @@ function FinishForm({ token, onDone }: { token: string; onDone: (view: TestView)
         </p>
       )}
       <Button type="submit" disabled={busy} className={`mt-6 w-full ${primaryClass}`}>
-        {busy ? 'Sending…' : 'Finish and see my score'}
+        {busy ? 'Sending…' : 'Switch on open to work'}
       </Button>
     </form>
   );
 }
 
-function Results({ result }: { result: Result }) {
+function Nickname({ token, nickname, leaderboardUrl, onChange }: {
+  token: string;
+  nickname: string | null;
+  leaderboardUrl: string;
+  onChange: (nickname: string | null) => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const leaderboard = (
+    <a href={leaderboardUrl} className="text-foreground underline underline-offset-2">
+      leaderboard
+    </a>
+  );
+
+  async function save(next: string | null) {
+    setBusy(true);
+    setError('');
+    const { ok, reply } = await send('/api/test/nickname', JSON.stringify({ token, nickname: next }));
+    if (ok) onChange(next);
+    else setError(reply.error ?? 'Something went wrong. Try again.');
+    setBusy(false);
+  }
+
   return (
-    <div role="status">
-      <h1 className="font-display text-3xl font-bold">Your score: {result.score} out of 100</h1>
-      <p className="mt-6 text-muted-foreground">On the same task, for comparison:</p>
-      <ul className="mt-2 list-disc space-y-2 pl-6 text-muted-foreground">
-        {result.pasteBaseline !== null && (
-          <li>The brief pasted into an AI chatbot, without runs: {result.pasteBaseline}</li>
-        )}
-        <li>
-          The best AI coding agent working alone, with the same runs and time:{' '}
-          {result.agentBaseline ?? 'still being measured'}
-        </li>
-      </ul>
-      <p className="mt-6 text-muted-foreground">
-        From January 2027, employers can find you by your test and send you messages, which reach you by email. Your
-        email address is not shown to them. We will email you when that starts. To delete your data, email
-        hello@authentyc.ai.
+    <section>
+      <h2 className={headingClass}>The leaderboard</h2>
+      {nickname ? (
+        <>
+          <p className="mt-3 text-muted-foreground">
+            You are on the {leaderboard} as <strong className="text-foreground">{nickname}</strong>.
+          </p>
+          <Button type="button" variant="outline" disabled={busy} className="mt-4 h-11" onClick={() => save(null)}>
+            Take me off the leaderboard
+          </Button>
+        </>
+      ) : (
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            save(String(new FormData(event.currentTarget).get('nickname')));
+          }}
+        >
+          <p className="mt-3 text-muted-foreground">
+            Pick a nickname to put your score on the public {leaderboard}. It shows the nickname, the score and the date,
+            nothing else, so use your real name only if you want to be found by it.
+          </p>
+          <Label htmlFor="nickname" className="mt-4 block">
+            Nickname: 3 to 20 letters, digits, _ or -
+          </Label>
+          <Input id="nickname" name="nickname" required minLength={3} maxLength={20} autoComplete="nickname" className={fieldClass} />
+          <Button type="submit" disabled={busy} className={`mt-3 ${primaryClass}`}>
+            {busy ? 'Saving…' : 'Join the leaderboard'}
+          </Button>
+        </form>
+      )}
+      {error && (
+        <p role="alert" className={errorClass}>
+          {error}
+        </p>
+      )}
+    </section>
+  );
+}
+
+function Finished({ token, view, setView, leaderboardUrl }: {
+  token: string;
+  view: Started & { result: Result };
+  setView: (view: TestView) => void;
+  leaderboardUrl: string;
+}) {
+  const { result } = view;
+  const leaderboard = (
+    <Nickname
+      token={token}
+      nickname={view.nickname}
+      leaderboardUrl={leaderboardUrl}
+      onChange={(nickname) => setView({ ...view, nickname })}
+    />
+  );
+  const openToWork = view.openToWork ? (
+    <section>
+      <h2 className={headingClass}>You are open to work</h2>
+      <p className="mt-3 text-muted-foreground">
+        From January 2027, employers registered with Authentyc can find your profile and this challenge, and message
+        you through Authentyc. Messages reach you by email; your address is not shown to them. To change your profile or
+        switch this off, email hello@authentyc.ai.
       </p>
-    </div>
+    </section>
+  ) : (
+    <OpenToWork token={token} onDone={setView} />
+  );
+
+  return (
+    <>
+      <div role="status">
+        <h1 className="font-display text-3xl font-bold">Your score: {result.score} out of 100</h1>
+        <p className="mt-6 text-muted-foreground">On the same challenge, for comparison:</p>
+        <ul className="mt-2 list-disc space-y-2 pl-6 text-muted-foreground">
+          {result.pasteBaseline !== null && (
+            <li>The brief pasted into an AI chatbot, without runs: {result.pasteBaseline}</li>
+          )}
+          <li>
+            An AI coding agent working alone, with the same runs and time:{' '}
+            {result.agentBaseline ?? 'still being measured'}
+          </li>
+        </ul>
+      </div>
+      {/* Players who came for the game see the leaderboard first; job seekers see open to work first. */}
+      {view.site === 'lvc' ? leaderboard : openToWork}
+      {view.site === 'lvc' ? openToWork : leaderboard}
+      <p className="mt-12 text-sm text-muted-foreground">To delete your data, email hello@authentyc.ai.</p>
+    </>
+  );
+}
+
+function FinishButton({ token, onDone }: { token: string; onDone: (view: TestView) => void }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  return (
+    <>
+      <Button
+        type="button"
+        disabled={busy}
+        className={`mt-6 ${primaryClass}`}
+        onClick={async () => {
+          setBusy(true);
+          setError('');
+          const { ok, reply } = await send('/api/test/finish', JSON.stringify({ token }));
+          if (ok) {
+            onDone(reply as unknown as TestView);
+            window.scrollTo(0, 0);
+            return;
+          }
+          setError(reply.error ?? 'Something went wrong. Try again.');
+          setBusy(false);
+        }}
+      >
+        {busy ? 'Finishing…' : 'Finish and see my score'}
+      </Button>
+      {error && (
+        <p role="alert" className={errorClass}>
+          {error}
+        </p>
+      )}
+    </>
   );
 }
 
@@ -413,12 +540,12 @@ function Console({ token, view, setView }: { token: string; view: Started; setVi
             ? `Your best submission counts. Submissions: ${view.submissions.map((s) => `${s.passed} of ${s.total}`).join(', ')} hidden tests passed.`
             : 'You have not submitted any code, so your score will be 0.'}
         </p>
+        <FinishButton token={token} onDone={setView} />
         {!timeUp && (
-          <Button type="button" variant="outline" className="mt-4 h-11" onClick={() => setWrapUp(false)}>
-            Back to the test
+          <Button type="button" variant="outline" className="ml-3 mt-6 h-11" onClick={() => setWrapUp(false)}>
+            Back to the challenge
           </Button>
         )}
-        <FinishForm token={token} onDone={setView} />
       </>
     );
   }
@@ -426,7 +553,7 @@ function Console({ token, view, setView }: { token: string; view: Started; setVi
   return (
     <>
       {counters}
-      <h1 className="mt-8 font-display text-3xl font-bold">Your work test</h1>
+      <h1 className="mt-8 font-display text-3xl font-bold">Your challenge</h1>
       <div className="mt-4 flex flex-wrap gap-3">
         <CopyButton text={view.brief} label="Copy the brief" />
         <CopyButton text={agentBrief(view, token)} label="Copy the brief and API for your AI agent" />
@@ -510,14 +637,12 @@ function Console({ token, view, setView }: { token: string; view: Started; setVi
       <h2 className={headingClass}>Use the API</h2>
       <p className="mt-3 text-muted-foreground">
         Your scripts and AI agents can run and submit too; this page updates every 15 seconds. The link in your email is
-        the key to your test, so share it with nothing but your own tools.
+        the key to your challenge, so share it with nothing but your own tools.
       </p>
       <pre className={preClass}>{agentBrief(view, token).slice(view.brief.length).trim()}</pre>
 
       <h2 className={headingClass}>Done?</h2>
-      <p className="mt-3 text-muted-foreground">
-        Finish with a short voice note and your profile. After that, no more runs or submissions.
-      </p>
+      <p className="mt-3 text-muted-foreground">Finish to see your score. After that, no more runs or submissions.</p>
       <Button type="button" variant="outline" className="mt-4 h-11" onClick={() => setWrapUp(true)}>
         I am done: wrap up
       </Button>
@@ -525,7 +650,7 @@ function Console({ token, view, setView }: { token: string; view: Started; setVi
   );
 }
 
-export function WorkTest({ token, initial }: { token: string; initial: TestView }) {
+export function WorkTest({ token, initial, leaderboardUrl }: { token: string; initial: TestView; leaderboardUrl: string }) {
   const [view, setView] = useState(initial);
 
   if (!view.started) {
@@ -540,6 +665,6 @@ export function WorkTest({ token, initial }: { token: string; initial: TestView 
       />
     );
   }
-  if (view.result) return <Results result={view.result} />;
+  if (view.result) return <Finished token={token} view={{ ...view, result: view.result }} setView={setView} leaderboardUrl={leaderboardUrl} />;
   return <Console token={token} view={view} setView={setView} />;
 }
