@@ -62,7 +62,11 @@ export function middleware(request: NextRequest) {
     }
 
     // --- CSRF protection for state-changing requests ---
-    if (request.method === 'POST' || request.method === 'PUT' || request.method === 'DELETE') {
+    // The work-test API is exempt: the secret test token in the request is its only credential (no
+    // cookies), so a forged cross-site request has nothing to ride on, and candidates' scripts and
+    // AI agents call it with curl, which sends no Origin.
+    const isTestApi = pathname.startsWith('/api/test/');
+    if (!isTestApi && (request.method === 'POST' || request.method === 'PUT' || request.method === 'DELETE')) {
       const origin = request.headers.get('origin');
       const referer = request.headers.get('referer');
 

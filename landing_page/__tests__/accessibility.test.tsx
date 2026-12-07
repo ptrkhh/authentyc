@@ -136,7 +136,7 @@ describe('Accessibility (jest-axe)', () => {
           <DialogContent>
             <DialogHeader>
               <DialogTitle>Get Early Access</DialogTitle>
-              <DialogDescription>Join the waitlist for early access.</DialogDescription>
+              <DialogDescription>Join the early-access list.</DialogDescription>
             </DialogHeader>
             <div>
               <Label htmlFor="dialog-email">Email</Label>

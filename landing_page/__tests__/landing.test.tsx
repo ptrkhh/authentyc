@@ -1,10 +1,12 @@
-// Both landing pages must stay accessible, and the form must send what the API's schema expects.
+// Every landing page must stay accessible, and the form must send what the API's schema expects.
 
 import '@testing-library/jest-dom';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { axe, toHaveNoViolations } from 'jest-axe';
 import { Landing } from '@/components/landing/Landing';
-import { EMPLOYER_COPY, WORKER_COPY } from '@/lib/copy';
+import { DEVELOPER_COPY, DEVELOPER_COPY_ID, EMPLOYER_COPY } from '@/lib/copy';
+import { COUNTRIES } from '@/lib/countries';
+import { signupSchema } from '@/lib/utils/validation';
 
 expect.extend(toHaveNoViolations);
 
@@ -13,31 +15,39 @@ jest.mock('../lib/analytics/useScrollTracking', () => ({ useScrollTracking: () =
 
 it.each([
   ['employer', EMPLOYER_COPY],
-  ['worker', WORKER_COPY],
+  ['developer', DEVELOPER_COPY],
+  ['Indonesian developer', DEVELOPER_COPY_ID],
 ])('the %s page has no axe violations', async (_, copy) => {
   const { container } = render(<Landing copy={copy} />);
   expect(await axe(container)).toHaveNoViolations();
 });
 
-it('the worker form posts a worker signup and shows the success message', async () => {
+it('offers every served country and nothing else', () => {
+  render(<Landing copy={DEVELOPER_COPY} />);
+  const codes = [...(screen.getByLabelText('Country you live in') as HTMLSelectElement).options]
+    .map((o) => o.value)
+    .filter(Boolean);
+  expect(new Set(codes)).toEqual(COUNTRIES);
+  expect(codes).toEqual(expect.arrayContaining(['ID', 'US', 'SG', 'IN']));
+  expect(codes).not.toEqual(expect.arrayContaining(['DE']));
+  expect(codes).not.toContain('GB');
+});
+
+it('the Indonesian form defaults to Indonesia and posts a sign-up the API accepts', async () => {
   const fetchMock = jest.fn(async () => ({ ok: true, status: 200 }));
   global.fetch = fetchMock as unknown as typeof fetch;
-  render(<Landing copy={WORKER_COPY} />);
+  render(<Landing copy={DEVELOPER_COPY_ID} />);
 
   fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'budi@example.com' } });
-  fireEvent.change(screen.getByLabelText('Bidang kerja'), { target: { value: 'customer_support' } });
   fireEvent.click(screen.getByRole('checkbox'));
-  fireEvent.click(screen.getByRole('button', { name: WORKER_COPY.form.submit }));
+  fireEvent.click(screen.getByRole('button', { name: DEVELOPER_COPY_ID.form.submit }));
 
-  expect(await screen.findByRole('status')).toHaveTextContent(WORKER_COPY.form.success);
+  expect(await screen.findByRole('status')).toHaveTextContent(DEVELOPER_COPY_ID.form.success);
   const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
-  expect(url).toBe('/api/waitlist');
-  expect(JSON.parse(init.body as string)).toEqual({
-    side: 'worker',
-    email: 'budi@example.com',
-    job_role: 'customer_support',
-    consent: true,
-  });
+  expect(url).toBe('/api/signup');
+  const body = JSON.parse(init.body as string);
+  expect(body).toEqual({ side: 'developer', lang: 'id', email: 'budi@example.com', country: 'ID', consent: true });
+  expect(signupSchema.safeParse(body).success).toBe(true);
 });
 
 it('the employer form shows the rate-limit message on 429', async () => {
@@ -45,7 +55,6 @@ it('the employer form shows the rate-limit message on 429', async () => {
   render(<Landing copy={EMPLOYER_COPY} />);
 
   fireEvent.change(screen.getByLabelText('Work email'), { target: { value: 'boss@example.com' } });
-  fireEvent.change(screen.getByLabelText("Role you're hiring for"), { target: { value: 'developer' } });
   fireEvent.change(screen.getByLabelText('Where your business is based'), { target: { value: 'AU' } });
   fireEvent.click(screen.getByRole('checkbox'));
   fireEvent.click(screen.getByRole('button', { name: EMPLOYER_COPY.form.submit }));

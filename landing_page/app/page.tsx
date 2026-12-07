@@ -4,7 +4,7 @@ import { EMPLOYER_COPY } from '@/lib/copy';
 
 // Title and description come from the root layout.
 export const metadata: Metadata = {
-  alternates: { canonical: '/', languages: { en: '/', id: '/id', 'x-default': '/' } },
+  alternates: { canonical: '/' },
 };
 
 export default function Home() {

@@ -11,5 +11,5 @@ export const COMPANY_INFO = {
 /** Vercel redirects the bare domain to www, so canonical URLs use www. */
 export const SITE_URL = 'https://www.authentyc.ai';
 
-/** Date of the privacy policy a signup agreed to; stored with each lead as proof of consent. */
-export const CONSENT_VERSION = '2026-12-06';
+/** Date of the privacy policy a sign-up agreed to; stored with each sign-up and profile as proof of consent. */
+export const CONSENT_VERSION = '2026-12-07';

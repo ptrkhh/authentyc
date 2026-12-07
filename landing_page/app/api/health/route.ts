@@ -39,7 +39,7 @@ export async function GET(request: NextRequest) {
   };
 
   try {
-    const tables = ['waitlist_leads', 'chat_analyses', 'rate_limits', 'email_jobs'];
+    const tables = ['developers', 'employers', 'test_sessions', 'rate_limits', 'email_jobs'];
 
     if (isAuthorized) {
       checks.database = { connected: false, tables: [] };

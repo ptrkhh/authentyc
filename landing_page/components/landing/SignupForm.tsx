@@ -11,32 +11,35 @@ const fieldClass = 'mt-2 h-11 bg-dark-950';
 const selectClass =
   'mt-2 flex h-11 w-full rounded-md border border-input bg-dark-950 px-3 text-base focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring md:text-sm';
 
-export function SignupForm({ side, form }: { side: Copy['side']; form: Copy['form'] }) {
+type Props = {
+  side: Copy['side'];
+  lang: Copy['lang'];
+  form: Copy['form'];
+  /** [code, name] pairs, sorted by name. */
+  countries: [string, string][];
+  defaultCountry: string;
+};
+
+export function SignupForm({ side, lang, form, countries, defaultCountry }: Props) {
   const [status, setStatus] = useState<'idle' | 'submitting' | 'done'>('idle');
   const [error, setError] = useState('');
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const fields = Object.fromEntries(new FormData(event.currentTarget));
-    const body = {
-      side,
-      email: fields.email,
-      job_role: fields.job_role,
-      ...(form.country && { country: fields.country }),
-      consent: fields.consent === 'on',
-    };
+    const body = { side, lang, email: fields.email, country: fields.country, consent: fields.consent === 'on' };
     setStatus('submitting');
     setError('');
     try {
       // The query string carries UTM tags, which the API reads from the request URL.
-      const response = await fetch(`/api/waitlist${window.location.search}`, {
+      const response = await fetch(`/api/signup${window.location.search}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
       });
       if (response.ok) {
         setStatus('done');
-        trackEvent('waitlist_signup', { side, job_role: body.job_role, country: body.country });
+        trackEvent('signup', { side, lang, country: body.country });
         return;
       }
       setError(
@@ -71,33 +74,18 @@ export function SignupForm({ side, form }: { side: Copy['side']; form: Copy['for
         />
       </div>
       <div>
-        <Label htmlFor="job_role">{form.role}</Label>
-        <select id="job_role" name="job_role" required defaultValue="" className={selectClass}>
+        <Label htmlFor="country">{form.country}</Label>
+        <select id="country" name="country" required defaultValue={defaultCountry} className={selectClass}>
           <option value="" disabled>
             {form.choose}
           </option>
-          {Object.entries(form.roleOptions).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
+          {countries.map(([code, name]) => (
+            <option key={code} value={code}>
+              {name}
             </option>
           ))}
         </select>
       </div>
-      {form.country && (
-        <div>
-          <Label htmlFor="country">{form.country.label}</Label>
-          <select id="country" name="country" required defaultValue="" className={selectClass}>
-            <option value="" disabled>
-              {form.choose}
-            </option>
-            {Object.entries(form.country.options).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
       <div className="flex items-start gap-3">
         <input
           id="consent"

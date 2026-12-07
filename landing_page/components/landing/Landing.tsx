@@ -3,11 +3,12 @@ import { PageAnalytics } from '@/components/analytics/PageAnalytics';
 import { SignupForm } from '@/components/landing/SignupForm';
 import { COMPANY_INFO } from '@/lib/constants';
 import type { Copy } from '@/lib/copy';
+import { countryOptions } from '@/lib/countries';
 
 const sectionClass = 'mx-auto max-w-6xl px-6 py-16';
 const h2Class = 'font-display text-3xl font-semibold';
 
-/** One landing page per side: employers in English, workers in Bahasa Indonesia. */
+/** The landing page for employers (English) and for developers (English or Bahasa Indonesia). */
 export function Landing({ copy }: { copy: Copy }) {
   // The legal pages hold both languages; #id jumps to the Indonesian half.
   const legalAnchor = copy.lang === 'id' ? '#id' : '';
@@ -17,14 +18,19 @@ export function Landing({ copy }: { copy: Copy }) {
       <PageAnalytics />
       <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-6">
         <span className="font-display text-xl font-bold">{COMPANY_INFO.NAME}</span>
-        <Link
-          href={copy.switchLink.href}
-          hrefLang={copy.switchLink.lang}
-          lang={copy.switchLink.lang}
-          className="text-right text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
-        >
-          {copy.switchLink.label}
-        </Link>
+        <div className="flex flex-wrap justify-end gap-x-5 gap-y-1 text-sm">
+          {copy.links.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              hrefLang={link.lang}
+              lang={link.lang}
+              className="text-muted-foreground underline underline-offset-4 hover:text-foreground"
+            >
+              {link.label}
+            </Link>
+          ))}
+        </div>
       </header>
 
       <main id="main-content">
@@ -37,7 +43,13 @@ export function Landing({ copy }: { copy: Copy }) {
           <div className="rounded-xl border border-white/10 bg-dark-900 p-6 sm:p-8">
             <h2 className="font-display text-2xl font-semibold">{copy.form.heading}</h2>
             <p className="mt-2 text-sm text-muted-foreground">{copy.form.body}</p>
-            <SignupForm side={copy.side} form={copy.form} />
+            <SignupForm
+              side={copy.side}
+              lang={copy.lang}
+              form={copy.form}
+              countries={countryOptions(copy.lang)}
+              defaultCountry={copy.lang === 'id' ? 'ID' : ''}
+            />
           </div>
         </section>
 
@@ -57,12 +69,12 @@ export function Landing({ copy }: { copy: Copy }) {
         </section>
 
         <section className={sectionClass}>
-          <h2 className={h2Class}>{copy.roles.heading}</h2>
+          <h2 className={h2Class}>{copy.points.heading}</h2>
           <ul className="mt-8 grid gap-6 md:grid-cols-3">
-            {copy.roles.items.map((role) => (
-              <li key={role.title} className="rounded-xl bg-dark-900 p-6">
-                <h3 className="text-lg font-semibold">{role.title}</h3>
-                <p className="mt-2 text-muted-foreground">{role.body}</p>
+            {copy.points.items.map((point) => (
+              <li key={point.title} className="rounded-xl bg-dark-900 p-6">
+                <h3 className="text-lg font-semibold">{point.title}</h3>
+                <p className="mt-2 text-muted-foreground">{point.body}</p>
               </li>
             ))}
           </ul>

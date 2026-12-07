@@ -1,6 +1,6 @@
 /** @jest-environment node */
-// The judge runs untrusted code: it must contain it and report results the worker can act on.
-import { matches, runCases } from '../lib/worktest/judge';
+// The judge runs untrusted code: it must contain it and report results the developer can act on.
+import { matches, runCases, runOracle } from '../lib/worktest/judge';
 
 const add = [
   { args: [1, 2], expected: 3 },
@@ -57,4 +57,18 @@ it('matches arrays exactly but ignores extra object keys', () => {
   expect(matches([{ id: 'a' }], [{ id: 'a' }, { id: 'b' }])).toBe(false);
   expect(matches({ ids: ['a', 'b'] }, { ids: ['b', 'a'] })).toBe(false);
   expect(matches('', undefined)).toBe(false);
+});
+
+describe('runOracle', () => {
+  const oracle = "function probe(x) { return typeof x === 'number' ? { output: x + 1 } : { error: 'not a number' }; }";
+
+  it('returns the output, or the reason the input was rejected', async () => {
+    expect(await runOracle(oracle, 1)).toEqual({ output: 2 });
+    expect(await runOracle(oracle, { a: 1 })).toEqual({ error: 'not a number' });
+    expect(await runOracle(oracle, undefined)).toEqual({ error: 'not a number' });
+  });
+
+  it('treats a crashing oracle as our bug', async () => {
+    await expect(runOracle('function probe() { throw new Error("boom") }', 1)).rejects.toThrow('Oracle failed');
+  });
 });
