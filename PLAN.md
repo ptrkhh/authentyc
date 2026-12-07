@@ -11,7 +11,7 @@ A marketplace for hiring AI-native developers: developers who build with AI and 
 
 **The network effect.** Every tested developer adds a profile that can be compared with every other, so each new employer finds more; every employer who hires makes the test worth taking for the next developer. Every result also calibrates the test, against AI alone and against other developers, which no CV site or job board can copy.
 
-LeetVibeCode, the earlier AI-coding challenge site, is folded into this test.
+LeetVibeCode, the earlier AI-coding challenge site, is folded into this test; its site redirects here and its repository is archived.
 
 ## Positioning (decided 7 December 2026)
 
@@ -50,7 +50,7 @@ Before real developers take the test:
 Before employers get access:
 - Employer accounts and search: profiles, filters, and the work behind each score.
 - The message relay from employers to developers, by email.
-- Payments (a merchant of record that accepts an Indonesian individual; applied, awaiting an answer) and a refund policy on the site.
+- Payments, through a merchant of record that accepts an Indonesian individual, and a refund policy on the site. The one we applied to answered on 7 December that hiring products get extra review and that a paid directory may count as a multi-vendor platform, which it may not accept; we asked for a person to rule on that. Find a second merchant of record in case the answer is no. Either way: no payment link before search works, and the site must show the offer, the refund policy and how developers opt in.
 - GitHub sign-in, to confirm that the GitHub profile a developer gives is theirs.
 - Ask for consent before PostHog analytics, by 16 January 2027.
 - Move off Vercel's free Hobby plan, which forbids commercial use, before the first payment.
