@@ -16,8 +16,16 @@ export const metadata: Metadata = {
 export default async function WorkTestPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   const test = await loadTest(token);
+  const h = await headers();
+  const host = h.get('host');
   // Both sites serve the test; LeetVibeCode's home is / on its own host and /lvc on Authentyc's.
-  const home = (await headers()).get('host') === new URL(LVC_URL).host ? '/' : '/lvc';
+  const home = host === new URL(LVC_URL).host ? '/' : '/lvc';
+  // Agents call the API on the host the developer is on. Previews sit behind Vercel's login, which lets an
+  // agent's curl through only with the project's bypass secret; production never shows it.
+  const api = {
+    base: `${h.get('x-forwarded-proto') ?? 'https'}://${host}`,
+    bypass: process.env.VERCEL_ENV === 'preview' ? process.env.VERCEL_AUTOMATION_BYPASS_SECRET : undefined,
+  };
 
   return (
     <main id="main-content" className="mx-auto max-w-3xl px-6 py-16">
@@ -28,7 +36,7 @@ export default async function WorkTestPage({ params }: { params: Promise<{ token
         · a coding challenge by Authentyc
       </p>
       {test ? (
-        <WorkTest token={token} initial={await viewOf(test)} leaderboardUrl={`${home}#leaderboard`} />
+        <WorkTest token={token} initial={await viewOf(test)} leaderboardUrl={`${home}#leaderboard`} api={api} />
       ) : (
         <>
           <h1 className="font-display text-3xl font-bold">This link is not valid</h1>

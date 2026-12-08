@@ -5,12 +5,13 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { SITE_URL } from '@/lib/constants';
 import { AVAILABILITY, EXPERIENCE, MAX_CODE_CHARS, VOICE_SECONDS } from '@/lib/worktest/profile';
 import type { Result, Status, TestView } from '@/lib/worktest/session';
 
 type Started = Extract<TestView, { started: true }>;
 type Reply = { error?: string } & Partial<Status> & Record<string, unknown>;
+/** Where agents call the API: the host the developer is on, plus Vercel's bypass secret on a protected preview. */
+type Api = { base: string; bypass?: string };
 
 const fieldClass = 'mt-2 h-11 bg-dark-950';
 const selectClass =
@@ -37,7 +38,8 @@ async function send(url: string, body: BodyInit, json = true): Promise<{ ok: boo
 }
 
 /** The brief plus the API, for pasting into an AI agent. */
-function agentBrief(view: Started, token: string) {
+function agentBrief(view: Started, token: string, { base, bypass }: Api) {
+  const curl = bypass ? `curl -s -H 'x-vercel-protection-bypass: ${bypass}'` : 'curl -s';
   return `${view.brief}
 
 ## Running the old code and submitting
@@ -45,13 +47,13 @@ function agentBrief(view: Started, token: string) {
 Every call answers with JSON that includes runsLeft, submissionsLeft and secondsLeft.
 
 Run the old code on one input, the argument for ${view.fnName}. Uses one run; inputs the old code rejects are free:
-curl -s ${SITE_URL}/api/test/run -H 'content-type: application/json' -d '{"token": "${token}", "input": <the input as JSON>}'
+${curl} ${base}/api/test/run -H 'content-type: application/json' -d '{"token": "${token}", "input": <the input as JSON>}'
 
 Submit solution.js. Uses one submission; the answer says how many hidden tests pass:
-jq -n --arg token '${token}' --rawfile code solution.js '{token: $token, code: $code}' | curl -s ${SITE_URL}/api/test/submit -H 'content-type: application/json' -d @-
+jq -n --arg token '${token}' --rawfile code solution.js '{token: $token, code: $code}' | ${curl} ${base}/api/test/submit -H 'content-type: application/json' -d @-
 
 Time left, budgets left, and every run so far:
-curl -s '${SITE_URL}/api/test/status?token=${token}'
+${curl} '${base}/api/test/status?token=${token}'
 `;
 }
 
@@ -454,7 +456,7 @@ function FinishButton({ token, onDone }: { token: string; onDone: (view: TestVie
   );
 }
 
-function Console({ token, view, setView }: { token: string; view: Started; setView: (view: TestView) => void }) {
+function Console({ token, view, setView, api }: { token: string; view: Started; setView: (view: TestView) => void; api: Api }) {
   const [deadline, setDeadline] = useState(() => Date.now() + view.status.secondsLeft * 1000);
   const [now, setNow] = useState(() => Date.now());
   const [wrapUp, setWrapUp] = useState(false);
@@ -556,7 +558,7 @@ function Console({ token, view, setView }: { token: string; view: Started; setVi
       <h1 className="mt-8 font-display text-3xl font-bold">Your challenge</h1>
       <div className="mt-4 flex flex-wrap gap-3">
         <CopyButton text={view.brief} label="Copy the brief" />
-        <CopyButton text={agentBrief(view, token)} label="Copy the brief and API for your AI agent" />
+        <CopyButton text={agentBrief(view, token, api)} label="Copy the brief and API for your AI agent" />
       </div>
       <pre lang="en" className={preClass}>
         {view.brief}
@@ -639,7 +641,7 @@ function Console({ token, view, setView }: { token: string; view: Started; setVi
         Your scripts and AI agents can run and submit too; this page updates every 15 seconds. The link in your email is
         the key to your challenge, so share it with nothing but your own tools.
       </p>
-      <pre className={preClass}>{agentBrief(view, token).slice(view.brief.length).trim()}</pre>
+      <pre className={preClass}>{agentBrief(view, token, api).slice(view.brief.length).trim()}</pre>
 
       <h2 className={headingClass}>Done?</h2>
       <p className="mt-3 text-muted-foreground">Finish to see your score. After that, no more runs or submissions.</p>
@@ -650,7 +652,7 @@ function Console({ token, view, setView }: { token: string; view: Started; setVi
   );
 }
 
-export function WorkTest({ token, initial, leaderboardUrl }: { token: string; initial: TestView; leaderboardUrl: string }) {
+export function WorkTest({ token, initial, leaderboardUrl, api }: { token: string; initial: TestView; leaderboardUrl: string; api: Api }) {
   const [view, setView] = useState(initial);
 
   if (!view.started) {
@@ -666,5 +668,5 @@ export function WorkTest({ token, initial, leaderboardUrl }: { token: string; in
     );
   }
   if (view.result) return <Finished token={token} view={{ ...view, result: view.result }} setView={setView} leaderboardUrl={leaderboardUrl} />;
-  return <Console token={token} view={view} setView={setView} />;
+  return <Console token={token} view={view} setView={setView} api={api} />;
 }
