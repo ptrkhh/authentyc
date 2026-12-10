@@ -118,6 +118,51 @@ values ('work-samples', 'work-samples', false, 3145728, array['audio/webm', 'aud
 on conflict (id) do nothing;
 
 -- ============================================================================================
+-- LeetVibeCode practice: players prompt a built-in AI (they cannot type code), run the old system
+-- on inputs of their choice to find the rules its statement leaves out, and submit to hidden tests.
+-- Problems are loaded from the private ops repo (ops/lvc/publish.mjs) and kept apart from the
+-- test variants, so a practice page can never reveal a hiring test.
+-- ============================================================================================
+
+create table lvc_problems (
+  slug text primary key,
+  title text not null,
+  difficulty text not null,
+  tags jsonb not null default '[]',
+  statement text not null,                   -- shown; the rules it leaves out are the puzzle
+  fn_name text not null,
+  params jsonb not null,                     -- the function's parameter names, for the input boxes
+  examples jsonb not null,                   -- [{args, expected}], shown and free
+  cases jsonb not null,                      -- hidden tests: [{args, expected, group}]
+  oracle_js text not null,                   -- hidden: defines probe(args), giving {output} or {error}
+  probes integer not null,                   -- runs of the old system a player gets
+  lazy jsonb not null,                       -- {passed, total} for the prompt "Implement it." alone
+  ai jsonb not null,                         -- {accepted, prompts, probes, wrong} for an AI player
+  position integer not null default 0,
+  published boolean not null default false,  -- unpublished rows open by link, on previews only
+  created_at timestamptz not null default now()
+);
+
+-- One attempt per anonymous player (the lvc_player cookie) and problem.
+create table lvc_attempts (
+  id uuid primary key default gen_random_uuid(),
+  player uuid not null,
+  problem text not null references lvc_problems (slug) on delete cascade,
+  code text not null default '',
+  history jsonb not null default '[]',       -- [{prompt, reply}]
+  prompts integer not null default 0,
+  tokens integer not null default 0,
+  tries jsonb not null default '[]',         -- the player's inputs, with the old system's outputs
+  run jsonb,                                 -- the code's results on the examples and tries
+  submissions jsonb not null default '[]',   -- [{passed, total, prompt}]
+  accepted_at timestamptz,
+  version integer not null default 0,        -- every write checks it: two tabs cannot overwrite
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (player, problem)
+);
+
+-- ============================================================================================
 -- Plumbing
 -- ============================================================================================
 
@@ -158,8 +203,10 @@ alter table test_sessions enable row level security;
 alter table test_events enable row level security;
 alter table email_jobs enable row level security;
 alter table rate_limits enable row level security;
-revoke all on developers, employers, test_variants, test_sessions, test_events, email_jobs, rate_limits
-  from anon, authenticated;
+alter table lvc_problems enable row level security;
+alter table lvc_attempts enable row level security;
+revoke all on developers, employers, test_variants, test_sessions, test_events, email_jobs, rate_limits,
+  lvc_problems, lvc_attempts from anon, authenticated;
 
 -- Deleting a person (privacy requests, within 72 hours):
 --   delete from developers where email = '...';   -- cascades to their test session and events

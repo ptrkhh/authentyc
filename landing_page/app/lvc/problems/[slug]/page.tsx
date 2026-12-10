@@ -1,0 +1,39 @@
+import type { Metadata } from 'next';
+import { cookies, headers } from 'next/headers';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { cache } from 'react';
+import { Play } from '@/components/lvc/Play';
+import { LVC_URL } from '@/lib/constants';
+import { loadAttempt, loadProblem, viewOf } from '@/lib/lvc/play';
+
+export const dynamic = 'force-dynamic';
+
+type Props = { params: Promise<{ slug: string }> };
+const problemOf = cache(loadProblem);
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const problem = await problemOf((await params).slug);
+  return { title: `${problem?.title ?? 'Problem'} | LeetVibeCode` };
+}
+
+export default async function ProblemPage({ params }: Props) {
+  const problem = await problemOf((await params).slug);
+  if (!problem) notFound();
+  const attempt = await loadAttempt((await cookies()).get('lvc_player')?.value, problem.slug);
+  const home = (await headers()).get('host') === new URL(LVC_URL).host ? '/' : '/lvc';
+  return (
+    <main id="main-content" className="mx-auto max-w-6xl px-6 py-12">
+      <p className="mb-6 text-sm text-muted-foreground">
+        <a href={home} className="font-semibold text-brand-primary underline underline-offset-4">
+          LeetVibeCode
+        </a>{' '}
+        ·{' '}
+        <Link href="/lvc/problems" className="underline underline-offset-4">
+          Problems
+        </Link>
+      </p>
+      <Play initial={viewOf(problem, attempt)} />
+    </main>
+  );
+}

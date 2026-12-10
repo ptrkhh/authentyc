@@ -1,0 +1,165 @@
+/** @jest-environment node */
+// jest.mock takes relative paths: the SWC transform rewrites @/ only in imports.
+// LeetVibeCode practice: prompts and runs are counted only when they happen, the hidden tests and the
+// old system's code never reach the player, and the reference lines show only when the player is done.
+import { NextRequest } from 'next/server';
+
+type Row = Record<string, unknown>;
+let db: Record<string, Row[]>;
+let replies: string[];
+
+const problem = {
+  slug: 'double',
+  title: 'Double It',
+  difficulty: 'Easy',
+  tags: ['hidden rules'],
+  statement: 'Return twice `x`.',
+  fn_name: 'double',
+  params: ['x'],
+  examples: [{ args: [2], expected: 4 }],
+  // The unwritten rule: negative numbers give 0.
+  cases: [
+    { args: [1], expected: 2, group: 'core' },
+    { args: [-1], expected: 0, group: 'negative' },
+  ],
+  oracle_js: "function probe(args) { const x = args[0]; return typeof x !== 'number' ? { error: 'x must be a number.' } : { output: x < 0 ? 0 : x * 2 }; }",
+  probes: 2,
+  lazy: { passed: 1, total: 2 },
+  ai: { accepted: true, prompts: 2, probes: 1, wrong: 1 },
+  published: true,
+};
+const NAIVE = 'Done.\n```js\nfunction double(x) { return x * 2; }\n```';
+const FIXED = 'Fixed.\n```js\nfunction double(x) { return x < 0 ? 0 : x * 2; }\n```';
+
+jest.mock('../lib/utils/ratelimit', () => ({ checkRateLimit: async () => ({ allowed: true }), getClientIP: () => '192.0.2.1' }));
+jest.mock('../lib/lvc/ai', () => {
+  const actual = jest.requireActual('../lib/lvc/ai');
+  return {
+    ...actual,
+    ask: async () => {
+      const reply = replies.shift();
+      if (!reply) throw new Error('The AI is unavailable (503).');
+      return { reply, code: actual.extractCode(reply), tokens: 10 };
+    },
+  };
+});
+// An in-memory stand-in for the two tables, with the unique (player, problem) key.
+jest.mock('../lib/supabase/server', () => ({
+  supabaseServer: {
+    from: (table: string) => {
+      const where: Row = {};
+      let write: { kind: 'insert' | 'update'; row: Row } | null = null;
+      const run = (one: boolean) => {
+        const rows = db[table];
+        if (write?.kind === 'insert') {
+          const row = write.row;
+          if (rows.some((r) => r.player === row.player && r.problem === row.problem)) return { data: null, error: { code: '23505' } };
+          rows.push({ id: `attempt-${rows.length + 1}`, ...structuredClone(row) });
+          return { data: structuredClone(rows.at(-1)), error: null };
+        }
+        const hits = rows.filter((r) => Object.entries(where).every(([k, v]) => r[k] === v));
+        if (write?.kind === 'update') hits.forEach((r) => Object.assign(r, structuredClone(write!.row)));
+        return { data: structuredClone(one ? (hits[0] ?? null) : hits), error: null };
+      };
+      const q = {
+        select: () => q,
+        order: () => q,
+        eq: (key: string, value: unknown) => ((where[key] = value), q),
+        insert: (row: Row) => ((write = { kind: 'insert', row }), q),
+        update: (row: Row) => ((write = { kind: 'update', row }), q),
+        single: async () => run(true),
+        maybeSingle: async () => run(true),
+        then: (resolve: (r: unknown) => void) => resolve(run(false)),
+      };
+      return q;
+    },
+  },
+}));
+
+import { POST } from '@/app/api/lvc/[action]/route';
+import { loadAttempt, loadProblem, tryInput, viewOf, type Attempt } from '@/lib/lvc/play';
+
+let cookie = '';
+async function move(action: string, body: Row = {}) {
+  const request = new NextRequest(`https://www.authentyc.ai/api/lvc/${action}`, {
+    method: 'POST',
+    body: JSON.stringify({ slug: 'double', ...body }),
+    headers: { 'content-type': 'application/json', ...(cookie && { cookie: `lvc_player=${cookie}` }) },
+  });
+  const response = await POST(request, { params: Promise.resolve({ action }) });
+  cookie = response.cookies.get('lvc_player')?.value ?? cookie;
+  return { status: response.status, body: await response.json() };
+}
+
+beforeEach(() => {
+  db = { lvc_problems: [structuredClone(problem)], lvc_attempts: [] };
+  replies = [];
+  cookie = '';
+});
+
+test('a first prompt makes a player, keeps the code and runs it on the examples, and shows nothing hidden', async () => {
+  replies = [NAIVE];
+  const { status, body } = await move('prompt', { prompt: 'Return the number times two.' });
+  expect(body.error).toBeUndefined();
+  expect(status).toBe(200);
+  expect(cookie).toMatch(/^[0-9a-f-]{36}$/);
+  expect(body).toMatchObject({ prompts: 1, code: 'function double(x) { return x * 2; }', done: false, lines: null, hidden: 2 });
+  expect(body.turns).toEqual([{ prompt: 'Return the number times two.', reply: 'Done.' }]);
+  expect(body.run.results.map((r: { passed: boolean }) => r.passed)).toEqual([true]);
+  const sent = JSON.stringify(body);
+  expect(sent).not.toContain('probe(');
+  expect(sent).not.toContain('negative');
+});
+
+test('code, long prompts and AI failures cost nothing', async () => {
+  replies = [NAIVE];
+  expect((await move('prompt', { prompt: 'const y = x * 2; return y; if (x) { z++ }' })).status).toBe(400);
+  expect((await move('prompt', { prompt: 'a'.repeat(801) })).status).toBe(400);
+  expect(replies).toHaveLength(1); // the AI was not asked
+  replies = [];
+  jest.spyOn(console, 'error').mockImplementation(() => {});
+  expect((await move('prompt', { prompt: 'Double it.' })).status).toBe(503);
+  expect(db.lvc_attempts).toEqual([]);
+});
+
+test('runs of the old system: rejected inputs and repeats are free, and the cap holds', async () => {
+  expect((await move('try', { args: ['two'] })).body.error).toMatch(/rejects that input: x must be a number/);
+  expect((await move('try', { args: [2] })).body.error).toBe('That is example 1.');
+  const first = await move('try', { args: [-3] });
+  expect(first.body.tries).toEqual([{ args: [-3], expected: 0 }]);
+  expect((await move('try', { args: [-3] })).body.error).toBe('You already ran that input.');
+  expect((await move('try', { args: [5] })).status).toBe(200);
+  expect((await move('try', { args: [7] })).status).toBe(429);
+});
+
+test('a wrong submission counts once per version of the code; Accepted shows the lines', async () => {
+  replies = [NAIVE, FIXED];
+  await move('prompt', { prompt: 'Double it.' });
+  const wrong = await move('submit');
+  expect(wrong.body.submissions).toEqual([{ passed: 1, total: 2, prompt: 1 }]);
+  expect(wrong.body.lines).toBeNull();
+  expect((await move('submit')).status).toBe(409);
+  await move('prompt', { prompt: 'Negative numbers give zero.' });
+  const right = await move('submit');
+  expect(right.body).toMatchObject({ accepted: true, done: true, lines: { lazy: problem.lazy, ai: problem.ai } });
+  expect((await move('prompt', { prompt: 'More.' })).status).toBe(409);
+});
+
+test('out of prompts shows the lines; a stale write loses to the newer one', async () => {
+  const p = (await loadProblem('double'))!;
+  const fresh = await loadAttempt('6f1c1d1e-0000-4000-8000-000000000001', 'double');
+  expect(viewOf(p, { ...fresh, prompts: 10 } as Attempt).lines).not.toBeNull();
+  expect('attempt' in (await tryInput(p, fresh, [5]))).toBe(true);
+  expect(await tryInput(p, fresh, [6])).toMatchObject({ status: 409 }); // `fresh` is now out of date
+});
+
+test('unpublished problems open by link on previews but not in production', async () => {
+  db.lvc_problems[0].published = false;
+  expect(await loadProblem('double')).not.toBeNull();
+  process.env.VERCEL_ENV = 'production';
+  try {
+    expect(await loadProblem('double')).toBeNull();
+  } finally {
+    delete process.env.VERCEL_ENV;
+  }
+});
