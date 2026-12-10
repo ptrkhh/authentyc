@@ -1,0 +1,57 @@
+// The built-in AI every player shares. One OpenAI-compatible chat call per prompt, so any
+// provider works: LVC_AI_BASE_URL (Cloudflare Workers AI, OpenRouter...), LVC_AI_KEY, LVC_AI_MODEL.
+
+export const MAX_PROMPT_CHARS = 800;
+
+export type Problem = { title: string; statement: string; fnName: string };
+export type Turn = { prompt: string; reply: string };
+export type Answer = { reply: string; code: string | null; tokens: number };
+
+/** Players describe code in words. Three or more code signals means they pasted code. */
+export function looksLikeCode(prompt: string): boolean {
+  if (prompt.includes('```')) return true;
+  const signals =
+    /=>|===|!==|&&|\|\||\+\+|\+=|-=|;[ \t]*$|\b(?:const|let|var)\s+\w+\s*=|\bfunction\s*\w*\s*\(|\b(?:for|while|if|switch)\s*\(|\.\w+\(/gm;
+  return (prompt.match(signals)?.length ?? 0) >= 3;
+}
+
+/** The code is the last fenced block of the reply; null when the model sent none. */
+export function extractCode(text: string): string | null {
+  const blocks = [...text.matchAll(/```(?:js|javascript|ts|typescript)?[^\n]*\n([\s\S]*?)```/g)];
+  const code = blocks.at(-1)?.[1].trim();
+  return code ? code : null;
+}
+
+const system = (p: Problem) => `You are the coding assistant in LeetVibeCode. A player is solving the problem below by prompting you; they cannot type code, so you write all of it.
+
+Write plain JavaScript: no imports, no input or output, no console. The code must define function ${p.fnName}.
+Reply with at most three short sentences, then the complete code in one \`\`\`js block.
+
+# ${p.title}
+
+${p.statement}`;
+
+/** Earlier turns keep only the replies' words, so a long game doesn't resend every old version of the code. */
+export function messagesFor(problem: Problem, code: string, history: Turn[], prompt: string) {
+  return [
+    { role: 'system', content: system(problem) },
+    ...history.flatMap((t) => [
+      { role: 'user', content: t.prompt },
+      { role: 'assistant', content: t.reply.replace(/```[\s\S]*?```/g, '[code]').trim() },
+    ]),
+    { role: 'user', content: `${code ? `Current code:\n\`\`\`js\n${code}\n\`\`\`\n\n` : ''}${prompt}` },
+  ];
+}
+
+export async function ask(problem: Problem, code: string, history: Turn[], prompt: string, env = process.env): Promise<Answer> {
+  const res = await fetch(`${env.LVC_AI_BASE_URL}/chat/completions`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${env.LVC_AI_KEY}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ model: env.LVC_AI_MODEL, messages: messagesFor(problem, code, history, prompt), temperature: 0, max_tokens: 3000 }),
+    signal: AbortSignal.timeout(90_000),
+  });
+  if (!res.ok) throw new Error(`The AI is unavailable (${res.status}).`);
+  const data = await res.json();
+  const reply: string = data.choices?.[0]?.message?.content ?? '';
+  return { reply, code: extractCode(reply), tokens: data.usage?.total_tokens ?? 0 };
+}
