@@ -1,5 +1,6 @@
 // The built-in AI every player shares. One OpenAI-compatible chat call per prompt, so any
-// provider works: LVC_AI_BASE_URL (Cloudflare Workers AI, OpenRouter...), LVC_AI_KEY, LVC_AI_MODEL.
+// provider works: LVC_AI_BASE_URL (Cloudflare Workers AI, OpenRouter...), LVC_AI_KEY, LVC_AI_MODEL,
+// and LVC_AI_PARAMS, JSON merged into the request: providers switch a model's thinking off differently.
 
 export const MAX_PROMPT_CHARS = 800;
 
@@ -47,7 +48,13 @@ export async function ask(problem: Problem, code: string, history: Turn[], promp
   const res = await fetch(`${env.LVC_AI_BASE_URL}/chat/completions`, {
     method: 'POST',
     headers: { authorization: `Bearer ${env.LVC_AI_KEY}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ model: env.LVC_AI_MODEL, messages: messagesFor(problem, code, history, prompt), temperature: 0, max_tokens: 3000 }),
+    body: JSON.stringify({
+      model: env.LVC_AI_MODEL,
+      messages: messagesFor(problem, code, history, prompt),
+      temperature: 0,
+      max_tokens: 3000,
+      ...JSON.parse(env.LVC_AI_PARAMS || '{}'),
+    }),
     signal: AbortSignal.timeout(90_000),
   });
   if (!res.ok) throw new Error(`The AI is unavailable (${res.status}).`);
