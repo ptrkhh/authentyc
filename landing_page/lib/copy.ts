@@ -91,7 +91,7 @@ export const EMPLOYER_COPY: Copy = {
       },
       {
         title: 'Starting in Southeast Asia',
-        body: 'Developers join from most countries, and our first cohort is in Indonesia, one hour behind Singapore. Every profile shows expected monthly pay and availability up front.',
+        body: 'Developers can join from most countries, and we are recruiting our first cohort in Indonesia, one hour behind Singapore. Every profile will show expected monthly pay and availability up front.',
       },
     ],
   },
@@ -176,7 +176,7 @@ export const DEVELOPER_COPY: Copy = {
       },
       {
         title: 'Employers contact you',
-        body: 'From January 2027, employers see your score, your code and your voice note, and contact you through Authentyc. Authentyc takes no cut of your pay.',
+        body: 'We plan to open Authentyc to employers in January 2027. They will see your score, your code and your voice note, and contact you through Authentyc. Authentyc takes no cut of your pay.',
       },
     ],
   },
@@ -223,7 +223,7 @@ export const DEVELOPER_COPY: Copy = {
       },
       {
         title: 'When will I get work?',
-        body: 'We cannot promise work. The first employers start viewing profiles in January 2027.',
+        body: 'We cannot promise work. We plan to let the first employers view profiles in January 2027.',
       },
       {
         title: 'What is LeetVibeCode?',
@@ -287,7 +287,7 @@ export const DEVELOPER_COPY_ID: Copy = {
       },
       {
         title: 'Perusahaan menghubungimu',
-        body: 'Mulai Januari 2027, perusahaan melihat skor, kode, dan pesan suaramu, lalu menghubungimu lewat Authentyc. Authentyc tidak memotong gajimu.',
+        body: 'Kami berencana membuka Authentyc untuk perusahaan pada Januari 2027. Mereka akan melihat skor, kode, dan pesan suaramu, lalu menghubungimu lewat Authentyc. Authentyc tidak memotong gajimu.',
       },
     ],
   },
@@ -337,7 +337,7 @@ export const DEVELOPER_COPY_ID: Copy = {
       },
       {
         title: 'Kapan saya dapat kerja?',
-        body: 'Kami belum bisa menjanjikan pekerjaan. Perusahaan pertama mulai melihat profil pada Januari 2027.',
+        body: 'Kami belum bisa menjanjikan pekerjaan. Kami berencana membuka profil untuk perusahaan pertama pada Januari 2027.',
       },
       {
         title: 'Apa itu LeetVibeCode?',
@@ -383,7 +383,7 @@ export const LVC_COPY: Copy = {
     { href: SITE_URL, label: 'Hiring?' },
   ],
   hero: {
-    eyebrow: 'Free coding challenges for AI-native developers',
+    eyebrow: 'A free coding challenge for AI-native developers',
     title: 'Can you beat AI alone?',
     subtitle:
       'Solve a coding challenge with any AI you like, agents included. The brief is incomplete and the old code has undocumented quirks, so you probe it with a few runs before you build. Hidden tests score your code out of 100, and you see it next to what an AI coding agent scores working alone.',
@@ -410,7 +410,7 @@ export const LVC_COPY: Copy = {
     ],
   },
   points: {
-    heading: 'Why AI alone finds it hard',
+    heading: 'What makes it different',
     items: [
       {
         title: 'The brief leaves things out',
@@ -422,7 +422,7 @@ export const LVC_COPY: Copy = {
       },
       {
         title: 'Open to work, only if you say so',
-        body: 'After your challenge you can switch on open to work. Employers on Authentyc, our hiring site, then see your result, your code and a short voice note, and message you through Authentyc.',
+        body: 'After your challenge you can switch on open to work. Authentyc, our hiring site, opens to employers in January 2027. From then, employers registered there can see your result, your code and a short voice note, and message you through Authentyc.',
       },
     ],
   },
@@ -437,7 +437,7 @@ export const LVC_COPY: Copy = {
       },
       {
         title: 'Who sees my results?',
-        body: 'Only you, unless you pick a nickname (the leaderboard shows it with your score and the date) or switch on open to work (employers registered with Authentyc see your profile and your challenge). You can undo either.',
+        body: 'Only you, unless you pick a nickname (the leaderboard shows it with your score and the date) or switch on open to work (from January 2027, employers registered with Authentyc see your profile and your challenge). You can undo either.',
       },
       {
         title: 'Can I play again?',

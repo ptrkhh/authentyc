@@ -26,7 +26,7 @@ it('ranks ties together and puts AI alone above everyone who does not beat it', 
     '1ana10020 Dec 2026',
     '2budi9020 Dec 2026',
     '2cici9020 Dec 2026',
-    '–AI alone: an AI coding agent with the same runs and time86',
+    '–AI alone: Claude Sonnet 5.5 as a coding agent, same runs and time (December 2026)86',
     '4dodo8620 Dec 2026',
     '5eka5020 Dec 2026',
   ]);

@@ -12,7 +12,7 @@ export default function PrivacyPage() {
       title="Privacy Policy · Kebijakan Privasi"
       en={{
         language: 'English',
-        updated: 'Last updated 7 December 2026',
+        updated: 'Last updated 11 December 2026',
         sections: [
           {
             heading: 'Who we are',
@@ -68,7 +68,7 @@ export default function PrivacyPage() {
           {
             heading: 'Security',
             body: [
-              'Only the founder can access the database, and every connection to the sites uses HTTPS. Your challenge link works like a password, so do not share it. If a data breach affects you, we will tell you and the authorities as the law requires.',
+              'Only the founder, and the tools listed above acting on the founder’s instructions, can access the database, and every connection to the sites uses HTTPS. Your challenge link works like a password, so do not share it. If a data breach affects you, we will tell you and the authorities as the law requires.',
             ],
           },
           {
@@ -91,7 +91,7 @@ export default function PrivacyPage() {
       }}
       id={{
         language: 'Bahasa Indonesia',
-        updated: 'Terakhir diperbarui 7 Desember 2026',
+        updated: 'Terakhir diperbarui 11 Desember 2026',
         sections: [
           {
             heading: 'Siapa kami',
@@ -147,7 +147,7 @@ export default function PrivacyPage() {
           {
             heading: 'Keamanan',
             body: [
-              'Hanya pendiri yang dapat mengakses database, dan setiap koneksi ke situs-situs ini menggunakan HTTPS. Link tantanganmu berfungsi seperti kata sandi, jadi jangan dibagikan. Jika terjadi kebocoran data yang memengaruhimu, kami akan memberi tahu kamu dan pihak berwenang sesuai ketentuan hukum.',
+              'Hanya pendiri, dan alat-alat yang disebutkan di atas yang bertindak atas instruksi pendiri, yang dapat mengakses database, dan setiap koneksi ke situs-situs ini menggunakan HTTPS. Link tantanganmu berfungsi seperti kata sandi, jadi jangan dibagikan. Jika terjadi kebocoran data yang memengaruhimu, kami akan memberi tahu kamu dan pihak berwenang sesuai ketentuan hukum.',
             ],
           },
           {

@@ -18,4 +18,4 @@ export const LVC_URL = 'https://leetvibecode.authentyc.ai';
 export type Site = 'authentyc' | 'lvc';
 
 /** Date of the privacy policy a sign-up agreed to; stored with each sign-up and profile as proof of consent. */
-export const CONSENT_VERSION = '2026-12-07';
+export const CONSENT_VERSION = '2026-12-11';

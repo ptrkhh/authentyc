@@ -167,7 +167,7 @@ function Intro({ view, onStart }: { view: Extract<TestView, { started: false }>;
       </ul>
       <p className="mt-6 text-muted-foreground">
         Afterwards you can put your score on the LeetVibeCode leaderboard under a nickname, and switch on open to work
-        so that employers on Authentyc can see your work. Both are up to you. You can take this challenge once, so set
+        so that employers on Authentyc can see your work from January 2027. Both are up to you. You can take this challenge once, so set
         aside an hour.
       </p>
       {error && (

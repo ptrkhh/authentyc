@@ -35,7 +35,7 @@ function layout(lang: Lang, paragraphs: string[], footer: string, brand: string 
 
 const EMPLOYER_FOOTER =
   'You received this because you joined the Authentyc early-access list at authentyc.ai. ' +
-  'To be removed and have your data deleted, reply with "remove".';
+  'To stop receiving emails and have your data deleted, reply with "delete".';
 
 function linkParagraphs(testUrl: string, button: string, fallback: string): string[] {
   return [
@@ -128,7 +128,7 @@ const DEVELOPER_TEXT = {
       ],
       outro: [
         'This link is yours alone, so do not share it. Start whenever you are ready: the clock starts when you press Start, and you can take the challenge once.',
-        'When you finish, you can choose a nickname to put your score on the public leaderboard. Looking for work? You can also switch on open to work, so that employers on Authentyc, our hiring site, can see your result. Both are up to you.',
+        'When you finish, you can choose a nickname to put your score on the public leaderboard. Looking for work? You can also switch on open to work, so that employers on Authentyc, our hiring site, can see your result from January 2027. Both are up to you.',
         'LeetVibeCode is free, with no prizes: you play for the score.',
       ],
       signoff: '— LeetVibeCode, by Authentyc',

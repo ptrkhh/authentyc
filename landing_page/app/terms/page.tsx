@@ -12,7 +12,7 @@ export default function TermsPage() {
       title="Terms of Use · Ketentuan Penggunaan"
       en={{
         language: 'English',
-        updated: 'Last updated 7 December 2026',
+        updated: 'Last updated 11 December 2026',
         sections: [
           {
             heading: 'About these terms',
@@ -90,7 +90,7 @@ export default function TermsPage() {
       }}
       id={{
         language: 'Bahasa Indonesia',
-        updated: 'Terakhir diperbarui 7 Desember 2026',
+        updated: 'Terakhir diperbarui 11 Desember 2026',
         sections: [
           {
             heading: 'Tentang ketentuan ini',
@@ -151,7 +151,7 @@ export default function TermsPage() {
           {
             heading: 'Tanggung jawab',
             body: [
-              'Kedua situs, daftar akses awal, dan tantangan ini disediakan apa adanya. Sejauh diizinkan hukum, kami tidak bertanggung jawab atas kerugian tidak langsung, dan total tanggung jawab kami kepadamu terbatas pada jumlah yang lebih besar antara US$100 dan jumlah yang kamu bayarkan kepada kami dalam 12 bulan sebelum klaim.',
+              'Kedua situs, daftar akses awal, dan tantangan ini disediakan apa adanya. Sejauh diizinkan hukum, kami tidak bertanggung jawab atas kerugian tidak langsung atau konsekuensial, dan total tanggung jawab kami kepadamu terbatas pada jumlah yang lebih besar antara US$100 dan jumlah yang kamu bayarkan kepada kami dalam 12 bulan sebelum klaim.',
               'Tidak ada bagian dari ketentuan ini yang mengecualikan tanggung jawab atas penipuan, kesengajaan, atau kelalaian berat, atau jaminan apa pun yang menurut hukum tidak boleh dikecualikan, termasuk berdasarkan Australian Consumer Law.',
             ],
           },

@@ -50,7 +50,7 @@ export async function Leaderboard() {
   const aiRow = aiAlone !== null && (
     <tr className="bg-brand-primary/10">
       <td className={cell}>–</td>
-      <td className={cell}>AI alone: an AI coding agent with the same runs and time</td>
+      <td className={cell}>AI alone: Claude Sonnet 5.5 as a coding agent, same runs and time (December 2026)</td>
       <td className={`${cell} tabular-nums`}>{aiAlone}</td>
       <td className={cell} />
     </tr>
