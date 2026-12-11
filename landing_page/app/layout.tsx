@@ -22,9 +22,9 @@ const spaceGrotesk = Space_Grotesk({
   variable: '--font-space-grotesk',
 });
 
-const title = 'Authentyc: Indonesian remote talent with proven skills';
+const title = 'Authentyc: AI-native developers, proven on a real task';
 const description =
-  'Hire Indonesian virtual assistants, customer support staff and developers who passed a real work test. See their written English, a voice recording and their test results before you reach out.';
+  'Hire remote developers who work with AI. Each one takes a timed task with any AI tools; hidden tests score the code, next to what AI managed alone. See the score, the code and a voice walkthrough before you reach out.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

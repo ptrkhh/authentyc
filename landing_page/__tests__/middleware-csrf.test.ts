@@ -14,14 +14,21 @@ afterEach(() => {
   process.env.VERCEL_ENV = ORIGINAL_VERCEL_ENV;
 });
 
-function postFrom(host: string, headers: Record<string, string>) {
+function postFrom(host: string, headers: Record<string, string>, path = '/api/signup') {
   return middleware(
-    new NextRequest(`https://${host}/api/analyze-chat`, {
+    new NextRequest(`https://${host}${path}`, {
       method: 'POST',
       headers: { host, 'content-type': 'application/json', ...headers },
     })
   );
 }
+
+it("serves LeetVibeCode's home at / on its host, and nothing else changes", () => {
+  const get = (url: string) => middleware(new NextRequest(url, { headers: { host: new URL(url).host } }));
+  expect(get('https://leetvibecode.authentyc.ai/').headers.get('x-middleware-rewrite')).toBe('https://leetvibecode.authentyc.ai/lvc');
+  expect(get('https://leetvibecode.authentyc.ai/privacy').headers.get('x-middleware-rewrite')).toBeNull();
+  expect(get('https://www.authentyc.ai/').headers.get('x-middleware-rewrite')).toBeNull();
+});
 
 describe('middleware CSRF — same-origin invariant (production)', () => {
   it('allows a same-origin POST on the apex domain', () => {
@@ -60,6 +67,18 @@ describe('middleware CSRF — same-origin invariant (production)', () => {
 
   it('rejects a POST with neither Origin nor Referer', () => {
     const res = postFrom('authentyc.ai', {});
+    expect(res.status).toBe(403);
+  });
+
+  // The work-test API is called by candidates' scripts (curl, AI agents) and is authorised by the
+  // test token in the request, not by cookies.
+  it('lets the work-test API through without Origin or Referer', () => {
+    const res = postFrom('authentyc.ai', {}, '/api/test/run');
+    expect(res.status).not.toBe(403);
+  });
+
+  it('still protects a path that merely starts like the test API', () => {
+    const res = postFrom('authentyc.ai', {}, '/api/tests');
     expect(res.status).toBe(403);
   });
 });

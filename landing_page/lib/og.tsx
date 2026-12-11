@@ -3,7 +3,7 @@ import { ImageResponse } from 'next/og';
 export const OG_SIZE = { width: 1200, height: 630 };
 
 /** Social preview card: brand name over one headline. */
-export function ogImage(headline: string) {
+export function ogImage(headline: string, brand = 'Authentyc') {
   return new ImageResponse(
     (
       <div
@@ -18,7 +18,7 @@ export function ogImage(headline: string) {
           color: '#FAFAFA',
         }}
       >
-        <div style={{ fontSize: 44, fontWeight: 700, color: '#10B981' }}>Authentyc</div>
+        <div style={{ fontSize: 44, fontWeight: 700, color: '#10B981' }}>{brand}</div>
         <div style={{ fontSize: 68, fontWeight: 700, lineHeight: 1.15, marginTop: 28 }}>{headline}</div>
       </div>
     ),

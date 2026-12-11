@@ -1,18 +1,25 @@
 /**
- * Landing page copy: English for employers (/), Bahasa Indonesia for workers (/id).
+ * Landing page copy: employers in English (/), developers in English (/developers) and
+ * Bahasa Indonesia (/id), and LeetVibeCode in English (/ on its own host, /lvc here).
  */
 
-import type { EMPLOYER_COUNTRIES, JOB_ROLES } from '@/lib/utils/validation';
+import { LVC_URL, SITE_URL, type Site } from '@/lib/constants';
 
 type Item = { title: string; body: string };
+export type Lang = 'en' | 'id';
 
 export interface Copy {
-  lang: 'en' | 'id';
-  side: 'employer' | 'worker';
-  switchLink: { href: string; lang: 'en' | 'id'; label: string };
+  lang: Lang;
+  side: 'employer' | 'developer';
+  /** Where developers sign up; Authentyc unless set. */
+  site?: Site;
+  /** The name in the header; Authentyc unless set. */
+  brand?: string;
+  /** Header links to the other pages; `lang` marks a link to another language. */
+  links: { href: string; label: string; lang?: Lang }[];
   hero: { eyebrow: string; title: string; subtitle: string };
   steps: { heading: string; items: Item[] };
-  roles: { heading: string; items: Item[] };
+  points: { heading: string; items: Item[] };
   notice?: Item;
   faq: { heading: string; items: Item[] };
   form: {
@@ -20,10 +27,8 @@ export interface Copy {
     body: string;
     email: string;
     emailPlaceholder: string;
+    country: string;
     choose: string;
-    role: string;
-    roleOptions: Record<(typeof JOB_ROLES)[number], string>;
-    country?: { label: string; options: Record<(typeof EMPLOYER_COUNTRIES)[number], string> };
     consent: { before: string; link: string; href: string; after: string };
     submit: string;
     submitting: string;
@@ -35,42 +40,59 @@ export interface Copy {
   footer: { privacy: string; terms: string; contact: string };
 }
 
+const footer = { privacy: 'Privacy', terms: 'Terms', contact: 'Contact' };
+const formErrors = {
+  invalid: 'Please check the form and try again.',
+  rateLimited: 'Too many attempts. Please try again in an hour.',
+  error: 'Something went wrong. Please try again, or email hello@authentyc.ai.',
+};
+
 export const EMPLOYER_COPY: Copy = {
   lang: 'en',
   side: 'employer',
-  switchLink: { href: '/id', lang: 'id', label: 'Cari kerja remote? Daftar di sini' },
+  links: [{ href: '/developers', label: 'For developers' }],
   hero: {
-    eyebrow: 'Early access · First verified profiles in January 2027',
-    title: 'Indonesian remote talent, with the skills already proven.',
+    eyebrow: 'Early access · First profiles in January 2027',
+    title: 'Hire AI-native developers, proven on a real task.',
     subtitle:
-      'Every worker on Authentyc takes a real work test before you see them. You read their written English, hear a short voice recording and check their test results, then decide who to contact.',
+      'Every developer on Authentyc takes the same kind of timed task, with any AI tools they like: an incomplete brief and old code with undocumented quirks. Hidden tests score the result. You see the score next to what AI managed alone on the same task, plus their code, every experiment they ran and a short voice walkthrough.',
   },
   steps: {
     heading: 'How it works',
     items: [
       {
-        title: 'They take a real work test',
-        body: 'Virtual assistants and support staff answer a tricky client email and record a voice message in English. Developers finish a coding task with AI tools, and our servers run hidden tests on their code.',
+        title: 'They take a timed work task',
+        body: '45 minutes, any AI tools. The brief is incomplete on purpose: the missing details are in old code they can run only a few times, the way real work hides its requirements.',
       },
       {
-        title: 'You see the work itself',
-        body: 'No AI ranking and no personality scores. You get the actual email, the recording and the test results, and you judge them yourself.',
+        title: 'Hidden tests score the code',
+        body: 'Our servers run their code against hidden cases and score it out of 100. No AI judges people, and nothing guesses at personality.',
+      },
+      {
+        title: 'You see the work behind the score',
+        body: 'Their score next to AI alone, their code, every run they made, and a voice note in which they explain their approach.',
       },
       {
         title: 'You contact who you like',
-        body: 'Message any verified worker and agree terms with them directly. Authentyc is not an agency and takes no cut of their pay.',
+        body: 'Message any developer and agree terms with them directly. Authentyc is not an agency and takes no cut of their pay.',
       },
     ],
   },
-  roles: {
-    heading: 'Roles in the first cohort',
+  points: {
+    heading: 'What the score tells you',
     items: [
-      { title: 'Virtual assistants', body: 'Inbox and calendar management, research, data entry and admin.' },
       {
-        title: 'Customer support',
-        body: 'Email and chat support in English. Jakarta is one hour behind Singapore and three to four hours behind Sydney.',
+        title: 'Judgment, not memory',
+        body: 'The task rewards finding out what is actually needed: probing old code, spotting what the brief leaves out, and checking what the AI produces. Memorized algorithms do not help.',
       },
-      { title: 'Developers', body: 'Web developers who work with AI coding tools, tested on a real codebase.' },
+      {
+        title: 'Measured against AI alone',
+        body: 'We run every task through AI on its own too: the brief pasted into a chatbot, and an AI agent with the same runs and time. You see each score next to those numbers.',
+      },
+      {
+        title: 'Starting in Southeast Asia',
+        body: 'Developers can join from most countries, and we are recruiting our first cohort in Indonesia, one hour behind Singapore. Every profile will show expected monthly pay and availability up front.',
+      },
     ],
   },
   faq: {
@@ -78,44 +100,37 @@ export const EMPLOYER_COPY: Copy = {
     items: [
       {
         title: 'What will it cost?',
-        body: 'Joining the early-access list is free. When profiles open in January 2027, contacting workers will cost US$49 for 30 days, with no automatic renewal. Workers never pay anything.',
+        body: 'Joining the early-access list is free. When profiles open in January 2027, contacting developers will cost US$49 for 30 days, with no automatic renewal. Developers never pay anything.',
       },
       {
-        title: 'Do you employ the workers?',
-        body: 'No. You hire or contract workers directly and set the terms with them. We test skills and show you the results.',
+        title: 'Do you employ the developers?',
+        body: 'No. You hire or contract developers directly and set the terms with them. We test skills and show you the results.',
       },
       {
-        title: 'Do you use AI to rank candidates?',
-        body: 'No. We do not rank people or infer personality. Developer code is checked by automated tests with fixed pass criteria; everything else you judge yourself.',
+        title: 'Where do the developers come from?',
+        body: 'Developers sign up on Authentyc or play on LeetVibeCode, our free coding-challenge site. Both run the same challenges. You see only developers who have switched on open to work.',
+      },
+      {
+        title: 'Why compare with AI alone?',
+        body: 'Because you could use AI yourself. The comparison shows how much a developer adds on top of it.',
+      },
+      {
+        title: 'Do you use AI to rank people?',
+        body: 'No. Scores come from fixed hidden tests on the code, not from an AI’s opinion, and we never infer personality. Everything else you judge yourself.',
       },
       {
         title: 'Where do you operate?',
-        body: 'We serve businesses in Singapore, Australia and the United States first, and cannot serve businesses based in the EU or EEA yet. Every role is remote: workers stay in Indonesia.',
+        body: 'Everywhere except the EU, the EEA, the UK and countries under comprehensive US sanctions, for employers and developers alike. Every role is remote.',
       },
     ],
   },
   form: {
     heading: 'Get early access',
-    body: 'Free to join. We will email you when the first verified profiles are ready.',
+    body: 'Free to join. We will email you when the first profiles are ready.',
     email: 'Work email',
     emailPlaceholder: 'you@company.com',
+    country: 'Where your business is based',
     choose: 'Choose one',
-    role: "Role you're hiring for",
-    roleOptions: {
-      virtual_assistant: 'Virtual assistant',
-      customer_support: 'Customer support',
-      developer: 'Developer',
-      other: 'Something else',
-    },
-    country: {
-      label: 'Where your business is based',
-      options: {
-        SG: 'Singapore',
-        AU: 'Australia',
-        US: 'United States',
-        OTHER: 'Somewhere else (not EU/EEA)',
-      },
-    },
     consent: {
       before: 'I agree to the ',
       link: 'privacy policy',
@@ -124,70 +139,189 @@ export const EMPLOYER_COPY: Copy = {
     },
     submit: 'Join the early-access list',
     submitting: 'Joining…',
-    success: "You're on the list. We'll email you when the first verified profiles are ready in January 2027.",
-    invalid: 'Please check the form and try again.',
-    rateLimited: 'Too many attempts. Please try again in an hour.',
-    error: 'Something went wrong. Please try again, or email hello@authentyc.ai.',
+    success: "You're on the list. We'll email you when the first profiles are ready in January 2027.",
+    ...formErrors,
   },
-  footer: { privacy: 'Privacy', terms: 'Terms', contact: 'Contact' },
+  footer,
 };
 
-export const WORKER_COPY: Copy = {
-  lang: 'id',
-  side: 'worker',
-  switchLink: { href: '/', lang: 'en', label: 'Hiring? English site' },
+export const DEVELOPER_COPY: Copy = {
+  lang: 'en',
+  side: 'developer',
+  links: [
+    { href: `${LVC_URL}/#leaderboard`, label: 'Leaderboard' },
+    { href: '/', label: 'For employers' },
+    { href: '/id', label: 'Bahasa Indonesia', lang: 'id' },
+  ],
   hero: {
-    eyebrow: 'Gelombang pertama · Tes kerja sudah dibuka',
-    title: 'Buktikan skill-mu sekali. Dapat kerja remote dari perusahaan luar negeri.',
+    eyebrow: 'Free for developers · The work test is open',
+    title: 'AI can write code. Show employers what you add.',
     subtitle:
-      'Kerjakan satu tes kerja online, dapatkan profil terverifikasi, lalu perusahaan di Singapura, Australia, dan Amerika bisa menghubungimu langsung. Kamu tetap bekerja dari Indonesia. Gratis untuk pekerja, selamanya.',
+      'Take one 45-minute LeetVibeCode challenge with any AI tools you like. Hidden tests score your code, and you see how it compares with AI alone. Then switch on open to work: your score, your code and a short voice note become a profile that remote employers can find. Free for developers, forever.',
+  },
+  steps: {
+    heading: 'How it works',
+    items: [
+      {
+        title: 'Sign up with your email',
+        body: 'We email you a private link to your work test. Start it whenever you have an hour.',
+      },
+      {
+        title: 'Take the challenge',
+        body: '45 minutes, any AI tools. You get an incomplete brief and a few runs of the old code it describes. Find out what that code really does, then rebuild it. Hidden tests score your code out of 100.',
+      },
+      {
+        title: 'Switch on open to work',
+        body: 'Record a voice note of up to three minutes, in English, on how you approached the task, and fill in a short profile.',
+      },
+      {
+        title: 'Employers contact you',
+        body: 'We plan to open Authentyc to employers in January 2027. They will see your score, your code and your voice note, and contact you through Authentyc. Authentyc takes no cut of your pay.',
+      },
+    ],
+  },
+  points: {
+    heading: 'Why this test is different',
+    items: [
+      {
+        title: 'Made for the AI era',
+        body: 'Using AI is allowed and expected. The task rewards what AI alone tends to miss: finding out what is really needed, then checking the result.',
+      },
+      {
+        title: 'Your work speaks, not your CV',
+        body: 'No degree filters and no keyword matching. Employers see your actual code and hear you explain it.',
+      },
+      {
+        title: 'Your best submission counts',
+        body: 'You can submit up to three times. Each resubmission costs a little, and your best score is the one employers see.',
+      },
+    ],
+  },
+  notice: {
+    title: 'Beware of job scams',
+    body: 'Authentyc never asks for fees, deposits or bank details, and never offers work that requires you to travel abroad. Every job here is remote. If someone claiming to be from Authentyc asks for any of these, it is a scam. Report it to hello@authentyc.ai.',
+  },
+  faq: {
+    heading: 'Questions',
+    items: [
+      {
+        title: 'Is it really free?',
+        body: 'Yes. Developers never pay anything. Employers pay to contact developers.',
+      },
+      { title: 'Do I have to relocate?', body: 'No. Every job on Authentyc is remote.' },
+      {
+        title: 'How do I get paid?',
+        body: 'You agree pay and payment method directly with the employer. Authentyc takes no cut.',
+      },
+      {
+        title: 'Who can join?',
+        body: 'Developers aged 18 or over who can work in English. We are starting in Indonesia, but developers from most countries can join. For now we cannot accept developers who live in the EU, the EEA or the UK.',
+      },
+      {
+        title: 'Can I use AI?',
+        body: 'Yes, any AI tools: chatbots, coding agents, anything. That is the point. Your agent can even call the test’s API itself.',
+      },
+      {
+        title: 'When will I get work?',
+        body: 'We cannot promise work. We plan to let the first employers view profiles in January 2027.',
+      },
+      {
+        title: 'What is LeetVibeCode?',
+        body: 'Our free coding-challenge site for AI-native developers. Your work test is a LeetVibeCode challenge, so you can also put your score on its public leaderboard under a nickname, if you like.',
+      },
+      {
+        title: 'Can I retake the test?',
+        body: 'Not for now. Everyone takes the test once, so that scores stay comparable. New challenges are coming.',
+      },
+    ],
+  },
+  form: {
+    heading: 'Take the work test',
+    body: 'Free. We email you the link to your test right away. Set aside an hour.',
+    email: 'Email',
+    emailPlaceholder: 'you@example.com',
+    country: 'Country you live in',
+    choose: 'Choose one',
+    consent: {
+      before: 'I am 18 or over, I agree to the ',
+      link: 'privacy policy',
+      href: '/privacy',
+      after: ', and I agree to emails from Authentyc.',
+    },
+    submit: 'Send me the test',
+    submitting: 'Sending…',
+    success: 'Check your email: your test link is on its way. Look in spam too.',
+    ...formErrors,
+  },
+  footer,
+};
+
+export const DEVELOPER_COPY_ID: Copy = {
+  lang: 'id',
+  side: 'developer',
+  links: [
+    { href: `${LVC_URL}/#leaderboard`, label: 'Papan peringkat' },
+    { href: '/developers', label: 'English', lang: 'en' },
+    { href: '/', label: 'Untuk perusahaan' },
+  ],
+  hero: {
+    eyebrow: 'Gratis untuk developer · Tes kerja sudah dibuka',
+    title: 'AI bisa menulis kode. Tunjukkan nilai tambahmu.',
+    subtitle:
+      'Kerjakan satu tantangan LeetVibeCode 45 menit dengan AI apa pun yang kamu suka. Tes tersembunyi menilai kodemu, dan kamu melihat perbandingannya dengan AI saja. Lalu aktifkan "open to work": skormu, kodemu, dan pesan suara singkatmu menjadi profil yang bisa ditemukan perusahaan yang mencari developer remote. Gratis untuk developer, selamanya.',
   },
   steps: {
     heading: 'Cara kerjanya',
     items: [
       {
         title: 'Daftar dengan email',
-        body: 'Pilih bidang kerjamu. Link tes kerja langsung kami kirim ke emailmu.',
+        body: 'Kami kirim link pribadi ke tes kerjamu. Mulai kapan saja saat kamu punya waktu satu jam.',
       },
       {
-        title: 'Kerjakan tes kerja',
-        body: 'Asisten virtual dan customer support membalas email dari klien. Developer menyelesaikan tugas coding, boleh dengan bantuan AI. Semua merekam pesan suara singkat dalam bahasa Inggris.',
+        title: 'Kerjakan tantangannya',
+        body: '45 menit, boleh pakai AI apa pun. Kamu dapat brief yang sengaja tidak lengkap dan beberapa kesempatan menjalankan kode lama yang dijelaskannya. Cari tahu apa yang sebenarnya dilakukan kode itu, lalu buat ulang. Tes tersembunyi menilai kodemu dengan skala 0 sampai 100.',
       },
       {
-        title: 'Profilmu terverifikasi',
-        body: 'Perusahaan melihat hasil kerjamu yang asli: balasan email, rekaman suara, dan hasil tes. Tidak ada ranking atau penilaian kepribadian oleh AI.',
+        title: 'Aktifkan "open to work"',
+        body: 'Rekam pesan suara maksimal tiga menit, dalam bahasa Inggris: jelaskan caramu mengerjakan tugas. Lalu isi profil singkat.',
       },
       {
         title: 'Perusahaan menghubungimu',
-        body: 'Kamu berbicara dan bersepakat langsung dengan perusahaannya. Authentyc tidak memotong gajimu.',
+        body: 'Kami berencana membuka Authentyc untuk perusahaan pada Januari 2027. Mereka akan melihat skor, kode, dan pesan suaramu, lalu menghubungimu lewat Authentyc. Authentyc tidak memotong gajimu.',
       },
     ],
   },
-  roles: {
-    heading: 'Bidang kerja gelombang pertama',
+  points: {
+    heading: 'Kenapa tes ini berbeda',
     items: [
-      { title: 'Asisten virtual', body: 'Mengelola email dan jadwal, riset, input data, dan administrasi.' },
-      { title: 'Customer support', body: 'Melayani pelanggan lewat email dan chat dalam bahasa Inggris.' },
       {
-        title: 'Developer',
-        body: 'Web developer yang terbiasa memakai AI coding tools seperti Copilot, Cursor, atau Claude Code.',
+        title: 'Dibuat untuk era AI',
+        body: 'Memakai AI boleh, bahkan diharapkan. Yang dinilai adalah hal yang sering terlewat oleh AI: mencari tahu apa yang sebenarnya dibutuhkan, lalu memeriksa hasilnya.',
+      },
+      {
+        title: 'Hasil kerjamu yang bicara',
+        body: 'Tidak ada filter ijazah atau pencocokan kata kunci CV. Perusahaan melihat kodemu yang asli dan mendengar penjelasanmu.',
+      },
+      {
+        title: 'Skor terbaikmu yang dihitung',
+        body: 'Kamu bisa mengirim jawaban sampai tiga kali. Setiap kiriman ulang sedikit mengurangi skor, dan skor terbaikmu yang dilihat perusahaan.',
       },
     ],
   },
   notice: {
     title: 'Hati-hati penipuan lowongan kerja',
-    body: 'Authentyc tidak pernah meminta biaya, deposit, atau data rekening, dan tidak pernah menawarkan kerja yang mengharuskanmu berangkat ke luar negeri. Semua pekerjaan di sini remote dari Indonesia. Jika ada yang mengaku dari Authentyc dan meminta hal-hal itu, itu penipuan. Laporkan ke hello@authentyc.ai.',
+    body: 'Authentyc tidak pernah meminta biaya, deposit, atau data rekening, dan tidak pernah menawarkan kerja yang mengharuskanmu berangkat ke luar negeri. Semua pekerjaan di sini remote. Jika ada yang mengaku dari Authentyc dan meminta hal-hal itu, itu penipuan. Laporkan ke hello@authentyc.ai.',
   },
   faq: {
     heading: 'Pertanyaan umum',
     items: [
       {
         title: 'Apakah benar gratis?',
-        body: 'Ya. Pekerja tidak pernah membayar apa pun. Yang membayar adalah perusahaan yang ingin menghubungi pekerja.',
+        body: 'Ya. Developer tidak pernah membayar apa pun. Yang membayar adalah perusahaan yang ingin menghubungi developer.',
       },
       {
         title: 'Apakah saya harus pindah ke luar negeri?',
-        body: 'Tidak. Semua pekerjaan di Authentyc remote, dan kamu bekerja dari Indonesia.',
+        body: 'Tidak. Semua pekerjaan di Authentyc remote.',
       },
       {
         title: 'Bagaimana saya dibayar?',
@@ -195,40 +329,143 @@ export const WORKER_COPY: Copy = {
       },
       {
         title: 'Siapa yang bisa mendaftar?',
-        body: 'Kamu berusia minimal 18 tahun, tinggal di Indonesia, dan bisa bekerja dalam bahasa Inggris. Tesnya menunjukkan bahasa Inggrismu apa adanya, jadi tidak perlu sempurna.',
+        body: 'Developer berusia minimal 18 tahun yang bisa bekerja dalam bahasa Inggris. Kami mulai dari Indonesia, tetapi developer dari sebagian besar negara bisa ikut. Untuk sementara kami belum bisa menerima developer yang tinggal di Uni Eropa, EEA, atau Inggris.',
+      },
+      {
+        title: 'Boleh pakai AI?',
+        body: 'Boleh, AI apa pun: chatbot, coding agent, apa saja. Justru itu intinya. Agent-mu bahkan bisa memanggil API tesnya sendiri.',
       },
       {
         title: 'Kapan saya dapat kerja?',
-        body: 'Kami belum bisa menjanjikan pekerjaan. Perusahaan gelombang pertama mulai melihat profil pada Januari 2027.',
+        body: 'Kami belum bisa menjanjikan pekerjaan. Kami berencana membuka profil untuk perusahaan pertama pada Januari 2027.',
+      },
+      {
+        title: 'Apa itu LeetVibeCode?',
+        body: 'Situs tantangan coding gratis kami untuk developer AI-native. Tes kerjamu adalah tantangan LeetVibeCode, jadi kamu juga bisa memasang skormu di papan peringkat publiknya dengan nama panggilan, kalau kamu mau.',
+      },
+      {
+        title: 'Bisakah saya mengulang tes?',
+        body: 'Untuk sekarang belum. Setiap orang mengerjakan tes satu kali, supaya skornya bisa dibandingkan dengan adil. Tantangan-tantangan baru akan segera hadir.',
       },
     ],
   },
   form: {
-    heading: 'Daftar gelombang pertama',
-    body: 'Gratis. Setelah daftar, link tes kerja langsung kami kirim ke emailmu.',
+    heading: 'Ikuti tes kerja',
+    body: 'Gratis. Link tesmu langsung kami kirim lewat email. Siapkan waktu satu jam.',
     email: 'Email',
     emailPlaceholder: 'nama@email.com',
+    country: 'Negara tempat tinggal',
     choose: 'Pilih salah satu',
-    role: 'Bidang kerja',
-    roleOptions: {
-      virtual_assistant: 'Asisten virtual',
-      customer_support: 'Customer support',
-      developer: 'Developer',
-      other: 'Lainnya',
-    },
     consent: {
       before: 'Saya berusia minimal 18 tahun, setuju dengan ',
       link: 'kebijakan privasi',
       href: '/privacy#id',
       after: ', dan bersedia menerima email dari Authentyc.',
     },
-    submit: 'Daftar sekarang',
-    submitting: 'Mendaftar…',
-    success:
-      'Kamu sudah terdaftar! Link tes kerja sudah kami kirim ke emailmu. Cek juga folder spam.',
+    submit: 'Kirim link tesnya',
+    submitting: 'Mengirim…',
+    success: 'Cek emailmu: link tes sedang dikirim. Cek juga folder spam.',
     invalid: 'Periksa kembali isian formulir, lalu coba lagi.',
     rateLimited: 'Terlalu banyak percobaan. Coba lagi dalam satu jam.',
     error: 'Terjadi kesalahan. Coba lagi, atau kirim email ke hello@authentyc.ai.',
   },
   footer: { privacy: 'Privasi', terms: 'Ketentuan', contact: 'Kontak' },
+};
+
+export const LVC_COPY: Copy = {
+  lang: 'en',
+  side: 'developer',
+  site: 'lvc',
+  brand: 'LeetVibeCode',
+  links: [
+    { href: '#leaderboard', label: 'Leaderboard' },
+    { href: `${SITE_URL}/developers`, label: 'Looking for work?' },
+    { href: SITE_URL, label: 'Hiring?' },
+  ],
+  hero: {
+    eyebrow: 'A free coding challenge for AI-native developers',
+    title: 'Can you beat AI alone?',
+    subtitle:
+      'Solve a coding challenge with any AI you like, agents included. The brief is incomplete and the old code has undocumented quirks, so you probe it with a few runs before you build. Hidden tests score your code out of 100, and you see it next to what an AI coding agent scores working alone.',
+  },
+  steps: {
+    heading: 'How it works',
+    items: [
+      {
+        title: 'Sign up with your email',
+        body: 'We email you a private link to your challenge. Start it whenever you have an hour.',
+      },
+      {
+        title: 'Probe, then build',
+        body: '45 minutes, a limited number of runs of the old code, and up to three submissions. Use chatbots, coding agents or your own scripts: your agent can call the challenge’s API itself.',
+      },
+      {
+        title: 'See your score next to AI alone',
+        body: 'Hidden tests score your best submission out of 100, next to what AI alone scores on the same challenge.',
+      },
+      {
+        title: 'Join the leaderboard',
+        body: 'If you like, pick a nickname to put your score on the public leaderboard. Your name and email address stay private.',
+      },
+    ],
+  },
+  points: {
+    heading: 'What makes it different',
+    items: [
+      {
+        title: 'The brief leaves things out',
+        body: 'As in real work, the missing details are in old code you can run only a few times. Choosing what to test is the skill.',
+      },
+      {
+        title: 'Scored by tests, not by AI',
+        body: 'Fixed hidden tests score the code. No AI judges you, and nothing guesses at your personality.',
+      },
+      {
+        title: 'Open to work, only if you say so',
+        body: 'After your challenge you can switch on open to work. Authentyc, our hiring site, opens to employers in January 2027. From then, employers registered there can see your result, your code and a short voice note, and message you through Authentyc.',
+      },
+    ],
+  },
+  faq: {
+    heading: 'Questions',
+    items: [
+      { title: 'Is it free?', body: 'Yes, always. There are no prizes: you play for the score.' },
+      { title: 'Can I use AI?', body: 'Yes, any AI: chatbots, coding agents, anything. That is the point.' },
+      {
+        title: 'Who can play?',
+        body: 'Anyone aged 18 or over, from anywhere except the EU, the EEA, the UK and countries under comprehensive US sanctions.',
+      },
+      {
+        title: 'Who sees my results?',
+        body: 'Only you, unless you pick a nickname (the leaderboard shows it with your score and the date) or switch on open to work (from January 2027, employers registered with Authentyc see your profile and your challenge). You can undo either.',
+      },
+      {
+        title: 'Can I play again?',
+        body: 'One challenge per person for now, so that scores stay comparable. More challenges are coming.',
+      },
+      {
+        title: 'Who runs LeetVibeCode?',
+        body: 'Authentyc, which helps employers hire AI-native developers. Neither ever asks you for fees, deposits or bank details.',
+      },
+    ],
+  },
+  form: {
+    heading: 'Take the challenge',
+    body: 'Free. We email you your challenge link right away. Set aside an hour.',
+    email: 'Email',
+    emailPlaceholder: 'you@example.com',
+    country: 'Country you live in',
+    choose: 'Choose one',
+    consent: {
+      before: 'I am 18 or over, I agree to the ',
+      link: 'privacy policy',
+      href: '/privacy',
+      after: ', and I agree to emails from LeetVibeCode.',
+    },
+    submit: 'Send me the challenge',
+    submitting: 'Sending…',
+    success: 'Check your email: your challenge link is on its way. Look in spam too.',
+    ...formErrors,
+  },
+  footer,
 };

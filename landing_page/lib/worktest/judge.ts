@@ -1,5 +1,5 @@
 /**
- * Work-test judge: runs a worker's JavaScript in a QuickJS WebAssembly sandbox inside our
+ * Work-test judge: runs a developer's JavaScript in a QuickJS WebAssembly sandbox inside our
  * server function. The sandbox has no network, filesystem, timers or Node APIs.
  * Expected values never enter the sandbox, so code there cannot read or fake the answers:
  * it only returns outputs, and the host compares them.
@@ -39,12 +39,10 @@ function describe(error: unknown): string {
   return String(error);
 }
 
-/**
- * Loads `code`, then calls `fnName(...args)` once per case, in order, each under its own time limit.
- * Callers that show outputs to the worker must put those cases first: a later case could
- * otherwise return data the code saved from an earlier, hidden case.
- */
-export async function runCases(code: string, fnName: string, cases: TestCase[], caseMs = 3_000): Promise<RunResult> {
+type Run = (src: string, ms: number) => { value?: unknown; error?: string };
+
+/** Gives `work` a fresh sandbox whose code may run until `end` (a Date.now() value), then frees it. */
+async function withSandbox<T>(work: (run: Run, end: number) => T): Promise<T> {
   // A fresh WebAssembly instance per run: QuickJS runtimes inside one instance share memory.
   const QuickJS = await newQuickJSWASMModuleFromVariant(variant);
   const runtime = QuickJS.newRuntime();
@@ -53,7 +51,7 @@ export async function runCases(code: string, fnName: string, cases: TestCase[], 
   const vm = runtime.newContext();
   const end = Date.now() + TOTAL_MS;
 
-  const run = (src: string, ms: number): { value?: unknown; error?: string } => {
+  const run: Run = (src, ms) => {
     runtime.setInterruptHandler(shouldInterruptAfterDeadline(Math.min(Date.now() + ms, end)));
     try {
       const result = vm.evalCode(src);
@@ -71,6 +69,26 @@ export async function runCases(code: string, fnName: string, cases: TestCase[], 
   };
 
   try {
+    // AI-written code often logs a demo call at the end; give it a console that prints nowhere.
+    run('globalThis.console = { log() {}, info() {}, warn() {}, error() {}, debug() {} };', LOAD_MS);
+    return work(run, end);
+  } finally {
+    try {
+      vm.dispose();
+      runtime.dispose();
+    } catch {
+      // After an out-of-memory error QuickJS aborts while freeing; the whole instance is dropped anyway.
+    }
+  }
+}
+
+/**
+ * Loads `code`, then calls `fnName(...args)` once per case, in order, each under its own time limit.
+ * Callers that show outputs to the developer must put those cases first: a later case could
+ * otherwise return data the code saved from an earlier, hidden case.
+ */
+export function runCases(code: string, fnName: string, cases: TestCase[], caseMs = 3_000): Promise<RunResult> {
+  return withSandbox((run, end): RunResult => {
     // AI tools often add `export`; plain scripts cannot have it.
     const source = code.replace(/^(\s*)export\s+(default\s+)?/gm, '$1');
     const load = run(`${source}\n;typeof ${fnName} === 'function'`, LOAD_MS);
@@ -93,12 +111,20 @@ export async function runCases(code: string, fnName: string, cases: TestCase[], 
       return { passed: matches(c.expected, actual), output: output.slice(0, OUTPUT_CHARS) };
     });
     return { loadError: null, results };
-  } finally {
-    try {
-      vm.dispose();
-      runtime.dispose();
-    } catch {
-      // After an out-of-memory error QuickJS aborts while freeing; the whole instance is dropped anyway.
-    }
-  }
+  });
+}
+
+export type OracleResult = { error: string } | { output: unknown };
+
+/**
+ * Runs a test variant's oracle (our own code, which defines `probe(input)`) on one input sent by
+ * the candidate. Sandboxed anyway, so a strange input cannot hang or crash the server.
+ * Throws if the oracle itself fails: that is our bug, not the candidate's.
+ */
+export function runOracle(oracleJs: string, input: unknown): Promise<OracleResult> {
+  return withSandbox((run) => {
+    const r = run(`${oracleJs}\n;JSON.stringify(probe(${JSON.stringify(input) ?? 'undefined'}))`, LOAD_MS);
+    if (r.error || typeof r.value !== 'string') throw new Error(`Oracle failed: ${r.error ?? 'no result'}`);
+    return JSON.parse(r.value) as OracleResult;
+  });
 }

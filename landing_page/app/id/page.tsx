@@ -1,19 +1,19 @@
 import type { Metadata } from 'next';
 import { Landing } from '@/components/landing/Landing';
-import { WORKER_COPY } from '@/lib/copy';
+import { DEVELOPER_COPY_ID } from '@/lib/copy';
 
-const title = 'Authentyc: kerja remote untuk perusahaan luar negeri, gratis untuk pekerja';
+const title = 'Authentyc: tes kerja untuk developer, dapat kerja remote';
 const description =
-  'Kerjakan tes kerja sekali, dapatkan profil terverifikasi, dan dihubungi perusahaan di Singapura, Australia, dan Amerika. Kamu tetap bekerja dari Indonesia.';
+  'Kerjakan satu tugas 45 menit dengan AI apa pun. Tes tersembunyi menilai kodemu, lalu perusahaan yang mencari developer remote bisa menghubungimu lewat Authentyc. Gratis untuk developer.';
 
 export const metadata: Metadata = {
   title,
   description,
-  alternates: { canonical: '/id', languages: { en: '/', id: '/id', 'x-default': '/' } },
+  alternates: { canonical: '/id', languages: { en: '/developers', id: '/id', 'x-default': '/developers' } },
   openGraph: { title, description, url: '/id', siteName: 'Authentyc', locale: 'id_ID', type: 'website' },
   twitter: { card: 'summary_large_image', title, description },
 };
 
-export default function WorkerHome() {
-  return <Landing copy={WORKER_COPY} />;
+export default function DeveloperHomeId() {
+  return <Landing copy={DEVELOPER_COPY_ID} />;
 }

@@ -11,8 +11,8 @@ import posthog from 'posthog-js';
  */
 export function initPostHog() {
   if (typeof window !== 'undefined') {
-    // A work-test address carries the worker's key, so those pages send nothing to PostHog.
-    if (window.location.pathname.startsWith('/id/tes/')) return;
+    // A work-test address carries the developer's key, so those pages send nothing to PostHog.
+    if (window.location.pathname.startsWith('/test/')) return;
     if (!process.env.NEXT_PUBLIC_POSTHOG_KEY) {
       console.warn('PostHog key not configured');
       return;
