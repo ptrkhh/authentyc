@@ -1,6 +1,6 @@
 # Authentyc and LeetVibeCode
 
-One app, two sites on one engine. LeetVibeCode (leetvibecode.authentyc.ai) is for play: free coding challenges for AI-native developers, with a public leaderboard. Authentyc (www.authentyc.ai) is for work: employers will search and contact developers who switch on "open to work", from January 2027. Both run the same challenge: a 45-minute task with any AI; hidden tests score the code out of 100, next to what AI alone scores on the same task. Plan and status: [`../PLAN.md`](../PLAN.md).
+One app, two sites on one engine. LeetVibeCode (leetvibecode.authentyc.ai) is for play: free coding challenges for AI-native developers, with a public leaderboard. Authentyc (www.authentyc.ai) is for work; its hiring side is switched off for now. Both run the same challenge: a 45-minute task with any AI; hidden tests score the code out of 100, next to what AI alone scores on the same task. Plan and status: [`../PLAN.md`](../PLAN.md).
 
 - `HIRING_OPEN` in `lib/constants` is off: `/` is a short page without a form, `/developers` and `/id` redirect to LeetVibeCode, and the server refuses hiring sign-ups and open-to-work profiles. The rest of this file describes the site with it on.
 - `/` is for employers, in English: the early-access list.

@@ -29,7 +29,9 @@ jest.mock('../lib/supabase/server', () => ({
 import { POST as signup } from '@/app/api/signup/route';
 import { POST as profile } from '@/app/api/test/profile/route';
 import sitemap from '@/app/sitemap';
+import { LVC_URL } from '@/lib/constants';
 import { sendEmail } from '@/lib/email/resend';
+import { middleware } from '@/middleware';
 
 const post = (body: object) =>
   signup(
@@ -72,4 +74,12 @@ it('refuses an open-to-work profile before storing anything', async () => {
 
 it('leaves the hiring pages out of the sitemap', () => {
   expect(sitemap().map((page) => new URL(page.url).pathname)).toEqual(['/', '/privacy', '/terms']);
+});
+
+// In the middleware, because a redirect from the page itself still sends the page's title and description.
+it.each(['/developers', '/id', '/developers/opengraph-image'])('redirects %s to LeetVibeCode without a body', async (path) => {
+  const response = middleware(new NextRequest(`https://www.authentyc.ai${path}`));
+  expect(response.status).toBe(307);
+  expect(response.headers.get('location')).toBe(new URL(LVC_URL).href);
+  expect(await response.text()).toBe('');
 });

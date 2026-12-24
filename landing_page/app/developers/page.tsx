@@ -1,7 +1,5 @@
 import type { Metadata } from 'next';
-import { redirect } from 'next/navigation';
 import { Landing } from '@/components/landing/Landing';
-import { HIRING_OPEN, LVC_URL } from '@/lib/constants';
 import { DEVELOPER_COPY } from '@/lib/copy';
 
 const title = 'Authentyc for developers: show what you add to AI, get hired remotely';
@@ -17,6 +15,5 @@ export const metadata: Metadata = {
 };
 
 export default function DeveloperHome() {
-  if (!HIRING_OPEN) redirect(LVC_URL);
   return <Landing copy={DEVELOPER_COPY} />;
 }

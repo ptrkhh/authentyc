@@ -57,7 +57,7 @@ export default function PrivacyPage() {
           {
             heading: 'Your rights',
             body: [
-              'You can ask to see, correct or delete your data, or withdraw your consent, at any time. Reply "delete" to any of our emails, or write to hello@authentyc.ai. We act on requests within 72 hours.',
+              'You can ask to see, correct or delete your data, or withdraw your consent, at any time. You can also ask us to pause or limit how we use your data, or object to your score being calculated automatically. Reply "delete" to any of our emails, or write to hello@authentyc.ai. We act on requests within 72 hours.',
               'You can also complain to the data protection authority where you live.',
             ],
           },
@@ -104,7 +104,7 @@ export default function PrivacyPage() {
             heading: 'Data yang kami kumpulkan',
             body: [
               'Saat kamu mendaftar: alamat email, negara tempat tinggalmu, situs dan bahasa halaman yang kamu gunakan, serta tanggal dan versi kebijakan ini yang kamu setujui.',
-              'Jika kamu mengerjakan tantangan: setiap input yang kamu jalankan pada kode lama dalam tugas beserta hasilnya, setiap kode yang kamu kirim, jumlah tes tersembunyi yang dilewati setiap kiriman, skormu, serta waktu kamu mulai dan selesai.',
+              'Jika kamu mengerjakan tantangan: setiap input yang kamu jalankan pada kode lama dalam tugas beserta hasilnya, setiap kode yang kamu kirim, jumlah tes tersembunyi yang lulus pada setiap kiriman, skormu, serta waktu kamu mulai dan selesai.',
               'Setelah selesai, hanya jika kamu memilih: nama panggilan untuk papan peringkat.',
               'Secara otomatis: halaman yang mengarahkanmu ke situs kami, tag kampanye pada tautan yang kamu buka, dan alamat IP. Formulir pendaftaran dan halaman tantangan menyimpan alamat IP untuk mencegah penyalahgunaan dan menghapusnya setelah 7 hari. Penyedia hosting situs kami dan PostHog juga menerima alamat IP dan informasi browser-mu saat browser-mu terhubung ke mereka.',
               'Analitik: PostHog mencatat halaman yang kamu kunjungi dan apa yang kamu klik, menggunakan cookie dan penyimpanan lokal browser. Halaman tantangan tidak mengirim apa pun ke PostHog.',
@@ -114,7 +114,7 @@ export default function PrivacyPage() {
             heading: 'Untuk apa kami menggunakannya',
             body: [
               'Untuk mengirim link tantanganmu dan kabar terbaru tentang Authentyc atau LeetVibeCode; untuk menilai tantanganmu; untuk menampilkan nama panggilan dan skormu di papan peringkat jika kamu memilih nama panggilan; untuk mencegah penyalahgunaan; untuk mengukur minat; dan untuk memperbaiki tantangan-tantangan kami, misalnya dengan menemukan bagian yang terlalu mudah atau terlalu sulit.',
-              'Kami memproses data pendaftaran dan tantanganmu berdasarkan persetujuanmu, yang kamu berikan dengan mencentang kotak di formulir pendaftaran. Papan peringkat membutuhkan pilihanmu sendiri setelah kamu selesai: memilih nama panggilan. Alamat IP dan analitik kunjungan kami proses berdasarkan kepentingan sah kami untuk mencegah penyalahgunaan dan memahami cara situs-situs ini digunakan. Kami tidak menjual datamu.',
+              'Kami memproses data pendaftaran dan tantanganmu berdasarkan persetujuanmu, yang kamu berikan dengan mencentang kotak di formulir pendaftaran. Papan peringkat membutuhkan pilihan terpisah darimu setelah kamu selesai: memilih nama panggilan. Alamat IP dan analitik kunjungan kami proses berdasarkan kepentingan sah kami untuk mencegah penyalahgunaan dan memahami cara situs-situs ini digunakan. Kami tidak menjual datamu.',
               'Skormu dihitung secara otomatis: tes tersembunyi memeriksa apakah kodemu memberikan hasil yang diharapkan, dan skor mencerminkan tes mana yang lulus dan berapa kali kamu mengirim kode. Tidak ada AI yang menilai dirimu, dan kami tidak pernah menebak kepribadianmu. Kamu bisa meminta kami memeriksa skormu secara manual.',
             ],
           },
@@ -136,7 +136,7 @@ export default function PrivacyPage() {
           {
             heading: 'Hak-hakmu',
             body: [
-              'Kamu bisa meminta untuk melihat, memperbaiki, atau menghapus datamu, atau menarik persetujuanmu, kapan saja. Balas email kami dengan kata "hapus", atau kirim email ke hello@authentyc.ai. Kami menindaklanjuti permintaan dalam 3 × 24 jam.',
+              'Kamu bisa meminta untuk melihat, memperbaiki, atau menghapus datamu, atau menarik persetujuanmu, kapan saja. Kamu juga bisa meminta kami menunda atau membatasi pemrosesan datamu, atau mengajukan keberatan atas skor yang dihitung secara otomatis. Balas email kami dengan kata "hapus", atau kirim email ke hello@authentyc.ai. Kami menindaklanjuti permintaan dalam 3 × 24 jam.',
               'Kamu juga bisa mengajukan pengaduan kepada otoritas pelindungan data pribadi di negaramu.',
             ],
           },
