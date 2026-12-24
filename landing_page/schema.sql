@@ -118,6 +118,51 @@ values ('work-samples', 'work-samples', false, 3145728, array['audio/webm', 'aud
 on conflict (id) do nothing;
 
 -- ============================================================================================
+-- LeetVibeCode practice: players prompt a built-in AI (they cannot type code), run the old system
+-- on inputs of their choice to find the rules its statement leaves out, and submit to hidden tests.
+-- Problems are loaded from the private ops repo (ops/lvc/publish.mjs) and kept apart from the
+-- test variants, so a practice page can never reveal a hiring test.
+-- ============================================================================================
+
+create table lvc_problems (
+  slug text primary key,
+  title text not null,
+  difficulty text not null,
+  tags jsonb not null default '[]',
+  statement text not null,                   -- shown; the rules it leaves out are the puzzle
+  fn_name text not null,
+  params jsonb not null,                     -- the function's parameter names, for the input boxes
+  examples jsonb not null,                   -- [{args, expected}], shown and free
+  cases jsonb not null,                      -- hidden tests: [{args, expected, group}]
+  oracle_js text not null,                   -- hidden: defines probe(args), giving {output} or {error}
+  probes integer not null,                   -- runs of the old system a player gets
+  lazy jsonb not null,                       -- {passed, total} for the prompt "Implement it." alone
+  ai jsonb not null,                         -- {accepted, prompts, probes, wrong} for an AI player
+  position integer not null default 0,
+  published boolean not null default false,  -- unpublished rows open by link, on previews only
+  created_at timestamptz not null default now()
+);
+
+-- One attempt per anonymous player (the lvc_player cookie) and problem.
+create table lvc_attempts (
+  id uuid primary key default gen_random_uuid(),
+  player uuid not null,
+  problem text not null references lvc_problems (slug) on delete cascade,
+  code text not null default '',
+  history jsonb not null default '[]',       -- [{prompt, reply}]
+  prompts integer not null default 0,
+  tokens integer not null default 0,
+  tries jsonb not null default '[]',         -- the player's inputs, with the old system's outputs
+  run jsonb,                                 -- the code's results on the examples and tries
+  submissions jsonb not null default '[]',   -- [{passed, total, prompt}]
+  accepted_at timestamptz,
+  version integer not null default 0,        -- every write checks it: two tabs cannot overwrite
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (player, problem)
+);
+
+-- ============================================================================================
 -- Plumbing
 -- ============================================================================================
 
@@ -143,12 +188,31 @@ create table rate_limits (
 );
 create unique index idx_rate_limits_unique on rate_limits (identifier, endpoint, window_start);
 
+-- Counts one request and returns the count so far in this window. One statement, so parallel requests
+-- each get their own number. Endpoints with different windows need different names.
+create function use_rate_limit(p_identifier text, p_endpoint text, p_seconds integer) returns integer
+language sql
+set search_path = public
+as $$
+  insert into rate_limits (identifier, endpoint, request_count, window_start)
+  values (p_identifier, p_endpoint, 1, to_timestamp(floor(extract(epoch from now()) / p_seconds) * p_seconds))
+  on conflict (identifier, endpoint, window_start) do update set request_count = rate_limits.request_count + 1
+  returning request_count;
+$$;
+revoke execute on function use_rate_limit(text, text, integer) from public, anon, authenticated;
+
 -- The privacy policy promises that IP addresses are deleted after 7 days.
 create extension if not exists pg_cron with schema pg_catalog;
 select cron.schedule(
   'purge-rate-limits',
   '17 3 * * *',
   $$delete from public.rate_limits where window_start < now() - interval '7 days'$$
+);
+-- The privacy policy promises this.
+select cron.schedule(
+  'purge-practice',
+  '27 3 * * *',
+  $$delete from public.lvc_attempts where updated_at < now() - interval '1 year'$$
 );
 
 alter table developers enable row level security;
@@ -158,11 +222,14 @@ alter table test_sessions enable row level security;
 alter table test_events enable row level security;
 alter table email_jobs enable row level security;
 alter table rate_limits enable row level security;
-revoke all on developers, employers, test_variants, test_sessions, test_events, email_jobs, rate_limits
-  from anon, authenticated;
+alter table lvc_problems enable row level security;
+alter table lvc_attempts enable row level security;
+revoke all on developers, employers, test_variants, test_sessions, test_events, email_jobs, rate_limits,
+  lvc_problems, lvc_attempts from anon, authenticated;
 
 -- Deleting a person (privacy requests, within 72 hours):
 --   delete from developers where email = '...';   -- cascades to their test session and events
 --   delete from employers where email = '...';
 --   delete from email_jobs where recipient_email = '...';
+--   delete from lvc_attempts where player = '...';   -- practice games, by the lvc_player cookie's ID
 -- then remove <developer id>.* from the work-samples bucket through the Storage API.

@@ -377,7 +377,10 @@ export const LVC_COPY: Copy = {
   side: 'developer',
   site: 'lvc',
   brand: 'LeetVibeCode',
-  links: [{ href: '#leaderboard', label: 'Leaderboard' }],
+  links: [
+    { href: '/lvc/problems', label: 'Practice' },
+    { href: '#leaderboard', label: 'Leaderboard' },
+  ],
   hero: {
     eyebrow: 'A free coding challenge for AI-native developers',
     title: 'Can you beat AI alone?',
@@ -437,7 +440,7 @@ export const LVC_COPY: Copy = {
       },
       {
         title: 'Can I play again?',
-        body: 'One challenge per person for now, so that scores stay comparable. More challenges are coming.',
+        body: 'The scored challenge is once per person for now, so that scores stay comparable. The practice problems need no sign-up; you play each one once, and the free built-in AI has a daily limit.',
       },
       {
         title: 'Who runs LeetVibeCode?',

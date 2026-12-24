@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { Landing } from '@/components/landing/Landing';
 import { Leaderboard } from '@/components/lvc/Leaderboard';
 import { LVC_URL } from '@/lib/constants';
@@ -23,6 +24,15 @@ export const metadata: Metadata = {
 export default function LeetVibeCodeHome() {
   return (
     <Landing copy={LVC_COPY}>
+      <h2 className="font-display text-3xl font-semibold">Practice first, no sign-up</h2>
+      <p className="mt-4 max-w-3xl text-muted-foreground">
+        A robot vacuum, a hotel elevator, an arcade scoreboard: old systems with rules that nobody wrote down. Find the
+        rules, then explain them to an AI that writes the code. Everyone gets the same AI, and you see how an AI agent did
+        on the same problem.
+      </p>
+      <Link href="/lvc/problems" className="mb-16 mt-4 inline-block font-semibold text-brand-primary underline underline-offset-4">
+        Play a practice problem
+      </Link>
       <Leaderboard />
     </Landing>
   );
