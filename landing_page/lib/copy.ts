@@ -440,7 +440,7 @@ export const LVC_COPY: Copy = {
       },
       {
         title: 'Can I play again?',
-        body: 'The scored challenge is once per person for now, so that scores stay comparable. The practice problems are open any time, without signing up.',
+        body: 'The scored challenge is once per person for now, so that scores stay comparable. The practice problems need no sign-up; you play each one once, and the free built-in AI has a daily limit.',
       },
       {
         title: 'Who runs LeetVibeCode?',

@@ -43,7 +43,7 @@ export default function PrivacyPage() {
           {
             heading: 'Who receives it',
             body: [
-              'The companies that run the service for us: Supabase (database and file storage, Singapore), our website host (currently Vercel), Resend (email delivery), Lark (our hello@authentyc.ai mailbox), PostHog (analytics, United States), Cloudflare (runs the AI in the practice problems and receives your prompts, United States), and Anthropic and Composio (AI and integration tools we use to operate Authentyc, United States). They process data in Singapore, the United States and other countries outside Indonesia. When you sign up, you consent to that transfer. When you send a practice prompt, it goes to the AI at Cloudflare.',
+              'The companies that run the service for us: Supabase (database and file storage, Singapore), our website host (currently Vercel), Resend (email delivery), Lark (our hello@authentyc.ai mailbox), PostHog (analytics, United States), Cloudflare (runs the AI in the practice problems and receives your prompts, United States), and Anthropic and Composio (AI and integration tools we use to operate Authentyc, United States). They process data in Singapore, the United States and other countries outside Indonesia. When you sign up, you consent to that transfer. When you play a practice problem, you agree to that transfer by playing, as the notice on the problem says: your games are stored at Supabase and your prompts go to the AI at Cloudflare.',
               'The leaderboard: if you choose a nickname, anyone can see it on the public LeetVibeCode leaderboard, with your score and the date you finished. Nothing else about you appears there. Choose a nickname that does not identify you if you want to stay anonymous. You can take yourself off the leaderboard at any time on your challenge page.',
               'Employers: hiring through Authentyc, including the "open to work" option, is switched off, and we do not show your data to any employer. If we open hiring later, employers will see your data only if you separately agree to it then.',
               'Challenge code and runs are stored privately with Supabase in Singapore.',
@@ -58,7 +58,7 @@ export default function PrivacyPage() {
           {
             heading: 'Your rights',
             body: [
-              'You can ask to see, correct or delete your data, or withdraw your consent, at any time. You can also ask us to pause or limit how we use your data, or object to your score being calculated automatically. Reply "delete" to any of our emails, or write to hello@authentyc.ai. We act on requests within 72 hours.',
+              'You can ask to see, correct or delete your data, or withdraw your consent, at any time. You can also ask us to pause or limit how we use your data, or object to your score being calculated automatically. Reply "delete" to any of our emails, or write to hello@authentyc.ai. We act on requests within 72 hours. Practice games are stored only under the random ID in the lvc_player cookie. To see or delete them, send us that ID, which is at the bottom of the list of practice problems; without it we cannot tell which games are yours.',
               'You can also complain to the data protection authority where you live.',
             ],
           },
@@ -123,7 +123,7 @@ export default function PrivacyPage() {
           {
             heading: 'Siapa yang menerima datamu',
             body: [
-              'Perusahaan yang menjalankan layanan ini untuk kami: Supabase (database dan penyimpanan file, Singapura), penyedia hosting situs kami (saat ini Vercel), Resend (pengiriman email), Lark (kotak surat hello@authentyc.ai), PostHog (analitik, Amerika Serikat), Cloudflare (menjalankan AI di soal latihan dan menerima prompt-mu, Amerika Serikat), serta Anthropic dan Composio (alat AI dan integrasi yang kami gunakan untuk menjalankan Authentyc, Amerika Serikat). Mereka memproses data di Singapura, Amerika Serikat, dan negara lain di luar Indonesia. Saat mendaftar, kamu menyetujui transfer tersebut. Saat kamu mengirim prompt latihan, prompt itu dikirim ke AI di Cloudflare.',
+              'Perusahaan yang menjalankan layanan ini untuk kami: Supabase (database dan penyimpanan file, Singapura), penyedia hosting situs kami (saat ini Vercel), Resend (pengiriman email), Lark (kotak surat hello@authentyc.ai), PostHog (analitik, Amerika Serikat), Cloudflare (menjalankan AI di soal latihan dan menerima prompt-mu, Amerika Serikat), serta Anthropic dan Composio (alat AI dan integrasi yang kami gunakan untuk menjalankan Authentyc, Amerika Serikat). Mereka memproses data di Singapura, Amerika Serikat, dan negara lain di luar Indonesia. Saat mendaftar, kamu menyetujui transfer tersebut. Saat memainkan soal latihan, kamu menyetujui transfer tersebut dengan bermain, sebagaimana disebutkan dalam pemberitahuan di soal itu: permainanmu disimpan di Supabase dan prompt-mu dikirim ke AI di Cloudflare.',
               'Papan peringkat: jika kamu memilih nama panggilan, siapa pun bisa melihatnya di papan peringkat publik LeetVibeCode, bersama skormu dan tanggal kamu selesai. Tidak ada informasi lain tentang dirimu di sana. Pilih nama panggilan yang tidak mengidentifikasi dirimu jika kamu ingin tetap anonim. Kamu bisa keluar dari papan peringkat kapan saja di halaman tantanganmu.',
               'Perusahaan pemberi kerja: perekrutan lewat Authentyc, termasuk pilihan "open to work", sedang dinonaktifkan, dan kami tidak menampilkan datamu kepada pemberi kerja mana pun. Jika nanti kami membuka layanan perekrutan, pemberi kerja hanya akan melihat datamu jika kamu menyetujuinya secara terpisah saat itu.',
               'Kode dan run tantangan disimpan secara privat di Supabase (Singapura).',
@@ -138,7 +138,7 @@ export default function PrivacyPage() {
           {
             heading: 'Hak-hakmu',
             body: [
-              'Kamu bisa meminta untuk melihat, memperbaiki, atau menghapus datamu, atau menarik persetujuanmu, kapan saja. Kamu juga bisa meminta kami menunda atau membatasi pemrosesan datamu, atau mengajukan keberatan atas skor yang dihitung secara otomatis. Balas email kami dengan kata "hapus", atau kirim email ke hello@authentyc.ai. Kami menindaklanjuti permintaan dalam 3 × 24 jam.',
+              'Kamu bisa meminta untuk melihat, memperbaiki, atau menghapus datamu, atau menarik persetujuanmu, kapan saja. Kamu juga bisa meminta kami menunda atau membatasi pemrosesan datamu, atau mengajukan keberatan atas skor yang dihitung secara otomatis. Balas email kami dengan kata "hapus", atau kirim email ke hello@authentyc.ai. Kami menindaklanjuti permintaan dalam 3 × 24 jam. Permainan latihan hanya disimpan dengan ID acak di cookie lvc_player. Untuk melihat atau menghapusnya, kirimkan ID itu kepada kami; ID itu ada di bagian bawah daftar soal latihan. Tanpa ID itu kami tidak bisa mengetahui permainan mana yang milikmu.',
               'Kamu juga bisa mengajukan pengaduan kepada otoritas pelindungan data pribadi di negaramu.',
             ],
           },

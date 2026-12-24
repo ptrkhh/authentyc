@@ -231,4 +231,5 @@ revoke all on developers, employers, test_variants, test_sessions, test_events, 
 --   delete from developers where email = '...';   -- cascades to their test session and events
 --   delete from employers where email = '...';
 --   delete from email_jobs where recipient_email = '...';
+--   delete from lvc_attempts where player = '...';   -- practice games, by the lvc_player cookie's ID
 -- then remove <developer id>.* from the work-samples bucket through the Storage API.

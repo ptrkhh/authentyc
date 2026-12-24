@@ -169,6 +169,18 @@ export function Play({ initial }: { initial: View }) {
           </li>
         </ul>
       </details>
+      <p className="mt-4 text-sm text-muted-foreground">
+        By playing you confirm that you are 18 or over and agree to our{' '}
+        <Link href="/terms" className="underline">
+          terms
+        </Link>{' '}
+        and{' '}
+        <Link href="/privacy" className="underline">
+          privacy policy
+        </Link>
+        . We store your games in Singapore under a random ID in a cookie, for a year after your last move, and your prompts go to
+        an AI run by Cloudflare (United States). Do not put personal information in a prompt.
+      </p>
 
       <div className="mt-8 grid grid-cols-1 gap-x-12 lg:grid-cols-2">
         <section aria-label="Problem">

@@ -37,6 +37,12 @@ it('announces how the new code does, and sends one prompt for a double click', a
   expect(fetch).toHaveBeenCalledTimes(1);
 });
 
+it('says what is stored and where prompts go before the first move', () => {
+  render(<Play initial={view} />);
+  expect(screen.getByText(/By playing you confirm/)).toHaveTextContent(/18 or over.*random ID in a cookie.*Cloudflare/);
+  expect(screen.getByRole('link', { name: 'privacy policy' })).toHaveAttribute('href', '/privacy');
+});
+
 it('does nothing without a prompt or code, and says how to write text', () => {
   render(<Play initial={view} />);
   answer(view);

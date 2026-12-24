@@ -59,6 +59,12 @@ export default function TermsPage() {
             ],
           },
           {
+            heading: 'Practice problems',
+            body: [
+              'The practice problems are free, need no sign-up and do not count on the leaderboard. You play by prompting a built-in AI that all players share: it can be wrong, it has a daily limit, and it may be unavailable. Use it only to play the problems, and do not put personal information in your prompts. The rule about taking the challenge once does not apply to practice.',
+            ],
+          },
+          {
             heading: 'The leaderboard',
             body: [
               'If you choose a nickname, the public LeetVibeCode leaderboard shows it with your score and the date you finished. Do not choose a nickname that pretends to be someone else or that is offensive; we may remove such a nickname. You can take yourself off the leaderboard at any time. There are no prizes.',
@@ -130,6 +136,12 @@ export default function TermsPage() {
               'Kerjakan tantangan ini satu kali dan oleh dirimu sendiri. Kamu boleh memakai AI apa pun, termasuk agent yang memanggil API tantangan untukmu, tetapi orang lain tidak boleh mengerjakannya untukmu. Mohon jangan menyebarkan tugas, brief, atau temuanmu tentang kode lamanya.',
               'Kodemu tetap milikmu. Kamu mengizinkan kami menyimpan dan menilainya sampai kamu meminta kami menghapusnya.',
               'Skormu dihitung otomatis oleh tes tersembunyi. Skor itu mengukur hasil kodemu pada satu tugas, bukan nilai dirimu sebagai developer. Jika menurutmu skornya salah, kirim email ke hello@authentyc.ai dan kami akan memeriksanya secara manual. Kami bisa membatalkan skor jika ada alasan kuat untuk meyakini aturan ini dilanggar, dan kami akan memberi tahu alasannya.',
+            ],
+          },
+          {
+            heading: 'Soal latihan',
+            body: [
+              'Soal latihan gratis, tidak memerlukan pendaftaran, dan tidak masuk papan peringkat. Kamu bermain dengan memberi prompt kepada AI bawaan yang dipakai bersama oleh semua pemain: AI itu bisa keliru, punya batas harian, dan bisa saja tidak tersedia. Gunakan AI itu hanya untuk memainkan soal, dan jangan menulis informasi pribadi di dalam prompt. Aturan tentang mengerjakan tantangan satu kali tidak berlaku untuk soal latihan.',
             ],
           },
           {

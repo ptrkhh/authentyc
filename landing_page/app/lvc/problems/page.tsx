@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { cookies, headers } from 'next/headers';
 import Link from 'next/link';
 import { LVC_URL } from '@/lib/constants';
-import { listProblems } from '@/lib/lvc/play';
+import { listProblems, UUID } from '@/lib/lvc/play';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,7 +12,8 @@ export const metadata: Metadata = {
 };
 
 export default async function ProblemsPage() {
-  const problems = await listProblems((await cookies()).get('lvc_player')?.value);
+  const player = (await cookies()).get('lvc_player')?.value;
+  const problems = await listProblems(player);
   const home = (await headers()).get('host') === new URL(LVC_URL).host ? '/' : '/lvc';
   return (
     <main id="main-content" className="mx-auto max-w-3xl px-6 py-16">
@@ -39,6 +40,15 @@ export default async function ProblemsPage() {
           </li>
         ))}
       </ul>
+      {player && UUID.test(player) && (
+        <p className="mt-8 text-xs text-muted-foreground">
+          Your player ID is {player}. To see or delete your games, email it to{' '}
+          <a href="mailto:hello@authentyc.ai" className="underline">
+            hello@authentyc.ai
+          </a>
+          .
+        </p>
+      )}
     </main>
   );
 }
