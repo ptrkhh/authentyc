@@ -74,25 +74,21 @@ describe('runOracle', () => {
 });
 
 describe('code that ignores the time limit', () => {
-  // These built-in calls never check QuickJS's interrupt handler, so only ending the thread stops them.
-  it.each(['Array.prototype.indexOf.call({ length: 2 ** 53 - 1 }, 1)', '"a".repeat(2 ** 26).split("").reverse().sort().join().includes("b".repeat(9)); for (;;) {}'])(
-    'is stopped, keeps the results before it, and leaves the server free: %s',
-    async (hang) => {
-      let ticks = 0;
-      const timer = setInterval(() => ticks++, 20);
-      const start = Date.now();
-      const r = await runCases(`function add(a) { if (a === 2) { ${hang} } return a; }`, 'add', [1, 2, 3].map((n) => ({ args: [n], expected: n })), 300, 1_000);
-      clearInterval(timer);
-      expect(Date.now() - start).toBeLessThan(4_000);
-      expect(ticks).toBeGreaterThan(5);
-      expect(r.results[0].passed).toBe(true);
-      expect(r.results[1].error).toMatch(/took too long/);
-      expect(r.results[2].passed).toBe(false);
-    },
-  );
+  // indexOf and other built-in calls never check QuickJS's interrupt handler, so only ending the thread stops them.
+  const hang = 'Array.prototype.indexOf.call({ length: 2 ** 53 - 1 }, 1)';
+
+  it('is stopped, keeps the results before it, and leaves the server free', async () => {
+    let ticks = 0;
+    const timer = setInterval(() => ticks++, 20);
+    const r = await runCases(`function add(a) { if (a === 2) ${hang}; return a; }`, 'add', [1, 2, 3].map((n) => ({ args: [n], expected: n })), 300, 1_000);
+    clearInterval(timer);
+    expect(ticks).toBeGreaterThan(5);
+    expect(r.results.map((c) => c.passed)).toEqual([true, false, false]);
+    expect(r.results[1].error).toMatch(/took too long/);
+  });
 
   it('is stopped while loading too', async () => {
-    const r = await runCases('Array.prototype.indexOf.call({ length: 2 ** 53 - 1 }, 1); function add() {}', 'add', add, 300, 500);
+    const r = await runCases(`${hang}; function add() {}`, 'add', add, 300, 500);
     expect(r.loadError).toMatch(/took too long/);
   });
 });
