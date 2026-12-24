@@ -5,13 +5,15 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { LVC_URL } from '@/lib/constants';
+import { HIRING_OPEN, LVC_URL } from '@/lib/constants';
 
 const ALLOWED_ORIGIN = process.env.NEXT_PUBLIC_SITE_URL || 'https://authentyc.ai';
 const LVC_HOST = new URL(LVC_URL).host;
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  // Here and not in the pages: a page's own redirect still sends its title, description and share image.
+  if (!HIRING_OPEN && /^\/(developers|id)(\/|$)/.test(pathname)) return NextResponse.redirect(LVC_URL);
   // LeetVibeCode is this app on its own host, with its own home page; every other page is shared.
   const response =
     pathname === '/' && request.headers.get('host') === LVC_HOST

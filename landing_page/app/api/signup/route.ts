@@ -9,7 +9,7 @@ import { signupSchema, MAX_BODY_SIZE } from '@/lib/utils/validation';
 import { supabaseServer } from '@/lib/supabase/server';
 import { sendEmail } from '@/lib/email/resend';
 import { getWelcomeEmail, getAlreadyRegisteredEmail, type Recipient } from '@/lib/email/templates';
-import { CONSENT_VERSION, LVC_URL, SITE_URL } from '@/lib/constants';
+import { CONSENT_VERSION, HIRING_OPEN, LVC_URL, SITE_URL } from '@/lib/constants';
 import { checkRateLimit, getClientIP } from '@/lib/utils/ratelimit';
 import { testUrl } from '@/lib/worktest/token';
 
@@ -60,6 +60,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Invalid form data' }, { status: 400 });
     }
     const data = parsed.data;
+    if (!HIRING_OPEN && (data.side === 'employer' || data.site === 'authentyc')) {
+      return NextResponse.json({ error: 'Authentyc is not taking sign-ups for hiring right now' }, { status: 403 });
+    }
 
     const url = new URL(request.url);
     const row = {

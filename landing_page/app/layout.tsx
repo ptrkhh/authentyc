@@ -22,9 +22,9 @@ const spaceGrotesk = Space_Grotesk({
   variable: '--font-space-grotesk',
 });
 
-const title = 'Authentyc: AI-native developers, proven on a real task';
+const title = 'Authentyc: coding challenges for developers who build with AI';
 const description =
-  'Hire remote developers who work with AI. Each one takes a timed task with any AI tools; hidden tests score the code, next to what AI managed alone. See the score, the code and a voice walkthrough before you reach out.';
+  'Authentyc runs LeetVibeCode: free coding challenges you solve with any AI you like. Hidden tests score your code, and you see it next to what AI scores alone.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

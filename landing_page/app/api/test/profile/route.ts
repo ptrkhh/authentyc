@@ -7,7 +7,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { supabaseServer } from '@/lib/supabase/server';
-import { CONSENT_VERSION } from '@/lib/constants';
+import { CONSENT_VERSION, HIRING_OPEN } from '@/lib/constants';
 import { AUDIO_TYPES, AVAILABILITY, EXPERIENCE, MAX_AUDIO_BYTES, githubUrl } from '@/lib/worktest/profile';
 import { loadTest, viewOf } from '@/lib/worktest/session';
 import { checkRateLimit, getClientIP } from '@/lib/utils/ratelimit';
@@ -32,6 +32,7 @@ const schema = z.object({
 const fail = (error: string, status: number) => NextResponse.json({ error }, { status });
 
 export async function POST(request: NextRequest) {
+  if (!HIRING_OPEN) return fail('Open to work is switched off for now.', 403);
   try {
     if (parseInt(request.headers.get('content-length') || '0', 10) > MAX_AUDIO_BYTES + 100_000) {
       return fail('The recording is too big.', 413);

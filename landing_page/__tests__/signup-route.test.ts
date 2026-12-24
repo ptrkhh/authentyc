@@ -11,6 +11,8 @@ let emailsToday = 0;
 const NEW_ID = '6f1c1d1e-0000-4000-8000-000000000002';
 const EXISTING_ID = '6f1c1d1e-0000-4000-8000-000000000001';
 
+// These tests cover hiring, which HIRING_OPEN switches off for now; hiring-closed.test.ts covers the off state.
+jest.mock('../lib/constants', () => ({ ...jest.requireActual('../lib/constants'), HIRING_OPEN: true }));
 jest.mock('../lib/utils/ratelimit', () => ({
   getClientIP: () => '203.0.113.1',
   checkRateLimit: async () => ({ allowed: true }),
