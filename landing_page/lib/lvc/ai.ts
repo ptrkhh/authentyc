@@ -8,6 +8,9 @@ export type Problem = { title: string; statement: string; fnName: string };
 export type Turn = { prompt: string; reply: string };
 export type Answer = { reply: string; code: string | null; tokens: number };
 
+/** The free daily allowance is spent (Cloudflare error 3036); it resets at 00:00 UTC. */
+export class DailyLimit extends Error {}
+
 /** Players describe code in words. Three or more code signals means they pasted code. */
 export function looksLikeCode(prompt: string): boolean {
   if (prompt.includes('```')) return true;
@@ -57,7 +60,12 @@ export async function ask(problem: Problem, code: string, history: Turn[], promp
     }),
     signal: AbortSignal.timeout(90_000),
   });
-  if (!res.ok) throw new Error(`The AI is unavailable (${res.status}).`);
+  if (!res.ok) {
+    const body = await res.text().catch(() => '');
+    // Being busy is a 429 too, but that passes in a minute.
+    if (res.status === 429 && /3036|daily free allocation/.test(body)) throw new DailyLimit('The daily allowance is spent.');
+    throw new Error(`The AI is unavailable (${res.status}).`);
+  }
   const data = await res.json();
   const reply: string = data.choices?.[0]?.message?.content ?? '';
   return { reply, code: extractCode(reply), tokens: data.usage?.total_tokens ?? 0 };

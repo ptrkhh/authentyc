@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { LVC_URL } from '@/lib/constants';
 import { MAX_PROMPT_CHARS } from '@/lib/lvc/ai';
 import type { View } from '@/lib/lvc/play';
 
@@ -56,11 +57,26 @@ function Statement({ text }: { text: string }) {
   );
 }
 
+/** What a player shares: their result, the AI agent's, and the link. It never says what the hidden rules are. */
+export function shareText(view: View): string {
+  const wrong = view.submissions.filter((s) => s.passed < s.total).length;
+  const ai = view.lines?.ai;
+  return [
+    `LeetVibeCode: ${view.title}`,
+    view.accepted ? `Accepted with ${count(view.prompts, 'prompt')} and ${count(wrong, 'wrong submission')}.` : `Not solved in ${count(view.prompts, 'prompt')}.`,
+    ai && (ai.accepted ? `An AI agent needed ${count(ai.prompts, 'prompt')} and ${count(ai.wrong, 'wrong submission')}.` : 'An AI agent did not solve it.'),
+    `${LVC_URL}/lvc/problems/${view.slug}`,
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
 export function Play({ initial }: { initial: View }) {
   const [view, setView] = useState(initial);
   const [busy, setBusy] = useState<Action | ''>('');
   const [error, setError] = useState<{ action: Action; text: string } | null>(null);
   const [prompt, setPrompt] = useState('');
+  const [copied, setCopied] = useState('');
   // The input boxes start from example 1, so a player edits a valid input instead of writing JSON from scratch.
   const [args, setArgs] = useState(() => initial.params.map((_, i) => json(initial.examples[0]?.args?.[i] ?? null)));
 
@@ -287,6 +303,22 @@ export function Play({ initial }: { initial: View }) {
                     : 'was not Accepted.'}
                 </li>
               </ul>
+              <Button
+                type="button"
+                variant="outline"
+                className="mt-4 h-11"
+                onClick={() =>
+                  navigator.clipboard.writeText(shareText(view)).then(
+                    () => setCopied('Copied. Paste it anywhere.'),
+                    () => setCopied('Your browser blocked copying.'),
+                  )
+                }
+              >
+                Copy your result to share
+              </Button>
+              <p role="status" className="mt-2 text-sm text-muted-foreground">
+                {copied}
+              </p>
             </div>
           ) : (
             <p className="mt-10 text-sm text-muted-foreground">

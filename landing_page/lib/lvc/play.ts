@@ -4,7 +4,7 @@
 // ("Implement it." alone, an AI player) show once the player is done.
 import { supabaseServer } from '@/lib/supabase/server';
 import { runCases, runOracle, type RunResult, type TestCase } from '@/lib/worktest/judge';
-import { ask, looksLikeCode, MAX_PROMPT_CHARS, type Turn } from './ai';
+import { ask, DailyLimit, looksLikeCode, MAX_PROMPT_CHARS, type Turn } from './ai';
 
 export const MAX_PROMPTS = 10;
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -106,6 +106,9 @@ export async function prompt(p: ProblemRow, a: Attempt, text: string): Promise<O
     answer = await ask({ title: p.title, statement: p.statement, fnName: p.fn_name }, a.code, a.history, text);
   } catch (error) {
     console.error('[lvc/prompt] the AI failed', error);
+    if (error instanceof DailyLimit) {
+      return { error: 'The free AI has written all it can today. It is back at 00:00 UTC, and your progress is saved. This prompt was not counted.', status: 503 };
+    }
     return { error: 'The AI did not answer. Try again in a minute: this prompt was not counted.', status: 503 };
   }
   const code = answer.code ?? a.code;

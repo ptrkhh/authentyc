@@ -38,6 +38,7 @@ jest.mock('../lib/lvc/ai', () => {
     ...actual,
     ask: async () => {
       const reply = replies.shift();
+      if (reply === 'daily limit') throw new actual.DailyLimit();
       if (!reply) throw new Error('The AI is unavailable (503).');
       return { reply, code: actual.extractCode(reply), tokens: 10 };
     },
@@ -80,11 +81,11 @@ import { POST } from '@/app/api/lvc/[action]/route';
 import { loadAttempt, loadProblem, tryInput, viewOf, type Attempt } from '@/lib/lvc/play';
 
 let cookie = '';
-async function move(action: string, body: Row = {}) {
+async function move(action: string, body: Row = {}, country = '') {
   const request = new NextRequest(`https://www.authentyc.ai/api/lvc/${action}`, {
     method: 'POST',
     body: JSON.stringify({ slug: 'double', ...body }),
-    headers: { 'content-type': 'application/json', ...(cookie && { cookie: `lvc_player=${cookie}` }) },
+    headers: { 'content-type': 'application/json', ...(cookie && { cookie: `lvc_player=${cookie}` }), ...(country && { 'x-vercel-ip-country': country }) },
   });
   const response = await POST(request, { params: Promise.resolve({ action }) });
   cookie = response.cookies.get('lvc_player')?.value ?? cookie;
@@ -120,6 +121,22 @@ test('code, long prompts and AI failures cost nothing', async () => {
   jest.spyOn(console, 'error').mockImplementation(() => {});
   expect((await move('prompt', { prompt: 'Double it.' })).status).toBe(503);
   expect(db.lvc_attempts).toEqual([]);
+});
+
+test('the daily limit says when the AI is back and costs nothing', async () => {
+  replies = ['daily limit'];
+  jest.spyOn(console, 'error').mockImplementation(() => {});
+  const { status, body } = await move('prompt', { prompt: 'Double it.' });
+  expect(status).toBe(503);
+  expect(body.error).toMatch(/back at 00:00 UTC/);
+  expect(db.lvc_attempts).toEqual([]);
+});
+
+test('players in countries we do not serve get no cookie and store nothing', async () => {
+  expect((await move('try', { args: [5] }, 'DE')).status).toBe(451);
+  expect(cookie).toBe('');
+  expect(db.lvc_attempts).toEqual([]);
+  expect((await move('try', { args: [5] }, 'ID')).status).toBe(200);
 });
 
 test('runs of the old system: rejected inputs and repeats are free, and the cap holds', async () => {

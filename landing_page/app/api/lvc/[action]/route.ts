@@ -6,6 +6,7 @@
 import { randomUUID } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
+import { COUNTRIES } from '@/lib/countries';
 import { loadAttempt, loadProblem, prompt, submit, tryInput, UUID, viewOf } from '@/lib/lvc/play';
 import { checkRateLimit, getClientIP } from '@/lib/utils/ratelimit';
 
@@ -22,6 +23,11 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   try {
     if (parseInt(request.headers.get('content-length') || '0', 10) > MAX_BODY) {
       return NextResponse.json({ error: `The body must be at most ${MAX_BODY} bytes.` }, { status: 413 });
+    }
+    // Vercel sets the visitor's country; play stores a cookie and prompts, so the sign-up form's countries apply.
+    const country = request.headers.get('x-vercel-ip-country');
+    if (country && !COUNTRIES.has(country)) {
+      return NextResponse.json({ error: 'LeetVibeCode is not available in your country yet.' }, { status: 451 });
     }
     const parsed = schema.safeParse(await request.json().catch(() => null));
     if (!parsed.success) return NextResponse.json({ error: 'Send JSON: {"slug": "...", ...}.' }, { status: 400 });

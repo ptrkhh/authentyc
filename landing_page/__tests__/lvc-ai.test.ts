@@ -1,6 +1,6 @@
 /** @jest-environment node */
 // Players steer the built-in AI with words only; the AI's code is whatever its last code block says.
-import { extractCode, looksLikeCode, messagesFor } from '../lib/lvc/ai';
+import { ask, DailyLimit, extractCode, looksLikeCode, messagesFor } from '../lib/lvc/ai';
 
 it('lets prose and pasted inputs through', () => {
   expect(looksLikeCode('Use a Map from value to index; if the complement is already in it, return both indices.')).toBe(false);
@@ -27,4 +27,13 @@ it('sends the problem, the words of earlier turns and the current code', () => {
   expect(messages[0].content).toContain('function sum');
   expect(messages[2]).toEqual({ role: 'assistant', content: 'Done.\n[code]' });
   expect(messages.at(-1)?.content).toMatch(/^Current code:\n```js\nfunction sum\(a\) \{ return 0 \}\n```\n\nHandle empty arrays\.$/);
+});
+
+it('tells the spent daily allowance from a busy moment', async () => {
+  const answer = (body: string) => {
+    global.fetch = (async () => new Response(body, { status: 429 })) as typeof fetch;
+    return ask({ title: 'Sum', statement: 'Add.', fnName: 'sum' }, '', [], 'Add them.', { LVC_AI_BASE_URL: 'https://ai.test' } as unknown as NodeJS.ProcessEnv);
+  };
+  await expect(answer('{"errors":[{"code":3036,"message":"you have used up your daily free allocation of 10,000 neurons"}]}')).rejects.toBeInstanceOf(DailyLimit);
+  await expect(answer('{"errors":[{"code":3040,"message":"Capacity temporarily exceeded"}]}')).rejects.not.toBeInstanceOf(DailyLimit);
 });
