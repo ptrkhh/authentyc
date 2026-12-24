@@ -11,8 +11,9 @@ import type { View } from '@/lib/lvc/play';
 
 type Action = 'prompt' | 'try' | 'submit';
 
+const offClass = 'aria-disabled:cursor-not-allowed aria-disabled:opacity-50';
 const primaryClass = 'h-11 bg-brand-primary text-base font-semibold text-dark-950 hover:bg-brand-primary-hover';
-const preClass = 'mt-2 max-h-96 overflow-auto whitespace-pre-wrap rounded-md border border-white/10 bg-dark-950 p-3 text-sm';
+const preClass = 'mt-2 max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-md border border-white/10 bg-dark-950 p-3 text-sm';
 const headingClass = 'mt-10 font-display text-xl font-semibold';
 const errorClass = 'mt-3 text-sm text-red-400';
 const json = (value: unknown) => JSON.stringify(value);
@@ -75,6 +76,7 @@ export function shareText(view: View): string {
 export function Play({ initial }: { initial: View }) {
   const [view, setView] = useState(initial);
   const [busy, setBusy] = useState<Action | ''>('');
+  const [latest, setLatest] = useState<Action | ''>('');
   const [error, setError] = useState<{ action: Action; text: string } | null>(null);
   const [prompt, setPrompt] = useState('');
   const [copied, setCopied] = useState('');
@@ -83,6 +85,7 @@ export function Play({ initial }: { initial: View }) {
 
   async function act(action: Action, body: object): Promise<boolean> {
     setBusy(action);
+    setLatest('');
     setError(null);
     try {
       const response = await fetch(`/api/lvc/${action}`, {
@@ -93,6 +96,7 @@ export function Play({ initial }: { initial: View }) {
       const reply = await response.json().catch(() => null);
       if (response.ok && reply) {
         setView(reply);
+        setLatest(action);
         return true;
       }
       setError({
@@ -113,12 +117,14 @@ export function Play({ initial }: { initial: View }) {
       try {
         parsed.push(JSON.parse(text));
       } catch {
-        return setError({ action: 'try', text: `${view.params[i]} is not valid JSON.` });
+        return setError({ action: 'try', text: `${view.params[i]} is not valid JSON. Put text in "double quotes".` });
       }
     }
     void act('try', { args: parsed });
   }
 
+  /** aria-disabled, not disabled: a button that turns disabled while it works drops the keyboard's place on the page. */
+  const press = (off: boolean, run: () => unknown) => ({ 'aria-disabled': busy !== '' || off, onClick: () => void (busy === '' && !off && run()) });
   const alert = (action: Action) =>
     error?.action === action && (
       <p role="alert" className={errorClass}>
@@ -132,6 +138,8 @@ export function Play({ initial }: { initial: View }) {
     ...view.examples.map((c, i) => ({ ...c, label: `Example ${i + 1}` })),
     ...view.tries.map((c, i) => ({ ...c, label: `Your input ${i + 1}` })),
   ];
+  const visible = view.run?.results ?? [];
+  const lastTry = view.tries.at(-1);
   const resubmit = view.submissions.at(-1)?.prompt === view.prompts;
 
   return (
@@ -162,7 +170,7 @@ export function Play({ initial }: { initial: View }) {
         </ul>
       </details>
 
-      <div className="mt-8 grid gap-x-12 lg:grid-cols-2">
+      <div className="mt-8 grid grid-cols-1 gap-x-12 lg:grid-cols-2">
         <section aria-label="Problem">
           <Statement text={view.statement} />
 
@@ -185,14 +193,20 @@ export function Play({ initial }: { initial: View }) {
           <Button
             type="button"
             variant="outline"
-            className="mt-3 h-11"
-            onClick={runOldSystem}
-            disabled={busy !== '' || view.done || triesLeft === 0}
+            className={`mt-3 h-11 ${offClass}`}
+            {...press(view.done || triesLeft === 0, runOldSystem)}
           >
             {busy === 'try' ? 'Running…' : `Run the old system (${triesLeft} left)`}
           </Button>
           <p className="mt-2 text-sm text-muted-foreground">Inputs the old system rejects don&apos;t use a run.</p>
-          <div aria-live="polite">{alert('try')}</div>
+          <div aria-live="polite">
+            {alert('try')}
+            {latest === 'try' && lastTry && (
+              <p className="mt-3 break-all text-sm">
+                Your input {view.tries.length}, old system: <code>{json(lastTry.expected)}</code>
+              </p>
+            )}
+          </div>
 
           <h2 className={headingClass}>Tests</h2>
           {view.run?.loadError && <p className={errorClass}>The AI&apos;s code does not run: {view.run.loadError}</p>}
@@ -246,16 +260,25 @@ export function Play({ initial }: { initial: View }) {
               </p>
               <Button
                 type="button"
-                className={`mt-3 ${primaryClass}`}
-                disabled={busy !== '' || !prompt.trim()}
-                onClick={async () => (await act('prompt', { prompt })) && setPrompt('')}
+                className={`mt-3 ${primaryClass} ${offClass}`}
+                {...press(!prompt.trim(), async () => (await act('prompt', { prompt })) && setPrompt(''))}
               >
                 {busy === 'prompt' ? 'The AI is writing…' : 'Send'}
               </Button>
               {busy === 'prompt' && <p className="mt-2 text-sm text-muted-foreground">This takes about 10 to 30 seconds.</p>}
             </>
           )}
-          <div aria-live="polite">{alert('prompt')}</div>
+          <div aria-live="polite">
+            {alert('prompt')}
+            {latest === 'prompt' && (
+              <p className="mt-3 text-sm">
+                The AI answered.{' '}
+                {view.run?.loadError
+                  ? 'Its code does not run.'
+                  : view.code && `Its code passes ${visible.filter((r) => r.passed).length} of ${visible.length} tests you can see.`}
+              </p>
+            )}
+          </div>
 
           <h2 className={headingClass}>The AI&apos;s code</h2>
           {view.code ? (
@@ -268,9 +291,8 @@ export function Play({ initial }: { initial: View }) {
           {!view.accepted && (
             <Button
               type="button"
-              className={`mt-3 ${primaryClass}`}
-              onClick={() => act('submit', {})}
-              disabled={busy !== '' || !view.code || resubmit}
+              className={`mt-3 ${primaryClass} ${offClass}`}
+              {...press(!view.code || resubmit, () => act('submit', {}))}
             >
               {busy === 'submit' ? 'Checking…' : resubmit ? 'Submitted: change the code to submit again' : `Submit to ${view.hidden} hidden tests`}
             </Button>

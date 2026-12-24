@@ -1,0 +1,49 @@
+// The practice screen must be usable by keyboard and screen reader: results are announced where the player is.
+import '@testing-library/jest-dom';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { axe, toHaveNoViolations } from 'jest-axe';
+import { Play } from '@/components/lvc/Play';
+import type { View } from '@/lib/lvc/play';
+
+expect.extend(toHaveNoViolations);
+
+const view = {
+  slug: 'double', title: 'Double It', difficulty: 'Easy', tags: [], statement: 'Return twice `x`.', params: ['x'],
+  examples: [{ args: [2], expected: 4 }], tries: [], maxTries: 2, run: null, code: '', turns: [], prompts: 0, maxPrompts: 10,
+  submissions: [], hidden: 2, accepted: false, done: false, lines: null,
+} as unknown as View;
+const answer = (body: object) => (global.fetch = jest.fn(async () => ({ ok: true, json: async () => body })) as unknown as typeof fetch);
+
+it('announces what the old system returned and keeps the focus on the button', async () => {
+  const { container } = render(<Play initial={view} />);
+  answer({ ...view, tries: [{ args: [-1], expected: 0 }] });
+  const button = screen.getByRole('button', { name: /Run the old system/ });
+  button.focus();
+  fireEvent.click(button);
+  const result = await screen.findByText(/Your input 1, old system/);
+  expect(result.closest('[aria-live]')).toHaveTextContent('Your input 1, old system: 0');
+  expect(button).toHaveFocus();
+  expect(await axe(container)).toHaveNoViolations();
+});
+
+it('announces how the new code does, and sends one prompt for a double click', async () => {
+  render(<Play initial={view} />);
+  answer({ ...view, prompts: 1, code: 'f', turns: [{ prompt: 'go', reply: 'Done.' }], run: { loadError: null, results: [{ passed: true }] } });
+  fireEvent.change(screen.getByLabelText(/what should the code do/), { target: { value: 'go' } });
+  const send = screen.getByRole('button', { name: 'Send' });
+  fireEvent.click(send);
+  fireEvent.click(send);
+  expect(await screen.findByText(/Its code passes 1 of 1 tests you can see/)).toBeInTheDocument();
+  expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it('does nothing without a prompt or code, and says how to write text', () => {
+  render(<Play initial={view} />);
+  answer(view);
+  fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+  fireEvent.click(screen.getByRole('button', { name: /Submit to 2/ }));
+  fireEvent.change(screen.getByLabelText('x ='), { target: { value: 'FFRF' } });
+  fireEvent.click(screen.getByRole('button', { name: /Run the old system/ }));
+  expect(screen.getByRole('alert')).toHaveTextContent('Put text in "double quotes"');
+  expect(fetch).not.toHaveBeenCalled();
+});

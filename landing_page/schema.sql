@@ -188,6 +188,19 @@ create table rate_limits (
 );
 create unique index idx_rate_limits_unique on rate_limits (identifier, endpoint, window_start);
 
+-- Counts one request and returns the count so far in this window. One statement, so parallel requests
+-- each get their own number. Endpoints with different windows need different names.
+create function use_rate_limit(p_identifier text, p_endpoint text, p_seconds integer) returns integer
+language sql
+set search_path = public
+as $$
+  insert into rate_limits (identifier, endpoint, request_count, window_start)
+  values (p_identifier, p_endpoint, 1, to_timestamp(floor(extract(epoch from now()) / p_seconds) * p_seconds))
+  on conflict (identifier, endpoint, window_start) do update set request_count = rate_limits.request_count + 1
+  returning request_count;
+$$;
+revoke execute on function use_rate_limit(text, text, integer) from public, anon, authenticated;
+
 -- The privacy policy promises that IP addresses are deleted after 7 days.
 create extension if not exists pg_cron with schema pg_catalog;
 select cron.schedule(

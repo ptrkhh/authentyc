@@ -48,9 +48,9 @@ it('gives the code no way out of the sandbox', async () => {
 
 it('survives code that eats all its memory', async () => {
   const code = 'function add() { const a = []; while (true) a.push(new Array(1e6).fill(1)) }';
-  const r = await runCases(code, 'add', [add[0]]);
+  const r = await runCases(code, 'add', [add[0]], 15_000); // filling the memory takes a few seconds
   expect(r.results[0]).toEqual({ passed: false, error: expect.stringMatching(/out of memory/) });
-});
+}, 20_000);
 
 it('matches arrays exactly but ignores extra object keys', () => {
   expect(matches([{ id: 'a' }], [{ id: 'a', note: 'x' }])).toBe(true);
@@ -71,4 +71,37 @@ describe('runOracle', () => {
   it('treats a crashing oracle as our bug', async () => {
     await expect(runOracle('function probe() { throw new Error("boom") }', 1)).rejects.toThrow('Oracle failed');
   });
+});
+
+describe('code that ignores the time limit', () => {
+  // These built-in calls never check QuickJS's interrupt handler, so only ending the thread stops them.
+  it.each(['Array.prototype.indexOf.call({ length: 2 ** 53 - 1 }, 1)', '"a".repeat(2 ** 26).split("").reverse().sort().join().includes("b".repeat(9)); for (;;) {}'])(
+    'is stopped, keeps the results before it, and leaves the server free: %s',
+    async (hang) => {
+      let ticks = 0;
+      const timer = setInterval(() => ticks++, 20);
+      const start = Date.now();
+      const r = await runCases(`function add(a) { if (a === 2) { ${hang} } return a; }`, 'add', [1, 2, 3].map((n) => ({ args: [n], expected: n })), 300, 1_000);
+      clearInterval(timer);
+      expect(Date.now() - start).toBeLessThan(4_000);
+      expect(ticks).toBeGreaterThan(5);
+      expect(r.results[0].passed).toBe(true);
+      expect(r.results[1].error).toMatch(/took too long/);
+      expect(r.results[2].passed).toBe(false);
+    },
+  );
+
+  it('is stopped while loading too', async () => {
+    const r = await runCases('Array.prototype.indexOf.call({ length: 2 ** 53 - 1 }, 1); function add() {}', 'add', add, 300, 500);
+    expect(r.loadError).toMatch(/took too long/);
+  });
+});
+
+it('caps error text and returned data, which are stored and shown', async () => {
+  const thrown = await runCases('function add() { throw new Error("x".repeat(5e6)) }', 'add', add);
+  expect(thrown.results[0].error!.length).toBeLessThanOrEqual(500);
+  const loading = await runCases('throw new Error("x".repeat(5e6))', 'add', add);
+  expect(loading.loadError!.length).toBeLessThanOrEqual(500);
+  const big = await runCases('function add() { return "x".repeat(5e6) }', 'add', add);
+  expect(big.results[0]).toEqual({ passed: false, error: 'The return value is too big.' });
 });

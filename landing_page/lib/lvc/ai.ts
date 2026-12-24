@@ -58,7 +58,8 @@ export async function ask(problem: Problem, code: string, history: Turn[], promp
       max_tokens: 3000,
       ...JSON.parse(env.LVC_AI_PARAMS || '{}'),
     }),
-    signal: AbortSignal.timeout(90_000),
+    // Under the route's 60 seconds, with room to run the code: a function that is cut off loses the answer.
+    signal: AbortSignal.timeout(45_000),
   });
   if (!res.ok) {
     const body = await res.text().catch(() => '');
@@ -67,6 +68,9 @@ export async function ask(problem: Problem, code: string, history: Turn[], promp
     throw new Error(`The AI is unavailable (${res.status}).`);
   }
   const data = await res.json();
-  const reply: string = data.choices?.[0]?.message?.content ?? '';
-  return { reply, code: extractCode(reply), tokens: data.usage?.total_tokens ?? 0 };
+  const choice = data.choices?.[0];
+  const reply: string = choice?.message?.content ?? '';
+  const written = extractCode(reply);
+  if (!written && (!reply.trim() || choice.finish_reason === 'length')) throw new Error('The AI sent no usable answer.');
+  return { reply, code: written, tokens: data.usage?.total_tokens ?? 0 };
 }

@@ -37,3 +37,12 @@ it('tells the spent daily allowance from a busy moment', async () => {
   await expect(answer('{"errors":[{"code":3036,"message":"you have used up your daily free allocation of 10,000 neurons"}]}')).rejects.toBeInstanceOf(DailyLimit);
   await expect(answer('{"errors":[{"code":3040,"message":"Capacity temporarily exceeded"}]}')).rejects.not.toBeInstanceOf(DailyLimit);
 });
+
+test.each([
+  ['an empty answer', { message: { content: '' }, finish_reason: 'stop' }],
+  ['an answer cut off before the code ends', { message: { content: 'Sure.\n```js\nfunction f() {' }, finish_reason: 'length' }],
+  ['an unknown format', undefined],
+])('%s is a failure, so the prompt is not counted', async (_, choice) => {
+  global.fetch = jest.fn(async () => new Response(JSON.stringify({ choices: choice ? [choice] : [] }))) as typeof fetch;
+  await expect(ask({ title: 't', statement: 's', fnName: 'f' }, '', [], 'go', {} as NodeJS.ProcessEnv)).rejects.toThrow('no usable answer');
+});

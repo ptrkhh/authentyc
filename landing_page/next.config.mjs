@@ -1,7 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // The QuickJS build inlines its WebAssembly in a string that the minifier breaks, so Node loads it as is.
-  serverExternalPackages: ['quickjs-emscripten-core', '@jitl/quickjs-singlefile-cjs-release-sync'],
+  // The judge starts this file as a thread by its path, so the build cannot see that it and QuickJS are needed.
+  outputFileTracingIncludes: {
+    '/api/**': ['./lib/worktest/judge-worker.mjs', './node_modules/quickjs-emscripten-core/**', './node_modules/@jitl/**'],
+  },
   // Enable file watching for WSL2 (Windows filesystem mounted in Linux)
   webpack: (config) => {
     config.watchOptions = {

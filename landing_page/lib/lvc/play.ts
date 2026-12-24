@@ -92,8 +92,10 @@ async function save(a: Attempt, changes: Partial<Attempt>): Promise<Outcome> {
   return data ? { attempt: data } : { error: 'This problem changed in another tab. Reload the page to continue.', status: 409 };
 }
 
+/** Practice inputs are small, so its code gets less time than the scored challenge's: 1 second a test, 5 in all. */
+const judge = (p: ProblemRow, code: string, cases: TestCase[]) => runCases(code, p.fn_name, cases, 1_000, 5_000);
 /** The code's results on everything the player can see: the examples and their own inputs. */
-const check = (p: ProblemRow, code: string, tries: TestCase[]) => (code ? runCases(code, p.fn_name, [...p.examples, ...tries]) : null);
+const check = (p: ProblemRow, code: string, tries: TestCase[]) => (code ? judge(p, code, [...p.examples, ...tries]) : null);
 
 export async function prompt(p: ProblemRow, a: Attempt, text: string): Promise<Outcome> {
   text = text.trim();
@@ -138,7 +140,7 @@ export async function submit(p: ProblemRow, a: Attempt): Promise<Outcome> {
   if (a.accepted_at) return finished(a);
   if (!a.code) return { error: 'Prompt the AI for code first.', status: 409 };
   if (a.submissions.at(-1)?.prompt === a.prompts) return { error: 'You already submitted this code. Prompt the AI to change it first.', status: 409 };
-  const { loadError, results } = await runCases(a.code, p.fn_name, p.cases);
+  const { loadError, results } = await judge(p, a.code, p.cases);
   if (loadError) return { error: `The code does not run (${loadError}), so this submission was not counted.`, status: 400 };
   const passed = results.filter((r) => r.passed).length;
   return save(a, {

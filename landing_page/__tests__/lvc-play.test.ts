@@ -31,7 +31,11 @@ const problem = {
 const NAIVE = 'Done.\n```js\nfunction double(x) { return x * 2; }\n```';
 const FIXED = 'Fixed.\n```js\nfunction double(x) { return x < 0 ? 0 : x * 2; }\n```';
 
-jest.mock('../lib/utils/ratelimit', () => ({ checkRateLimit: async () => ({ allowed: true }), getClientIP: () => '192.0.2.1' }));
+let used: Record<string, number>;
+jest.mock('../lib/utils/ratelimit', () => ({
+  checkRateLimit: async (_ip: string, endpoint: string, limit: number) => ({ allowed: (used[endpoint] = (used[endpoint] ?? 0) + 1) <= limit }),
+  getClientIP: () => '192.0.2.1',
+}));
 jest.mock('../lib/lvc/ai', () => {
   const actual = jest.requireActual('../lib/lvc/ai');
   return {
@@ -96,6 +100,7 @@ beforeEach(() => {
   db = { lvc_problems: [structuredClone(problem)], lvc_attempts: [] };
   replies = [];
   cookie = '';
+  used = {};
 });
 
 test('a first prompt makes a player, keeps the code and runs it on the examples, and shows nothing hidden', async () => {
@@ -179,4 +184,24 @@ test('unpublished problems open by link on previews but not in production', asyn
   } finally {
     delete process.env.VERCEL_ENV;
   }
+});
+
+test.each(['toString', 'constructor', '__proto__'])('there is no move called %s', async (action) => {
+  expect((await move(action)).status).toBe(404);
+});
+
+test('one address gets enough prompts for every problem in a day, but not the whole AI, even with new cookies', async () => {
+  used['/api/lvc/prompt'] = 59;
+  replies = [NAIVE, NAIVE];
+  expect((await move('prompt', { prompt: 'Return the number times two.' })).status).toBe(200);
+  cookie = '';
+  const { status, body } = await move('prompt', { prompt: 'Return the number times two.' });
+  expect(status).toBe(429);
+  expect(body.error).toMatch(/00:00 UTC/);
+  expect(replies).toHaveLength(1);
+});
+
+test('measures the body it received, whatever length the request claims', async () => {
+  const { status } = await move('try', { args: ['x'.repeat(60_000)] });
+  expect(status).toBe(413);
 });

@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { Play } from '@/components/lvc/Play';
 import { LVC_URL } from '@/lib/constants';
+import { isServed } from '@/lib/countries';
 import { loadAttempt, loadProblem, viewOf } from '@/lib/lvc/play';
 
 export const dynamic = 'force-dynamic';
@@ -21,7 +22,8 @@ export default async function ProblemPage({ params }: Props) {
   const problem = await problemOf((await params).slug);
   if (!problem) notFound();
   const attempt = await loadAttempt((await cookies()).get('lvc_player')?.value, problem.slug);
-  const home = (await headers()).get('host') === new URL(LVC_URL).host ? '/' : '/lvc';
+  const visitor = await headers();
+  const home = visitor.get('host') === new URL(LVC_URL).host ? '/' : '/lvc';
   return (
     <main id="main-content" className="mx-auto max-w-6xl px-6 py-12">
       <p className="mb-6 text-sm text-muted-foreground">
@@ -33,7 +35,7 @@ export default async function ProblemPage({ params }: Props) {
           Problems
         </Link>
       </p>
-      <Play initial={viewOf(problem, attempt)} />
+      {isServed(visitor) ? <Play initial={viewOf(problem, attempt)} /> : <p>LeetVibeCode is not available in your country yet.</p>}
     </main>
   );
 }

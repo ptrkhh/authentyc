@@ -27,6 +27,12 @@ const EXCLUDED = new Set(
 
 export const COUNTRIES = new Set(ALL.filter((code) => !EXCLUDED.has(code)));
 
+/** Whether we serve the country Vercel says the visitor is in; true when it says nothing. */
+export function isServed(headers: { get(name: string): string | null }): boolean {
+  const country = headers.get('x-vercel-ip-country');
+  return !country || COUNTRIES.has(country);
+}
+
 /** [code, name] pairs in the page's language, sorted by name. */
 export function countryOptions(lang: 'en' | 'id'): [string, string][] {
   const names = new Intl.DisplayNames([lang], { type: 'region' });

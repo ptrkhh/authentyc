@@ -6,33 +6,40 @@
 import { randomUUID } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { COUNTRIES } from '@/lib/countries';
+import { isServed } from '@/lib/countries';
 import { loadAttempt, loadProblem, prompt, submit, tryInput, UUID, viewOf } from '@/lib/lvc/play';
 import { checkRateLimit, getClientIP } from '@/lib/utils/ratelimit';
 
-// The AI takes up to about 30 seconds; judging holds a sandbox for up to 20.
+// The AI gets 45 seconds and judging about 5.
 export const maxDuration = 60;
-const MAX_BODY = 20_000;
-// Per address and hour: prompts spend the shared AI's free daily quota, and the others hold a sandbox.
-const LIMITS: Record<string, number> = { prompt: 60, try: 120, submit: 30 };
+const MAX_BODY = 50_000;
+// Per address and day: prompts spend the free daily allowance that everyone shares, and the others hold a
+// sandbox. A new cookie starts new games, so this is the only limit per person; 60 prompts finish every problem.
+const LIMITS: Record<string, number> = { prompt: 60, try: 150, submit: 60 };
 const schema = z.object({ slug: z.string().max(100), prompt: z.string().max(5_000).optional(), args: z.unknown().optional() });
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ action: string }> }) {
   const { action } = await params;
-  if (!(action in LIMITS)) return NextResponse.json({ error: 'Not found.' }, { status: 404 });
+  if (!Object.hasOwn(LIMITS, action)) return NextResponse.json({ error: 'Not found.' }, { status: 404 });
   try {
-    if (parseInt(request.headers.get('content-length') || '0', 10) > MAX_BODY) {
+    const text = await request.text();
+    if (text.length > MAX_BODY) {
       return NextResponse.json({ error: `The body must be at most ${MAX_BODY} bytes.` }, { status: 413 });
     }
     // Vercel sets the visitor's country; play stores a cookie and prompts, so the sign-up form's countries apply.
-    const country = request.headers.get('x-vercel-ip-country');
-    if (country && !COUNTRIES.has(country)) {
+    if (!isServed(request.headers)) {
       return NextResponse.json({ error: 'LeetVibeCode is not available in your country yet.' }, { status: 451 });
     }
-    const parsed = schema.safeParse(await request.json().catch(() => null));
+    let json: unknown = null;
+    try {
+      json = JSON.parse(text);
+    } catch {
+      // The schema refuses null.
+    }
+    const parsed = schema.safeParse(json);
     if (!parsed.success) return NextResponse.json({ error: 'Send JSON: {"slug": "...", ...}.' }, { status: 400 });
-    const limit = await checkRateLimit(getClientIP(request), `/api/lvc/${action}`, LIMITS[action], 60 * 60 * 1000);
-    if (!limit.allowed) return NextResponse.json({ error: 'Too many requests. Try again within the hour.' }, { status: 429 });
+    const limit = await checkRateLimit(getClientIP(request), `/api/lvc/${action}`, LIMITS[action], 24 * 60 * 60 * 1000);
+    if (!limit.allowed) return NextResponse.json({ error: 'That is all the practice your network gets today. It is back at 00:00 UTC, and your progress is saved.' }, { status: 429 });
 
     const problem = await loadProblem(parsed.data.slug);
     if (!problem) return NextResponse.json({ error: 'There is no such problem.' }, { status: 404 });
