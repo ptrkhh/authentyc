@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -318,6 +319,16 @@ export function Play({ initial }: { initial: View }) {
               </Button>
               <p role="status" className="mt-2 text-sm text-muted-foreground">
                 {copied}
+              </p>
+              <p className="mt-4 text-sm">
+                <Link href="/lvc/problems" className="text-brand-primary underline underline-offset-4">
+                  Try another problem
+                </Link>{' '}
+                or{' '}
+                <a href={LVC_URL} className="text-brand-primary underline underline-offset-4">
+                  take the scored challenge
+                </a>
+                .
               </p>
             </div>
           ) : (

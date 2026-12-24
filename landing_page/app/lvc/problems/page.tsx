@@ -24,7 +24,8 @@ export default async function ProblemsPage() {
       <h1 className="font-display text-3xl font-bold">Practice problems</h1>
       <p className="mt-4 text-muted-foreground">
         You can&apos;t type code here: you prompt the built-in AI, the same one for every player. Each problem&apos;s old system
-        follows a few rules its statement leaves out. Run it on inputs of your choice to find them, then get the AI to match.
+        follows a few rules its statement leaves out. Run it on inputs of your choice to find them, then get the AI to match. Practice is free and
+        unranked, and needs no sign-up.
       </p>
       <ul className="mt-8 divide-y divide-white/10 border-y border-white/10">
         {problems.map((p) => (

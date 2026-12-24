@@ -27,6 +27,7 @@ export default function PrivacyPage() {
               'When you sign up: your email address, the country where you live, the site and the language of the page you used, and the date and version of this policy you agreed to.',
               'If you take the challenge: every input you run against the task’s old code and what it returned, every piece of code you submit, how many hidden tests each submission passed, your score, and when you started and finished.',
               'After you finish, only if you choose: a nickname for the leaderboard.',
+              'If you play the practice problems, which need no sign-up: your prompts, the inputs you run, the AI’s replies and code, and your results. We store them under a random ID that a cookie keeps in your browser for up to a year, and we do not connect them to your email address. Please do not write personal information in prompts. We also check which country your connection comes from, without storing it, because we do not serve every country.',
               'Automatically: the page that sent you to us, campaign tags in the link you followed, and your IP address. The sign-up form and the challenge store your IP address to stop abuse and delete it after 7 days. Our website host and PostHog also receive your IP address and browser details when your browser connects to them.',
               'Analytics: PostHog records the pages you visit and what you click, using a cookie and your browser’s local storage. Challenge pages send nothing to PostHog.',
             ],
@@ -34,15 +35,15 @@ export default function PrivacyPage() {
           {
             heading: 'Why we use it',
             body: [
-              'To send you your challenge link and updates about Authentyc or LeetVibeCode; to score your challenge; to show your nickname and score on the leaderboard if you choose a nickname; to stop abuse; to measure interest; and to improve the challenges, for example by finding parts that are too easy or too hard.',
-              'We process your sign-up and challenge data with your consent, which you give by ticking the box on the sign-up form. The leaderboard needs a separate choice of yours after you finish: choosing a nickname. We process IP addresses and visit analytics on the basis of our legitimate interest in stopping abuse and understanding how the sites are used. We do not sell your data.',
+              'To send you your challenge link and updates about Authentyc or LeetVibeCode; to score your challenge; to run the practice problems you play; to show your nickname and score on the leaderboard if you choose a nickname; to stop abuse; to measure interest; and to improve the challenges, for example by finding parts that are too easy or too hard.',
+              'We process your sign-up and challenge data with your consent, which you give by ticking the box on the sign-up form. The leaderboard needs a separate choice of yours after you finish: choosing a nickname. We process practice data because it is needed to run the game you chose to play. We process IP addresses and visit analytics on the basis of our legitimate interest in stopping abuse and understanding how the sites are used. We do not sell your data.',
               'Your score is calculated automatically: hidden tests check whether your code returns the expected results, and the score reflects which tests pass and how many times you submitted. No AI judges you, and we never infer your personality. You can ask us to check your score by hand.',
             ],
           },
           {
             heading: 'Who receives it',
             body: [
-              'The companies that run the service for us: Supabase (database and file storage, Singapore), our website host (currently Vercel), Resend (email delivery), Lark (our hello@authentyc.ai mailbox), PostHog (analytics, United States), and Anthropic and Composio (AI and integration tools we use to operate Authentyc, United States). They process data in Singapore, the United States and other countries outside Indonesia. When you sign up, you consent to that transfer.',
+              'The companies that run the service for us: Supabase (database and file storage, Singapore), our website host (currently Vercel), Resend (email delivery), Lark (our hello@authentyc.ai mailbox), PostHog (analytics, United States), Cloudflare (runs the AI in the practice problems and receives your prompts, United States), and Anthropic and Composio (AI and integration tools we use to operate Authentyc, United States). They process data in Singapore, the United States and other countries outside Indonesia. When you sign up, you consent to that transfer. When you send a practice prompt, it goes to the AI at Cloudflare.',
               'The leaderboard: if you choose a nickname, anyone can see it on the public LeetVibeCode leaderboard, with your score and the date you finished. Nothing else about you appears there. Choose a nickname that does not identify you if you want to stay anonymous. You can take yourself off the leaderboard at any time on your challenge page.',
               'Employers: hiring through Authentyc, including the "open to work" option, is switched off, and we do not show your data to any employer. If we open hiring later, employers will see your data only if you separately agree to it then.',
               'Challenge code and runs are stored privately with Supabase in Singapore.',
@@ -51,7 +52,7 @@ export default function PrivacyPage() {
           {
             heading: 'How long we keep it',
             body: [
-              'Until you ask us to delete it. IP addresses are deleted after 7 days. If Authentyc shuts down, we delete everything within 30 days.',
+              'Until you ask us to delete it. IP addresses are deleted after 7 days, and practice games one year after your last move. If you delete the practice cookie, we can no longer tell which games were yours. If Authentyc shuts down, we delete everything within 30 days.',
             ],
           },
           {
@@ -106,6 +107,7 @@ export default function PrivacyPage() {
               'Saat kamu mendaftar: alamat email, negara tempat tinggalmu, situs dan bahasa halaman yang kamu gunakan, serta tanggal dan versi kebijakan ini yang kamu setujui.',
               'Jika kamu mengerjakan tantangan: setiap input yang kamu jalankan pada kode lama dalam tugas beserta hasilnya, setiap kode yang kamu kirim, jumlah tes tersembunyi yang lulus pada setiap kiriman, skormu, serta waktu kamu mulai dan selesai.',
               'Setelah selesai, hanya jika kamu memilih: nama panggilan untuk papan peringkat.',
+              'Jika kamu memainkan soal latihan, yang tidak memerlukan pendaftaran: prompt yang kamu tulis, input yang kamu jalankan, balasan dan kode dari AI, serta hasilmu. Kami menyimpannya dengan ID acak yang disimpan oleh cookie di browser-mu paling lama satu tahun, dan kami tidak menghubungkannya dengan alamat emailmu. Mohon jangan menulis informasi pribadi di dalam prompt. Kami juga memeriksa dari negara mana koneksimu berasal, tanpa menyimpannya, karena kami tidak melayani semua negara.',
               'Secara otomatis: halaman yang mengarahkanmu ke situs kami, tag kampanye pada tautan yang kamu buka, dan alamat IP. Formulir pendaftaran dan halaman tantangan menyimpan alamat IP untuk mencegah penyalahgunaan dan menghapusnya setelah 7 hari. Penyedia hosting situs kami dan PostHog juga menerima alamat IP dan informasi browser-mu saat browser-mu terhubung ke mereka.',
               'Analitik: PostHog mencatat halaman yang kamu kunjungi dan apa yang kamu klik, menggunakan cookie dan penyimpanan lokal browser. Halaman tantangan tidak mengirim apa pun ke PostHog.',
             ],
@@ -113,15 +115,15 @@ export default function PrivacyPage() {
           {
             heading: 'Untuk apa kami menggunakannya',
             body: [
-              'Untuk mengirim link tantanganmu dan kabar terbaru tentang Authentyc atau LeetVibeCode; untuk menilai tantanganmu; untuk menampilkan nama panggilan dan skormu di papan peringkat jika kamu memilih nama panggilan; untuk mencegah penyalahgunaan; untuk mengukur minat; dan untuk memperbaiki tantangan-tantangan kami, misalnya dengan menemukan bagian yang terlalu mudah atau terlalu sulit.',
-              'Kami memproses data pendaftaran dan tantanganmu berdasarkan persetujuanmu, yang kamu berikan dengan mencentang kotak di formulir pendaftaran. Papan peringkat membutuhkan pilihan terpisah darimu setelah kamu selesai: memilih nama panggilan. Alamat IP dan analitik kunjungan kami proses berdasarkan kepentingan sah kami untuk mencegah penyalahgunaan dan memahami cara situs-situs ini digunakan. Kami tidak menjual datamu.',
+              'Untuk mengirim link tantanganmu dan kabar terbaru tentang Authentyc atau LeetVibeCode; untuk menilai tantanganmu; untuk menjalankan soal latihan yang kamu mainkan; untuk menampilkan nama panggilan dan skormu di papan peringkat jika kamu memilih nama panggilan; untuk mencegah penyalahgunaan; untuk mengukur minat; dan untuk memperbaiki tantangan-tantangan kami, misalnya dengan menemukan bagian yang terlalu mudah atau terlalu sulit.',
+              'Kami memproses data pendaftaran dan tantanganmu berdasarkan persetujuanmu, yang kamu berikan dengan mencentang kotak di formulir pendaftaran. Papan peringkat membutuhkan pilihan terpisah darimu setelah kamu selesai: memilih nama panggilan. Data latihan kami proses karena diperlukan untuk menjalankan permainan yang kamu pilih. Alamat IP dan analitik kunjungan kami proses berdasarkan kepentingan sah kami untuk mencegah penyalahgunaan dan memahami cara situs-situs ini digunakan. Kami tidak menjual datamu.',
               'Skormu dihitung secara otomatis: tes tersembunyi memeriksa apakah kodemu memberikan hasil yang diharapkan, dan skor mencerminkan tes mana yang lulus dan berapa kali kamu mengirim kode. Tidak ada AI yang menilai dirimu, dan kami tidak pernah menebak kepribadianmu. Kamu bisa meminta kami memeriksa skormu secara manual.',
             ],
           },
           {
             heading: 'Siapa yang menerima datamu',
             body: [
-              'Perusahaan yang menjalankan layanan ini untuk kami: Supabase (database dan penyimpanan file, Singapura), penyedia hosting situs kami (saat ini Vercel), Resend (pengiriman email), Lark (kotak surat hello@authentyc.ai), PostHog (analitik, Amerika Serikat), serta Anthropic dan Composio (alat AI dan integrasi yang kami gunakan untuk menjalankan Authentyc, Amerika Serikat). Mereka memproses data di Singapura, Amerika Serikat, dan negara lain di luar Indonesia. Saat mendaftar, kamu menyetujui transfer tersebut.',
+              'Perusahaan yang menjalankan layanan ini untuk kami: Supabase (database dan penyimpanan file, Singapura), penyedia hosting situs kami (saat ini Vercel), Resend (pengiriman email), Lark (kotak surat hello@authentyc.ai), PostHog (analitik, Amerika Serikat), Cloudflare (menjalankan AI di soal latihan dan menerima prompt-mu, Amerika Serikat), serta Anthropic dan Composio (alat AI dan integrasi yang kami gunakan untuk menjalankan Authentyc, Amerika Serikat). Mereka memproses data di Singapura, Amerika Serikat, dan negara lain di luar Indonesia. Saat mendaftar, kamu menyetujui transfer tersebut. Saat kamu mengirim prompt latihan, prompt itu dikirim ke AI di Cloudflare.',
               'Papan peringkat: jika kamu memilih nama panggilan, siapa pun bisa melihatnya di papan peringkat publik LeetVibeCode, bersama skormu dan tanggal kamu selesai. Tidak ada informasi lain tentang dirimu di sana. Pilih nama panggilan yang tidak mengidentifikasi dirimu jika kamu ingin tetap anonim. Kamu bisa keluar dari papan peringkat kapan saja di halaman tantanganmu.',
               'Perusahaan pemberi kerja: perekrutan lewat Authentyc, termasuk pilihan "open to work", sedang dinonaktifkan, dan kami tidak menampilkan datamu kepada pemberi kerja mana pun. Jika nanti kami membuka layanan perekrutan, pemberi kerja hanya akan melihat datamu jika kamu menyetujuinya secara terpisah saat itu.',
               'Kode dan run tantangan disimpan secara privat di Supabase (Singapura).',
@@ -130,7 +132,7 @@ export default function PrivacyPage() {
           {
             heading: 'Berapa lama kami menyimpannya',
             body: [
-              'Sampai kamu meminta kami menghapusnya. Alamat IP dihapus setelah 7 hari. Jika Authentyc berhenti beroperasi, kami menghapus semuanya dalam 30 hari.',
+              'Sampai kamu meminta kami menghapusnya. Alamat IP dihapus setelah 7 hari, dan permainan latihan dihapus satu tahun setelah langkah terakhirmu. Jika kamu menghapus cookie latihan, kami tidak bisa lagi mengetahui permainan mana yang milikmu. Jika Authentyc berhenti beroperasi, kami menghapus semuanya dalam 30 hari.',
             ],
           },
           {

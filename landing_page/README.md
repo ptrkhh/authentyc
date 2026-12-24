@@ -45,6 +45,10 @@ The work test. `token` is the part of the test link after `/test/`. The test pag
 
 Each developer gets a variant from `test_variants`, which sets the minutes, runs and submissions (currently 45, 12 and 3). The score adds the weights of the groups of hidden cases that pass, times 1, 0.9 or 0.8 for the first, second or third submission; the best submission counts.
 
+### Practice
+
+`/lvc/problems` lists the published rows of `lvc_problems`. `POST /api/lvc/prompt { slug, prompt }`, `/api/lvc/try { slug, args }` and `/api/lvc/submit { slug }` each make one move for the anonymous player in the `lvc_player` cookie. The AI is any OpenAI-compatible API: `LVC_AI_BASE_URL`, `LVC_AI_KEY`, `LVC_AI_MODEL` and `LVC_AI_PARAMS` (JSON merged into each request).
+
 ## Database
 
 `schema.sql` is the whole schema: `developers`, `employers`, `test_variants` (the tasks and their hidden cases, loaded from the private ops repo and never committed here), `test_sessions`, `test_events`, `email_jobs`, `rate_limits`, the private `work-samples` bucket for voice recordings, and the pg_cron job that deletes IP addresses after 7 days, as the privacy policy promises. Row-level security is on and the public roles have no grants: only the API routes, with the secret key, read or write. How to delete a person is at the end of `schema.sql`.

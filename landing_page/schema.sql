@@ -195,6 +195,12 @@ select cron.schedule(
   '17 3 * * *',
   $$delete from public.rate_limits where window_start < now() - interval '7 days'$$
 );
+-- The privacy policy promises this.
+select cron.schedule(
+  'purge-practice',
+  '27 3 * * *',
+  $$delete from public.lvc_attempts where updated_at < now() - interval '1 year'$$
+);
 
 alter table developers enable row level security;
 alter table employers enable row level security;
