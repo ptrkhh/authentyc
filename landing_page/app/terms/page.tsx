@@ -12,7 +12,7 @@ export default function TermsPage() {
       title="Terms of Use · Ketentuan Penggunaan"
       en={{
         language: 'English',
-        updated: 'Last updated 24 December 2026',
+        updated: 'Last updated 25 December 2026',
         sections: [
           {
             heading: 'About these terms',
@@ -92,7 +92,7 @@ export default function TermsPage() {
       }}
       id={{
         language: 'Bahasa Indonesia',
-        updated: 'Terakhir diperbarui 24 Desember 2026',
+        updated: 'Terakhir diperbarui 25 Desember 2026',
         sections: [
           {
             heading: 'Tentang ketentuan ini',

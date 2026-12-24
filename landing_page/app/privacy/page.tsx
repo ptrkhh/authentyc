@@ -12,7 +12,7 @@ export default function PrivacyPage() {
       title="Privacy Policy · Kebijakan Privasi"
       en={{
         language: 'English',
-        updated: 'Last updated 24 December 2026',
+        updated: 'Last updated 25 December 2026',
         sections: [
           {
             heading: 'Who we are',
@@ -92,7 +92,7 @@ export default function PrivacyPage() {
       }}
       id={{
         language: 'Bahasa Indonesia',
-        updated: 'Terakhir diperbarui 24 Desember 2026',
+        updated: 'Terakhir diperbarui 25 Desember 2026',
         sections: [
           {
             heading: 'Siapa kami',
