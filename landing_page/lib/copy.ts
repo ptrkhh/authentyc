@@ -3,7 +3,7 @@
  * Bahasa Indonesia (/id), and LeetVibeCode in English (/ on its own host, /lvc here).
  */
 
-import { LVC_URL, SITE_URL, type Site } from '@/lib/constants';
+import { LVC_URL, type Site } from '@/lib/constants';
 
 type Item = { title: string; body: string };
 export type Lang = 'en' | 'id';
@@ -377,11 +377,7 @@ export const LVC_COPY: Copy = {
   side: 'developer',
   site: 'lvc',
   brand: 'LeetVibeCode',
-  links: [
-    { href: '#leaderboard', label: 'Leaderboard' },
-    { href: `${SITE_URL}/developers`, label: 'Looking for work?' },
-    { href: SITE_URL, label: 'Hiring?' },
-  ],
+  links: [{ href: '#leaderboard', label: 'Leaderboard' }],
   hero: {
     eyebrow: 'A free coding challenge for AI-native developers',
     title: 'Can you beat AI alone?',
@@ -421,8 +417,8 @@ export const LVC_COPY: Copy = {
         body: 'Fixed hidden tests score the code. No AI judges you, and nothing guesses at your personality.',
       },
       {
-        title: 'Open to work, only if you say so',
-        body: 'After your challenge you can switch on open to work. Authentyc, our hiring site, opens to employers in January 2027. From then, employers registered there can see your result, your code and a short voice note, and message you through Authentyc.',
+        title: 'Your score is yours',
+        body: 'Only you see your result, unless you pick a nickname for the leaderboard. You can take yourself off it at any time.',
       },
     ],
   },
@@ -437,7 +433,7 @@ export const LVC_COPY: Copy = {
       },
       {
         title: 'Who sees my results?',
-        body: 'Only you, unless you pick a nickname (the leaderboard shows it with your score and the date) or switch on open to work (from January 2027, employers registered with Authentyc see your profile and your challenge). You can undo either.',
+        body: 'Only you, unless you pick a nickname: the leaderboard then shows it with your score and the date. You can take yourself off it at any time.',
       },
       {
         title: 'Can I play again?',
@@ -445,7 +441,7 @@ export const LVC_COPY: Copy = {
       },
       {
         title: 'Who runs LeetVibeCode?',
-        body: 'Authentyc, which helps employers hire AI-native developers. Neither ever asks you for fees, deposits or bank details.',
+        body: 'Authentyc. Neither ever asks you for fees, deposits or bank details.',
       },
     ],
   },

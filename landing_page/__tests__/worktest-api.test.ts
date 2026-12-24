@@ -26,6 +26,8 @@ const variant = {
   minutes: 45,
 };
 
+// These tests cover hiring, which HIRING_OPEN switches off for now; hiring-closed.test.ts covers the off state.
+jest.mock('../lib/constants', () => ({ ...jest.requireActual('../lib/constants'), HIRING_OPEN: true }));
 jest.mock('../lib/utils/ratelimit', () => ({ checkRateLimit: async () => ({ allowed: true }), getClientIP: () => '192.0.2.1' }));
 jest.mock('../lib/supabase/server', () => {
   const query = (record: () => void, result: () => unknown) => {

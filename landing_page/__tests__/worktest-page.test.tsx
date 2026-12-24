@@ -5,6 +5,7 @@ import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
 
 let host = '';
+let done = false;
 jest.mock('next/headers', () => ({
   headers: async () => ({ get: (name: string) => ({ host, 'x-forwarded-proto': 'https' })[name] ?? null }),
 }));
@@ -14,10 +15,10 @@ jest.mock('../lib/worktest/session', () => ({
     started: true,
     brief: 'Write priceOrder.',
     fnName: 'priceOrder',
-    status: { runsLeft: 12, submissionsLeft: 3, secondsLeft: 2700, finished: false },
+    status: { runsLeft: 12, submissionsLeft: 3, secondsLeft: 2700, finished: done },
     runs: [],
     submissions: [],
-    result: null,
+    result: done ? { score: 86, pasteBaseline: 30, agentBaseline: 72 } : null,
     site: 'lvc',
     nickname: null,
     openToWork: false,
@@ -50,4 +51,13 @@ it("adds Vercel's bypass header on a protected preview", async () => {
   const text = await apiSection('www.authentyc.ai', 'preview');
   expect(text).toContain("curl -s -H 'x-vercel-protection-bypass: bypass-secret' https://www.authentyc.ai/api/test/run");
   expect(text).toContain("| curl -s -H 'x-vercel-protection-bypass: bypass-secret' https://www.authentyc.ai/api/test/submit");
+});
+
+it('offers a finished player the leaderboard, and no open to work while hiring is off', async () => {
+  done = true;
+  render(await WorkTestPage({ params: Promise.resolve({ token: 'tok' }) }));
+  done = false;
+  expect(screen.getByText('Your score: 86 out of 100')).toBeInTheDocument();
+  expect(screen.getByLabelText(/nickname/i)).toBeInTheDocument();
+  expect(screen.queryByText(/open to work/i)).toBeNull();
 });

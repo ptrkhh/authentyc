@@ -3,13 +3,19 @@
 import '@testing-library/jest-dom';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { axe, toHaveNoViolations } from 'jest-axe';
+import DeveloperHome from '@/app/developers/page';
+import DeveloperHomeId from '@/app/id/page';
+import Home from '@/app/page';
 import { Landing } from '@/components/landing/Landing';
 import { DEVELOPER_COPY, DEVELOPER_COPY_ID, EMPLOYER_COPY, LVC_COPY } from '@/lib/copy';
+import { LVC_URL } from '@/lib/constants';
 import { COUNTRIES } from '@/lib/countries';
 import { signupSchema } from '@/lib/utils/validation';
 
 expect.extend(toHaveNoViolations);
 
+const redirect = jest.fn();
+jest.mock('next/navigation', () => ({ redirect: (url: string) => redirect(url) }));
 jest.mock('../lib/analytics/posthog', () => ({ trackEvent: jest.fn() }));
 jest.mock('../lib/analytics/useScrollTracking', () => ({ useScrollTracking: () => {} }));
 
@@ -78,4 +84,21 @@ it('the employer form shows the rate-limit message on 429', async () => {
   fireEvent.click(screen.getByRole('button', { name: EMPLOYER_COPY.form.submit }));
 
   await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(EMPLOYER_COPY.form.rateLimited));
+});
+
+it('while hiring is off, the home page takes no sign-ups and points to LeetVibeCode', async () => {
+  const { container } = render(<Home />);
+  expect(container.querySelector('form')).toBeNull();
+  expect(screen.getByRole('link', { name: /LeetVibeCode/ })).toHaveAttribute('href', LVC_URL);
+  expect(await axe(container)).toHaveNoViolations();
+});
+
+it('while hiring is off, the developer hiring pages send people to LeetVibeCode', () => {
+  DeveloperHome();
+  DeveloperHomeId();
+  expect(redirect.mock.calls).toEqual([[LVC_URL], [LVC_URL]]);
+});
+
+it('the LeetVibeCode page does not promise hiring', () => {
+  expect(JSON.stringify(LVC_COPY)).not.toMatch(/open to work|employer|hiring/i);
 });

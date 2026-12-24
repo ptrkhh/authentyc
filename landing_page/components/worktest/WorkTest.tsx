@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { HIRING_OPEN } from '@/lib/constants';
 import { AVAILABILITY, EXPERIENCE, MAX_CODE_CHARS, VOICE_SECONDS } from '@/lib/worktest/profile';
 import type { Result, Status, TestView } from '@/lib/worktest/session';
 
@@ -166,9 +167,8 @@ function Intro({ view, onStart }: { view: Extract<TestView, { started: false }>;
         <li>When you finish, you see your score out of 100 next to what AI scores alone on the same challenge.</li>
       </ul>
       <p className="mt-6 text-muted-foreground">
-        Afterwards you can put your score on the LeetVibeCode leaderboard under a nickname, and switch on open to work
-        so that employers on Authentyc can see your work from January 2027. Both are up to you. You can take this challenge once, so set
-        aside an hour.
+        Afterwards you can put your score on the LeetVibeCode leaderboard under a nickname, if you like. You can take
+        this challenge once, so set aside an hour.
       </p>
       {error && (
         <p role="alert" className={errorClass}>
@@ -387,7 +387,7 @@ function Finished({ token, view, setView, leaderboardUrl }: {
       onChange={(nickname) => setView({ ...view, nickname })}
     />
   );
-  const openToWork = view.openToWork ? (
+  const openToWork = !HIRING_OPEN ? null : view.openToWork ? (
     <section>
       <h2 className={headingClass}>You are open to work</h2>
       <p className="mt-3 text-muted-foreground">

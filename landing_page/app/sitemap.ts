@@ -5,7 +5,7 @@
  */
 
 import { MetadataRoute } from 'next';
-import { SITE_URL } from '@/lib/constants';
+import { HIRING_OPEN, SITE_URL } from '@/lib/constants';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = SITE_URL;
@@ -17,18 +17,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'weekly',
       priority: 1,
     },
-    {
-      url: `${baseUrl}/developers`,
+    ...(HIRING_OPEN ? ['/developers', '/id'] : []).map((path) => ({
+      url: `${baseUrl}${path}`,
       lastModified: new Date(),
-      changeFrequency: 'weekly',
+      changeFrequency: 'weekly' as const,
       priority: 1,
-    },
-    {
-      url: `${baseUrl}/id`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 1,
-    },
+    })),
     {
       url: `${baseUrl}/privacy`,
       lastModified: new Date(),
