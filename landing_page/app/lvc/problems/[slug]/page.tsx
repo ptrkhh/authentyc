@@ -6,6 +6,7 @@ import { cache } from 'react';
 import { Play } from '@/components/lvc/Play';
 import { LVC_URL } from '@/lib/constants';
 import { isServed } from '@/lib/countries';
+import { practiceMetadata } from '@/lib/lvc/metadata';
 import { loadAttempt, loadProblem, viewOf } from '@/lib/lvc/play';
 
 export const dynamic = 'force-dynamic';
@@ -15,7 +16,12 @@ const problemOf = cache(loadProblem);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const problem = await problemOf((await params).slug);
-  return { title: `${problem?.title ?? 'Problem'} | LeetVibeCode` };
+  if (!problem) return {};
+  return practiceMetadata(
+    problem.title,
+    'An old system follows a few rules that nobody wrote down. Find them, then prompt an AI to match it. Free, no sign-up.',
+    `/lvc/problems/${problem.slug}`,
+  );
 }
 
 export default async function ProblemPage({ params }: Props) {

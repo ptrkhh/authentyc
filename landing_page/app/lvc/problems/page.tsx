@@ -1,15 +1,16 @@
-import type { Metadata } from 'next';
 import { cookies, headers } from 'next/headers';
 import Link from 'next/link';
 import { LVC_URL } from '@/lib/constants';
+import { practiceMetadata } from '@/lib/lvc/metadata';
 import { listProblems, UUID } from '@/lib/lvc/play';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  title: 'Practice problems | LeetVibeCode',
-  description: 'Coding problems you solve by prompting an AI. Each old system hides a few rules: find them, then get the AI to match.',
-};
+export const metadata = practiceMetadata(
+  'Practice problems',
+  'Coding problems you solve by prompting an AI. Each old system hides a few rules: find them, then get the AI to match. Free, no sign-up.',
+  '/lvc/problems',
+);
 
 export default async function ProblemsPage() {
   const player = (await cookies()).get('lvc_player')?.value;
