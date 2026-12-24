@@ -109,9 +109,9 @@ export async function prompt(p: ProblemRow, a: Attempt, text: string): Promise<O
   } catch (error) {
     console.error('[lvc/prompt] the AI failed', error);
     if (error instanceof DailyLimit) {
-      return { error: 'The free AI has written all it can today. It is back at 00:00 UTC, and your progress is saved. This prompt was not counted.', status: 503 };
+      return { error: 'The free AI has written all it can today. It is back at 00:00 UTC, and your progress is saved. You keep this prompt.', status: 503 };
     }
-    return { error: 'The AI did not answer. Try again in a minute: this prompt was not counted.', status: 503 };
+    return { error: 'The AI did not answer. Try again in a minute: you keep this prompt.', status: 503 };
   }
   const code = answer.code ?? a.code;
   return save(a, {

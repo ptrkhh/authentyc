@@ -101,3 +101,8 @@ it('caps error text and returned data, which are stored and shown', async () => 
   const big = await runCases('function add() { return "x".repeat(5e6) }', 'add', add);
   expect(big.results[0]).toEqual({ passed: false, error: 'The return value is too big.' });
 });
+
+it('judges more programs than may run at once', async () => {
+  const runs = await Promise.all(Array.from({ length: 20 }, () => runCases('function add(a, b) { return a + b }', 'add', add)));
+  expect(runs.every((r) => r.results.length === add.length && r.results[0].passed)).toBe(true);
+}, 20_000);

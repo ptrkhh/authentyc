@@ -53,3 +53,10 @@ it('does nothing without a prompt or code, and says how to write text', () => {
   expect(screen.getByRole('alert')).toHaveTextContent('Put text in "double quotes"');
   expect(fetch).not.toHaveBeenCalled();
 });
+
+it('moves the keyboard to the result when the game ends', async () => {
+  render(<Play initial={{ ...view, code: 'f', prompts: 1 }} />);
+  answer({ ...view, code: 'f', prompts: 1, accepted: true, done: true, submissions: [{ passed: 2, total: 2, prompt: 1 }], lines: { lazy: { passed: 1, total: 2 }, ai: { accepted: true, prompts: 1, probes: 1, wrong: 0 } } });
+  fireEvent.click(screen.getByRole('button', { name: /Submit to 2/ }));
+  expect(await screen.findByRole('heading', { name: /^Accepted with 1 prompt/ })).toHaveFocus();
+});

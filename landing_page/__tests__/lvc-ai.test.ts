@@ -41,6 +41,7 @@ it('tells the spent daily allowance from a busy moment', async () => {
 test.each([
   ['an empty answer', { message: { content: '' }, finish_reason: 'stop' }],
   ['an answer cut off before the code ends', { message: { content: 'Sure.\n```js\nfunction f() {' }, finish_reason: 'length' }],
+  ['a code block that never ends', { message: { content: 'Sure.\n```js\nfunction f() {}' }, finish_reason: 'stop' }],
   ['an unknown format', undefined],
 ])('%s is a failure, so the prompt is not counted', async (_, choice) => {
   global.fetch = jest.fn(async () => new Response(JSON.stringify({ choices: choice ? [choice] : [] }))) as typeof fetch;

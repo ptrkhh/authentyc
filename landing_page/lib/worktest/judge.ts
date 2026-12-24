@@ -34,11 +34,16 @@ export function matches(expected: unknown, actual: unknown): boolean {
   return Object.is(expected, actual);
 }
 
+// Each sandbox may take 128 MB, so more than this at once could use up the server's memory; the rest wait.
+const MAX_RUNNING = 8;
+let running = 0;
+const waiting: (() => void)[] = [];
+
 type Reply = { value?: unknown; error?: string };
 type Run = (src: string, ms: number) => Promise<Reply>;
 
 /** Gives `work` a fresh sandbox in its own thread, for at most `totalMs`, then ends the thread. */
-async function withSandbox<T>(work: (run: Run) => Promise<T>, totalMs = TOTAL_MS): Promise<T> {
+async function inThread<T>(work: (run: Run) => Promise<T>, totalMs: number): Promise<T> {
   const worker = new Worker(join(process.cwd(), 'lib/worktest/judge-worker.mjs'));
   worker.on('error', () => {}); // `once` below reports it; without a listener it would crash the server
   const next = async (ms: number) => (await once(worker, 'message', { signal: AbortSignal.timeout(ms) }))[0];
@@ -58,6 +63,19 @@ async function withSandbox<T>(work: (run: Run) => Promise<T>, totalMs = TOTAL_MS
     });
   } finally {
     await worker.terminate();
+  }
+}
+
+/** The same, once there is a free place. */
+async function withSandbox<T>(work: (run: Run) => Promise<T>, totalMs = TOTAL_MS): Promise<T> {
+  if (running < MAX_RUNNING) running++;
+  else await new Promise<void>((start) => waiting.push(start));
+  try {
+    return await inThread(work, totalMs);
+  } finally {
+    const next = waiting.shift(); // it takes over this place, so the count stays
+    if (next) next();
+    else running--;
   }
 }
 

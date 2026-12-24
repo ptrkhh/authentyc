@@ -16,6 +16,7 @@ const MAX_BODY = 50_000;
 // Per address and day: prompts spend the free daily allowance that everyone shares, and the others hold a
 // sandbox. A new cookie starts new games, so this is the only limit per person; 60 prompts finish every problem.
 const LIMITS: Record<string, number> = { prompt: 60, try: 150, submit: 60 };
+const MOVES: Record<string, string> = { prompt: 'prompts', try: 'runs of the old system', submit: 'submissions' };
 const schema = z.object({ slug: z.string().max(100), prompt: z.string().max(5_000).optional(), args: z.unknown().optional() });
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ action: string }> }) {
@@ -39,7 +40,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     const parsed = schema.safeParse(json);
     if (!parsed.success) return NextResponse.json({ error: 'Send JSON: {"slug": "...", ...}.' }, { status: 400 });
     const limit = await checkRateLimit(getClientIP(request), `/api/lvc/${action}`, LIMITS[action], 24 * 60 * 60 * 1000);
-    if (!limit.allowed) return NextResponse.json({ error: 'That is all the practice your network gets today. It is back at 00:00 UTC, and your progress is saved.' }, { status: 429 });
+    if (!limit.allowed) return NextResponse.json({ error: `Your network has used all its practice ${MOVES[action]} for today. You get more at 00:00 UTC, and your progress is saved.` }, { status: 429 });
 
     const problem = await loadProblem(parsed.data.slug);
     if (!problem) return NextResponse.json({ error: 'There is no such problem.' }, { status: 404 });

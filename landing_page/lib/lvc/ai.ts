@@ -35,13 +35,13 @@ Reply with at most three short sentences, then the complete code in one \`\`\`js
 
 ${p.statement}`;
 
-/** Earlier turns keep only the replies' words, so a long game doesn't resend every old version of the code. */
+/** Earlier turns keep only the start of the replies' words: old code and long answers would cost tokens on every later prompt. */
 export function messagesFor(problem: Problem, code: string, history: Turn[], prompt: string) {
   return [
     { role: 'system', content: system(problem) },
     ...history.flatMap((t) => [
       { role: 'user', content: t.prompt },
-      { role: 'assistant', content: t.reply.replace(/```[\s\S]*?```/g, '[code]').trim() },
+      { role: 'assistant', content: t.reply.replace(/```[\s\S]*?```/g, '[code]').trim().slice(0, 500) },
     ]),
     { role: 'user', content: `${code ? `Current code:\n\`\`\`js\n${code}\n\`\`\`\n\n` : ''}${prompt}` },
   ];
@@ -55,7 +55,7 @@ export async function ask(problem: Problem, code: string, history: Turn[], promp
       model: env.LVC_AI_MODEL,
       messages: messagesFor(problem, code, history, prompt),
       temperature: 0,
-      max_tokens: 3000,
+      max_tokens: 1500, // a normal answer takes under 1,000; everyone shares the daily allowance
       ...JSON.parse(env.LVC_AI_PARAMS || '{}'),
     }),
     // Under the route's 60 seconds, with room to run the code: a function that is cut off loses the answer.
@@ -71,6 +71,6 @@ export async function ask(problem: Problem, code: string, history: Turn[], promp
   const choice = data.choices?.[0];
   const reply: string = choice?.message?.content ?? '';
   const written = extractCode(reply);
-  if (!written && (!reply.trim() || choice.finish_reason === 'length')) throw new Error('The AI sent no usable answer.');
+  if (!written && (!reply.trim() || choice.finish_reason === 'length' || reply.includes('```'))) throw new Error('The AI sent no usable answer.');
   return { reply, code: written, tokens: data.usage?.total_tokens ?? 0 };
 }

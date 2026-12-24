@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -82,6 +82,12 @@ export function Play({ initial }: { initial: View }) {
   const [copied, setCopied] = useState('');
   // The input boxes start from example 1, so a player edits a valid input instead of writing JSON from scratch.
   const [args, setArgs] = useState(() => initial.params.map((_, i) => json(initial.examples[0]?.args?.[i] ?? null)));
+
+  // The last move removes its own button, so the keyboard moves on to the result.
+  const result = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (latest && view.done) result.current?.focus();
+  }, [latest, view.done]);
 
   async function act(action: Action, body: object): Promise<boolean> {
     setBusy(action);
@@ -246,10 +252,10 @@ export function Play({ initial }: { initial: View }) {
           <h2 className="mt-10 font-display text-xl font-semibold lg:mt-0">Prompt the AI</h2>
           {view.turns.map((t, i) => (
             <div key={i} className="mt-4 text-sm">
-              <p className="whitespace-pre-wrap rounded-md bg-white/5 p-3">
+              <p className="whitespace-pre-wrap break-words rounded-md bg-white/5 p-3">
                 <span className="font-semibold">You:</span> {t.prompt}
               </p>
-              <p className="mt-1 whitespace-pre-wrap p-3">
+              <p className="mt-1 whitespace-pre-wrap break-words p-3">
                 <span className="font-semibold">AI:</span> {t.reply || 'Here is the code.'}
               </p>
             </div>
@@ -321,7 +327,7 @@ export function Play({ initial }: { initial: View }) {
 
           {view.lines ? (
             <div className="mt-10 rounded-md border border-brand-primary/50 p-4">
-              <h2 className="font-display text-xl font-semibold">
+              <h2 ref={result} tabIndex={-1} className="font-display text-xl font-semibold">
                 {view.accepted
                   ? `Accepted with ${count(view.prompts, 'prompt')}, ${count(view.tries.length, 'run')} of the old system and ${count(wrong, 'wrong submission')}`
                   : `Out of prompts. ${view.submissions.length ? `Your best: ${best} of ${view.hidden} hidden tests` : 'Submit the code to see how it does'}`}
