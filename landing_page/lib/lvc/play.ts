@@ -36,7 +36,7 @@ export type Attempt = {
   history: Turn[];
   prompts: number;
   tokens: number;
-  tries: TestCase[];
+  tries: (TestCase & { prompt?: number })[]; // prompt: how many prompts came before it
   run: RunResult | null;
   submissions: Submission[];
   accepted_at: string | null;
@@ -45,6 +45,8 @@ export type Attempt = {
 export type Outcome = { attempt: Attempt } | { error: string; status: number };
 
 const today = () => new Date().toISOString().slice(0, 10);
+/** The day the next problem comes. `all` is newest first. */
+const nextDay = (all: Pick<ProblemRow, 'publish_on'>[], day: string) => all.filter((p) => p.publish_on > day).at(-1)?.publish_on;
 
 export async function loadProblem(slug: string): Promise<ProblemRow | null> {
   const { data, error } = await supabaseServer.from('lvc_problems').select('*').eq('slug', slug).maybeSingle();
@@ -57,26 +59,44 @@ export async function loadProblem(slug: string): Promise<ProblemRow | null> {
 export async function listProblems(player: string | undefined) {
   const { data, error } = await supabaseServer
     .from('lvc_problems')
-    .select('slug, title, difficulty, tags, publish_on')
+    .select('slug, title, difficulty, tags, publish_on, ai')
     .eq('published', true)
     .order('publish_on', { ascending: false })
     .order('position');
   if (error) throw error;
-  const all = data as Pick<ProblemRow, 'slug' | 'title' | 'difficulty' | 'tags' | 'publish_on'>[];
-  const mine = new Map<string, string>();
+  const all = data as Pick<ProblemRow, 'slug' | 'title' | 'difficulty' | 'tags' | 'publish_on' | 'ai'>[];
+  const mine = new Map<string, number | null>(); // moves, or null while it is not solved
   if (player && UUID.test(player)) {
     const { data: attempts, error: attemptsError } = await supabaseServer
       .from('lvc_attempts')
-      .select('problem, accepted_at')
+      .select('problem, accepted_at, prompts, tries, submissions')
       .eq('player', player);
     if (attemptsError) throw attemptsError;
-    for (const a of attempts) mine.set(a.problem, a.accepted_at ? 'Accepted' : 'Tried');
+    for (const a of attempts) mine.set(a.problem, a.accepted_at ? movesOf(a) : null);
   }
   const day = today();
+  const problems = all
+    .filter((p) => p.publish_on <= day)
+    .map(({ ai, publish_on, ...p }) => ({ ...p, isNew: publish_on === day, moves: mine.get(p.slug), aiMoves: aiMoves({ ai }) }));
+  const newest = problems.slice(0, 7).filter((p) => p.moves);
   return {
-    problems: all.filter((p) => p.publish_on <= day).map((p) => ({ ...p, isNew: p.publish_on === day, status: mine.get(p.slug) })),
-    next: all.filter((p) => p.publish_on > day).at(-1)?.publish_on,
+    problems,
+    solved: { count: newest.length, of: Math.min(7, problems.length), beatAi: newest.filter((p) => p.aiMoves === null || p.moves! < p.aiMoves).length },
+    next: nextDay(all, day),
   };
+}
+
+/** The day the next problem comes, if one is scheduled. */
+export async function nextProblemDay() {
+  const { data, error } = await supabaseServer.from('lvc_problems').select('publish_on').eq('published', true).order('publish_on', { ascending: false });
+  if (error) throw error;
+  return nextDay(data, today());
+}
+
+/** How long until a day starts: at 00:00 UTC, 07:00 in Jakarta. */
+export function timeUntil(day: string) {
+  const hours = Math.ceil((Date.parse(day) - Date.now()) / 3_600_000);
+  return hours <= 1 ? 'less than an hour' : hours <= 48 ? `${hours} hours` : `${Math.ceil(hours / 24)} days`;
 }
 
 export async function loadAttempt(player: string | undefined, slug: string): Promise<Attempt> {
@@ -87,6 +107,11 @@ export async function loadAttempt(player: string | undefined, slug: string): Pro
   }
   return { player: player ?? '', problem: slug, code: '', history: [], prompts: 0, tokens: 0, tries: [], run: null, submissions: [], accepted_at: null, version: 0 };
 }
+
+/** Every run, prompt and submission is one move, and the fewest moves win. */
+const movesOf = (a: Pick<Attempt, 'prompts' | 'tries' | 'submissions'>) => a.prompts + a.tries.length + a.submissions.length;
+/** Its last submission is the accepted one, or none was. */
+const aiMoves = ({ ai }: Pick<ProblemRow, 'ai'>) => (ai.accepted ? ai.prompts + ai.probes + ai.wrong + 1 : null);
 
 const done = (a: Attempt) => a.accepted_at !== null || a.prompts >= MAX_PROMPTS;
 const finished = (a: Attempt) => ({ error: a.accepted_at ? 'You already solved this problem.' : 'You have used all your prompts.', status: 409 });
@@ -142,7 +167,7 @@ export async function tryInput(p: ProblemRow, a: Attempt, args: unknown): Promis
   if (a.tries.length >= p.probes) return { error: 'You have used all your runs of the old system.', status: 429 };
   const result = await runOracle(p.oracle_js, args);
   if ('error' in result) return { error: `The old system rejects that input: ${result.error} This run was free.`, status: 400 };
-  const tries = [...a.tries, { args: args as unknown[], expected: result.output }];
+  const tries = [...a.tries, { args: args as unknown[], expected: result.output, prompt: a.prompts }];
   return save(a, { tries, run: await check(p, a.code, tries) });
 }
 
@@ -183,7 +208,8 @@ export function viewOf(p: ProblemRow, a: Attempt) {
     accepted: a.accepted_at !== null,
     done: done(a),
     lazy: p.lazy,
-    lines: done(a) ? { ai: p.ai } : null,
+    moves: movesOf(a),
+    ai: done(a) ? { moves: aiMoves(p) } : null, // moves is null if the AI player did not solve it
   };
 }
 export type View = ReturnType<typeof viewOf>;

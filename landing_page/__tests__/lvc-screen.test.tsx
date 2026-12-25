@@ -10,7 +10,7 @@ expect.extend(toHaveNoViolations);
 const view = {
   slug: 'double', title: 'Double It', difficulty: 'Easy', tags: [], statement: 'Return twice `x`.', params: ['x'],
   examples: [{ args: [2], expected: 4 }], tries: [], maxTries: 2, run: null, code: '', turns: [], prompts: 0, maxPrompts: 10,
-  submissions: [], hidden: 2, accepted: false, done: false, lazy: { passed: 1, total: 2 }, lines: null, starter: [3],
+  submissions: [], hidden: 2, accepted: false, done: false, lazy: { passed: 1, total: 2 }, moves: 0, ai: null, starter: [3],
 } as unknown as View;
 const answer = (body: object) => (global.fetch = jest.fn(async () => ({ ok: true, json: async () => body })) as unknown as typeof fetch);
 
@@ -73,7 +73,20 @@ it('does nothing without a prompt or code, and says how to write text', () => {
 
 it('moves the keyboard to the result when the game ends', async () => {
   render(<Play initial={{ ...view, code: 'f', prompts: 1 }} />);
-  answer({ ...view, code: 'f', prompts: 1, accepted: true, done: true, submissions: [{ passed: 2, total: 2, prompt: 1 }], lines: { ai: { accepted: true, prompts: 1, probes: 1, wrong: 0 } } });
+  answer({ ...view, code: 'f', prompts: 1, accepted: true, done: true, submissions: [{ passed: 2, total: 2, prompt: 1 }], moves: 2, ai: { moves: 3 } });
   fireEvent.click(screen.getByRole('button', { name: /Submit to 2/ }));
-  expect(await screen.findByRole('heading', { name: /^Accepted with 1 prompt/ })).toHaveFocus();
+  expect(await screen.findByRole('heading', { name: 'Accepted in 2 moves' })).toHaveFocus();
+  expect(screen.getByText('An AI player needed 3 moves. You beat it by 1.')).toBeInTheDocument();
+});
+
+it.each([
+  [{ accepted: true, moves: 12 }, 14, 'The challenger needed 14 moves. You win by 2.'],
+  [{ accepted: true, moves: 12 }, 12, 'The challenger needed 12 moves too. A draw.'],
+  [{ accepted: true, moves: 12 }, 10, 'The challenger needed 10 moves. They win by 2.'],
+  [{ accepted: false, moves: 20 }, 10, 'The challenger solved it in 10 moves. They win this one.'],
+])('compares %o with a friend who needed %i', (game, beat, text) => {
+  const { rerender } = render(<Play initial={view} beat={beat} />);
+  expect(screen.getByText(`You are challenged: solve this in fewer than ${beat} moves.`)).toBeInTheDocument();
+  rerender(<Play key="done" initial={{ ...view, ...game, done: true, ai: { moves: 10 } }} beat={beat} />);
+  expect(screen.getByText(text)).toBeInTheDocument();
 });

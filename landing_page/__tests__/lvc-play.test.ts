@@ -110,7 +110,7 @@ test('a first prompt makes a player, keeps the code and runs it on the examples,
   expect(body.error).toBeUndefined();
   expect(status).toBe(200);
   expect(cookie).toMatch(/^[0-9a-f-]{36}$/);
-  expect(body).toMatchObject({ prompts: 1, code: 'function double(x) { return x * 2; }', done: false, lines: null, hidden: 2 });
+  expect(body).toMatchObject({ prompts: 1, code: 'function double(x) { return x * 2; }', done: false, ai: null, moves: 1, hidden: 2 });
   expect(body.turns).toEqual([{ prompt: 'Return the number times two.', reply: 'Done.' }]);
   expect(body.run.results.map((r: { passed: boolean }) => r.passed)).toEqual([true]);
   const sent = JSON.stringify(body);
@@ -149,29 +149,32 @@ test('runs of the old system: rejected inputs and repeats are free, and the cap 
   expect((await move('try', { args: ['two'] })).body.error).toMatch(/rejects that input: x must be a number/);
   expect((await move('try', { args: [2] })).body.error).toMatch(/^That is example 1/);
   const first = await move('try', { args: [-3] });
-  expect(first.body.tries).toEqual([{ args: [-3], expected: 0 }]);
+  expect(first.body.tries).toEqual([{ args: [-3], expected: 0, prompt: 0 }]);
   expect((await move('try', { args: [-3] })).body.error).toMatch(/^You already ran that input/);
   expect((await move('try', { args: [5] })).status).toBe(200);
   expect((await move('try', { args: [7] })).status).toBe(429);
 });
 
-test('a wrong submission counts once per version of the code; Accepted shows the lines', async () => {
+test('a wrong submission counts once per version of the code; Accepted shows the AI player', async () => {
   replies = [NAIVE, FIXED];
   await move('prompt', { prompt: 'Double it.' });
   const wrong = await move('submit');
   expect(wrong.body.submissions).toEqual([{ passed: 1, total: 2, prompt: 1 }]);
-  expect(wrong.body.lines).toBeNull();
+  expect(wrong.body.ai).toBeNull();
   expect((await move('submit')).status).toBe(409);
   await move('prompt', { prompt: 'Negative numbers give zero.' });
   const right = await move('submit');
-  expect(right.body).toMatchObject({ accepted: true, done: true, lazy: problem.lazy, lines: { ai: problem.ai } });
+  expect(right.body).toMatchObject({ accepted: true, done: true, lazy: problem.lazy, ai: { moves: 5 } });
+  // Two prompts and two submissions here; the AI player's five are two prompts, a run, a wrong and a right submission.
+  expect(right.body.moves).toBe(4);
+  expect(await listProblems(cookie)).toMatchObject({ problems: [{ moves: 4, aiMoves: 5 }], solved: { count: 1, of: 1, beatAi: 1 } });
   expect((await move('prompt', { prompt: 'More.' })).status).toBe(409);
 });
 
-test('out of prompts shows the lines; a stale write loses to the newer one', async () => {
+test('out of prompts shows the AI player; a stale write loses to the newer one', async () => {
   const p = (await loadProblem('double'))!;
   const fresh = await loadAttempt('6f1c1d1e-0000-4000-8000-000000000001', 'double');
-  expect(viewOf(p, { ...fresh, prompts: 10 } as Attempt).lines).not.toBeNull();
+  expect(viewOf(p, { ...fresh, prompts: 10 } as Attempt).ai).toEqual({ moves: 5 });
   expect('attempt' in (await tryInput(p, fresh, [5]))).toBe(true);
   expect(await tryInput(p, fresh, [6])).toMatchObject({ status: 409 }); // `fresh` is now out of date
 });

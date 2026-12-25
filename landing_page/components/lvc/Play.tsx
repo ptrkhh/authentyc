@@ -59,16 +59,40 @@ function Statement({ text }: { text: string }) {
   );
 }
 
-/** What a player shares: their result, how far "Implement it." alone gets, and the link. Never the hidden rules. */
-export function shareText(view: View): string {
-  return [
-    `LeetVibeCode: ${view.title}`,
-    view.accepted
-      ? `I found this old system's secret rules in ${count(view.tries.length, 'run')} and got the AI to match them with ${count(view.prompts, 'prompt')}.`
-      : `${count(view.prompts, 'prompt')}, and this old system's secret rules still beat me.`,
-    `Just asking the AI to "Implement it." passes ${view.lazy.passed} of ${view.hidden} tests. Can you do it?`,
-    `${LVC_URL}/lvc/problems/${view.slug}?utm_source=share`,
-  ].join('\n');
+/** How a game went: "8 runs, 2 prompts, 2 submissions". */
+const breakdown = (view: View) => [count(view.tries.length, 'run'), count(view.prompts, 'prompt'), count(view.submissions.length, 'submission')].join(', ');
+
+/** What a player sends to a friend. It never says what the hidden rules are, or who the player is. */
+export function shareText(view: View, beat?: number): string {
+  const problems = `${LVC_URL}/lvc/problems`;
+  const text = !view.accepted
+    ? [
+        `${count(view.prompts, 'prompt')}, and this old system's secret rules still beat me.`,
+        `Just asking the AI to "Implement it." passes ${view.lazy.passed} of ${view.hidden} tests. Can you do it?`,
+        `${problems}/${view.slug}?utm_source=share`,
+      ]
+    : beat
+      ? [`You needed ${beat} moves, I needed ${view.moves} (${breakdown(view)}).`, 'Rematch on the newest problem?', `${problems}?utm_source=reply`]
+      : [
+          `I found this old system's secret rules and got the AI to match them in ${view.moves} moves (${breakdown(view)}).${view.ai?.moves ? ` An AI player needed ${view.ai.moves}.` : ''}`,
+          `Can you beat ${view.moves}?`,
+          `${problems}/${view.slug}?beat=${view.moves}&utm_source=challenge`,
+        ];
+  return [`LeetVibeCode: ${view.title}`, ...text].join('\n');
+}
+
+/** The result against the friend who sent the link. */
+function duel(view: View, beat: number) {
+  if (!view.accepted) return `The challenger solved it in ${beat} moves. They win this one.`;
+  if (view.moves === beat) return `The challenger needed ${beat} moves too. A draw.`;
+  return `The challenger needed ${beat} moves. ${view.moves < beat ? `You win by ${beat - view.moves}` : `They win by ${view.moves - beat}`}.`;
+}
+
+/** The result against the AI player, once the game is over. */
+function againstAi({ ai, accepted, moves }: View) {
+  if (!ai?.moves) return 'An AI player did not solve it.';
+  if (accepted && moves === ai.moves) return `An AI player needed ${ai.moves} moves too.`;
+  return `An AI player needed ${ai.moves} moves.${accepted && moves < ai.moves ? ` You beat it by ${ai.moves - moves}.` : ''}`;
 }
 
 /** Reads what a player typed as JSON. Phones type curly quotes, and nobody thinks to quote a plain name. */
@@ -85,7 +109,8 @@ export function parseInput(name: string, text: string, example: unknown): { valu
   }
 }
 
-export function Play({ initial }: { initial: View }) {
+/** `beat` is the moves of the friend who sent the link; `next` is how long until the next problem. */
+export function Play({ initial, beat, next }: { initial: View; beat?: number; next?: string }) {
   const [view, setView] = useState(initial);
   const [busy, setBusy] = useState<Action | ''>('');
   const [latest, setLatest] = useState<Action | ''>('');
@@ -147,6 +172,15 @@ export function Play({ initial }: { initial: View }) {
     void act('try', { args: parsed });
   }
 
+  function share(text: string) {
+    // Phones have a share sheet; closing it is not an error worth showing.
+    if (matchMedia('(pointer: coarse)').matches && navigator.share) return void navigator.share({ text }).catch(() => {});
+    void navigator.clipboard.writeText(text).then(
+      () => setCopied('Copied. Paste it anywhere.'),
+      () => setCopied('Your browser blocked copying.'),
+    );
+  }
+
   /** aria-disabled, not disabled: a button that turns disabled while it works drops the keyboard's place on the page. */
   const press = (off: boolean, run: () => unknown) => ({ 'aria-disabled': busy !== '' || off, onClick: () => void (busy === '' && !off && run()) });
   const alert = (action: Action) =>
@@ -187,12 +221,15 @@ export function Play({ initial }: { initial: View }) {
     <>
       <h1 className="font-display text-3xl font-bold">{view.title}</h1>
       <p className="mt-2 text-sm text-muted-foreground">{[view.difficulty, ...view.tags].join(' · ')}</p>
+      {beat && !view.done && (
+        <p className="mt-4 text-lg font-semibold text-brand-primary">You are challenged: solve this in fewer than {beat} moves.</p>
+      )}
       <p className="mt-4 text-lg">This old system has secret rules. Run it to find them, then tell the AI what to build.</p>
       <p className="mt-2 text-muted-foreground">
         Just asking the AI to &quot;Implement it.&quot; passes {view.lazy.passed} of {view.hidden} hidden tests.
       </p>
       <p className="mt-3 text-sm text-muted-foreground">
-        Prompts: {view.prompts} of {view.maxPrompts} · Runs of the old system: {view.tries.length} of {view.maxTries} ·
+        Moves: {view.moves} · Prompts: {view.prompts} of {view.maxPrompts} · Runs of the old system: {view.tries.length} of {view.maxTries} ·
         Submissions: {view.submissions.length}
         {view.accepted && ' · Accepted'}
       </p>
@@ -208,10 +245,12 @@ export function Play({ initial }: { initial: View }) {
             get {view.maxTries} runs, and the examples are free.
           </li>
           <li>The examples and your inputs become tests you can see, with a ✓ when the AI&apos;s code matches the old system.</li>
+          <li>Submit runs {view.hidden} hidden tests and tells you how many pass.</li>
           <li>
-            Submit runs {view.hidden} hidden tests and tells you how many pass. The best result is Accepted with the fewest
-            prompts, then the fewest wrong submissions.
+            Every run, prompt and submission is one move. Solve it in the fewest moves. A wrong submission really costs two: itself
+            and the prompt that fixes it.
           </li>
+          <li>Nobody checks how you play, and there are no prizes. Compare yourself with your friends and with the AI player.</li>
         </ul>
       </details>
       <div className="mt-8 grid grid-cols-1 gap-x-12 lg:grid-cols-2">
@@ -322,51 +361,46 @@ export function Play({ initial }: { initial: View }) {
                 </p>
               ))}
               {wrong > 0 && !view.done && (
-                <p className="mt-1 text-sm">Some rules are still missing. Run more inputs, then prompt the AI again.</p>
+                <p className="mt-1 text-sm">Some rules are still missing, or the AI got one wrong. Run more inputs, then prompt again.</p>
               )}
             </div>
           </div>
-          {view.lines && (
+          {view.done && (
             <div className="mt-6 rounded-md border border-brand-primary/50 p-4">
               <h2 ref={result} tabIndex={-1} className="font-display text-xl font-semibold">
                 {view.accepted
-                  ? `Accepted with ${count(view.prompts, 'prompt')}, ${count(view.tries.length, 'run')} of the old system and ${count(wrong, 'wrong submission')}`
+                  ? `Accepted in ${view.moves} moves`
                   : `Out of prompts. ${view.submissions.length ? `Your best: ${best} of ${view.hidden} hidden tests` : 'Submit the code to see how it does'}`}
               </h2>
-              <p className="mt-3 text-sm">On this problem:</p>
-              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
-                <li>
-                  The prompt &quot;Implement it.&quot; alone passes {view.lazy.passed} of {view.hidden} hidden tests.
-                </li>
-                <li>
-                  An AI agent prompting the same AI{' '}
-                  {view.lines.ai.accepted
-                    ? `got Accepted with ${count(view.lines.ai.prompts, 'prompt')}, ${count(view.lines.ai.probes, 'run')} of the old system and ${count(view.lines.ai.wrong, 'wrong submission')}.`
-                    : 'was not Accepted.'}
-                </li>
-              </ul>
-              <Button
-                type="button"
-                variant="outline"
-                className="mt-4 h-11"
-                onClick={() => {
-                  const text = shareText(view);
-                  // Phones have a share sheet; closing it is not an error worth showing.
-                  if (matchMedia('(pointer: coarse)').matches && navigator.share) return void navigator.share({ text }).catch(() => {});
-                  void navigator.clipboard.writeText(text).then(
-                    () => setCopied('Copied. Paste it anywhere.'),
-                    () => setCopied('Your browser blocked copying.'),
-                  );
-                }}
-              >
-                Share your result
-              </Button>
-              <p role="status" className="mt-2 text-sm text-muted-foreground">
+              {view.accepted && <p className="mt-1 text-sm text-muted-foreground">{breakdown(view)}</p>}
+              {beat && <p className="mt-3 font-semibold">{duel(view, beat)}</p>}
+              <p className="mt-3">{againstAi(view)}</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                The prompt &quot;Implement it.&quot; alone passes {view.lazy.passed} of {view.hidden} hidden tests.
+              </p>
+              <div className="mt-4 flex flex-wrap gap-3">
+                {view.accepted && beat && (
+                  <Button type="button" className={primaryClass} onClick={() => share(shareText(view, beat))}>
+                    Answer the challenger
+                  </Button>
+                )}
+                <Button
+                  type="button"
+                  variant={view.accepted && !beat ? undefined : 'outline'}
+                  className={view.accepted && !beat ? primaryClass : 'h-11'}
+                  onClick={() => share(shareText(view))}
+                >
+                  {view.accepted ? 'Challenge a friend' : 'Share your result'}
+                </Button>
+              </div>
+              <p className="mt-2 text-sm text-muted-foreground">The message shows your result and nothing about who you are.</p>
+              <p role="status" className="mt-2 text-sm">
                 {copied}
               </p>
+              {next && <p className="mt-4 text-sm">The next problem comes in {next}.</p>}
               <p className="mt-4 text-sm">
                 <Link href="/lvc/problems" className="text-brand-primary underline underline-offset-4">
-                  Try another problem
+                  See all your results
                 </Link>{' '}
                 or{' '}
                 <a href={LVC_URL} className="text-brand-primary underline underline-offset-4">

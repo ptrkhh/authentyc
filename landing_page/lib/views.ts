@@ -4,7 +4,7 @@ import { supabaseServer } from '@/lib/supabase/server';
 
 type Query = Record<string, string | string[] | undefined>;
 
-const BOT = /bot|crawl|spider|preview|facebookexternalhit|curl|python|headless|monitor/i;
+const BOT = /bot|crawl|spider|preview|facebookexternalhit|whatsapp|curl|python|headless|monitor/i;
 const clean = (value: unknown) => (typeof value === 'string' ? value.toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, 40) : '');
 
 /** Where a visit came from: the link's UTM tags, else the linking site, else "direct". Null for bots. */
