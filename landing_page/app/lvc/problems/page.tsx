@@ -1,5 +1,4 @@
 import { cookies, headers } from 'next/headers';
-import Link from 'next/link';
 import { LVC_URL } from '@/lib/constants';
 import { practiceMetadata } from '@/lib/lvc/metadata';
 import { listProblems, timeUntil, UUID } from '@/lib/lvc/play';
@@ -41,9 +40,10 @@ export default async function ProblemsPage({ searchParams }: Props) {
       <ul className="mt-8 divide-y divide-white/10 border-y border-white/10">
         {problems.map((p) => (
           <li key={p.slug} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-4">
-            <Link href={`/lvc/problems/${p.slug}`} className="font-semibold underline-offset-4 hover:underline">
+            {/* Not next/link: Back would show the list as it was before the game. */}
+            <a href={`/lvc/problems/${p.slug}`} className="font-semibold underline-offset-4 hover:underline">
               {p.title}
-            </Link>
+            </a>
             <span className="text-sm text-muted-foreground">
               {[
                 p.isNew && 'New today',

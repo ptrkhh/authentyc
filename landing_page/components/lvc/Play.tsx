@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -12,7 +11,8 @@ import type { View } from '@/lib/lvc/play';
 type Action = 'prompt' | 'try' | 'submit';
 
 const offClass = 'aria-disabled:cursor-not-allowed aria-disabled:opacity-50';
-const primaryClass = 'h-11 bg-brand-primary text-base font-semibold text-dark-950 hover:bg-brand-primary-hover';
+const wrapClass = 'h-auto min-h-11 whitespace-normal';
+const primaryClass = `${wrapClass} bg-brand-primary text-base font-semibold text-dark-950 hover:bg-brand-primary-hover`;
 const preClass = 'mt-2 max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-md border border-white/10 bg-dark-950 p-3 text-sm';
 const headingClass = 'mt-10 font-display text-xl font-semibold';
 const errorClass = 'mt-3 text-sm text-red-400';
@@ -105,7 +105,8 @@ export function parseInput(name: string, text: string, example: unknown): { valu
   } catch {
     // An odd number of quotes, or more opening than closing brackets.
     const missing = typed.split('"').length % 2 === 0 ? '""' : ['[]', '{}'].find(([open, close]) => typed.split(open).length > typed.split(close).length);
-    return { error: missing ? `${name} is missing a ${missing[1]}. Compare it with example 1.` : `${name} is not valid JSON. Put text in "double quotes".` };
+    if (missing) return { error: `${name} is missing a ${missing[1]}. Compare it with example 1.` };
+    return { error: typeof example === 'number' ? `${name} must be a number, such as ${example}.` : `${name} is not valid JSON. Put text in "double quotes".` };
   }
 }
 
@@ -116,6 +117,22 @@ export function Play({ initial, beat, next, aiOff }: { initial: View; beat?: num
   const [latest, setLatest] = useState<Action | ''>('');
   const [error, setError] = useState<{ action: Action; text: string } | null>(null);
   const [prompt, setPrompt] = useState('');
+  const box = useRef<HTMLTextAreaElement>(null);
+  // An unsent prompt stays in this tab, so a reload or a look at the terms does not lose it.
+  const draft = `lvc-draft-${initial.slug}`;
+  useEffect(() => {
+    try {
+      // On a slow phone people type before the page is ready.
+      const typed = box.current?.value;
+      setPrompt((now) => now || typed || sessionStorage.getItem(draft) || '');
+    } catch {} // storage is blocked
+  }, [draft]);
+  function write(text: string) {
+    setPrompt(text);
+    try {
+      sessionStorage.setItem(draft, text);
+    } catch {}
+  }
   const [copied, setCopied] = useState('');
   // The input boxes start from a valid input, so nobody writes JSON from scratch.
   const [args, setArgs] = useState(() => {
@@ -155,7 +172,7 @@ export function Play({ initial, beat, next, aiOff }: { initial: View; beat?: num
         text: reply?.error ?? (response.status === 504 ? 'That took too long, so it was not counted. Try again.' : 'Something went wrong. Try again.'),
       });
     } catch {
-      setError({ action, text: 'Could not reach the server. Check your connection and try again.' });
+      setError({ action, text: 'The connection dropped. Reload the page to see if this move counted. Your prompt is kept.' });
     } finally {
       setBusy('');
     }
@@ -173,12 +190,13 @@ export function Play({ initial, beat, next, aiOff }: { initial: View; beat?: num
   }
 
   function share(text: string) {
-    // Phones have a share sheet; closing it is not an error worth showing.
-    if (matchMedia('(pointer: coarse)').matches && navigator.share) return void navigator.share({ text }).catch(() => {});
-    void navigator.clipboard.writeText(text).then(
-      () => setCopied('Copied. Paste it anywhere.'),
-      () => setCopied('Your browser blocked copying.'),
-    );
+    // Browsers inside other apps often have neither a share sheet nor a clipboard.
+    const byHand = () => setCopied(`Copy this message:\n\n${text}`);
+    if (matchMedia('(pointer: coarse)').matches && navigator.share) {
+      return void navigator.share({ text }).catch((reason) => reason?.name !== 'AbortError' && byHand()); // AbortError: they closed it
+    }
+    if (!navigator.clipboard) return byHand();
+    void navigator.clipboard.writeText(text).then(() => setCopied('Copied. Paste it anywhere.'), byHand);
   }
 
   /** aria-disabled, not disabled: a button that turns disabled while it works drops the keyboard's place on the page. */
@@ -189,6 +207,7 @@ export function Play({ initial, beat, next, aiOff }: { initial: View; beat?: num
         {error.text}
       </p>
     );
+  const tooLong = prompt.length > MAX_PROMPT_CHARS;
   const triesLeft = view.maxTries - view.tries.length;
   const wrong = view.submissions.filter((s) => s.passed < s.total).length;
   const best = Math.max(0, ...view.submissions.map((s) => s.passed));
@@ -201,17 +220,18 @@ export function Play({ initial, beat, next, aiOff }: { initial: View; beat?: num
   const ready = visible.length > 0 && !failing.length;
   const lastTry = view.tries.at(-1);
   const resubmit = view.submissions.at(-1)?.prompt === view.prompts;
+  // Plain links on this page: with next/link, Back shows the game as it was when the page first opened.
   // Under both buttons that can be a player's first move: on a wide screen they are in different columns.
   const notice = (
     <p className="mt-3 text-sm text-muted-foreground">
       By playing you confirm that you are 18 or over and agree to our{' '}
-      <Link href="/terms" className="underline">
+      <a href="/terms" className="underline">
         terms
-      </Link>{' '}
+      </a>{' '}
       and{' '}
-      <Link href="/privacy" className="underline">
+      <a href="/privacy" className="underline">
         privacy policy
-      </Link>
+      </a>
       . We store your games in Singapore under a random ID in a cookie, for a year after your last move, and your prompts go to
       an AI run by Cloudflare (United States). Do not put personal information in a prompt.
     </p>
@@ -284,7 +304,7 @@ export function Play({ initial, beat, next, aiOff }: { initial: View; beat?: num
           <Button
             type="button"
             variant="outline"
-            className={`mt-3 h-11 ${offClass}`}
+            className={`mt-3 ${wrapClass} ${offClass}`}
             {...press(view.done || triesLeft === 0, runOldSystem)}
           >
             {busy === 'try' ? 'Running…' : `Run the old system (${triesLeft} left)`}
@@ -351,9 +371,10 @@ export function Play({ initial, beat, next, aiOff }: { initial: View; beat?: num
                     : `Its code passes ${visible.length - failing.length} of ${visible.length} tests you can see.`}
                 </p>
               )}
+              {latest === 'prompt' && !view.code && <p className="font-semibold">The AI answered without code. Read its answer above.</p>}
               {failing.length > 0 && <p className="mt-1 text-sm">Not yet: {failing.join(', ')}.</p>}
             </div>
-            {view.code && !view.accepted && (
+            {view.code && !view.accepted && !(view.done && view.run?.loadError) && (
               <Button type="button" className={`mt-3 ${primaryClass} ${offClass}`} {...press(resubmit, () => act('submit', {}))}>
                 {busy === 'submit' ? 'Checking…' : resubmit ? 'Submitted: change the code to submit again' : `Submit to ${view.hidden} hidden tests`}
               </Button>
@@ -376,7 +397,7 @@ export function Play({ initial, beat, next, aiOff }: { initial: View; beat?: num
               <h2 ref={result} tabIndex={-1} className="font-display text-xl font-semibold">
                 {view.accepted
                   ? `Accepted in ${view.moves} moves`
-                  : `Out of prompts. ${view.submissions.length ? `Your best: ${best} of ${view.hidden} hidden tests` : 'Submit the code to see how it does'}`}
+                  : `Out of prompts. ${view.submissions.length ? `Your best: ${best} of ${view.hidden} hidden tests` : !view.code || view.run?.loadError ? 'The AI left no code that runs' : 'Submit the code to see how it does'}`}
               </h2>
               {view.accepted && <p className="mt-1 text-sm text-muted-foreground">{breakdown(view)}</p>}
               {beat && <p className="mt-3 font-semibold">{duel(view, beat)}</p>}
@@ -400,14 +421,15 @@ export function Play({ initial, beat, next, aiOff }: { initial: View; beat?: num
                 </Button>
               </div>
               <p className="mt-2 text-sm text-muted-foreground">The message shows your result and nothing about who you are.</p>
-              <p role="status" className="mt-2 text-sm">
+              <p role="status" className="mt-2 select-text whitespace-pre-wrap text-sm [overflow-wrap:anywhere]">
                 {copied}
               </p>
               {next && <p className="mt-4 text-sm">The next problem comes in {next}.</p>}
               <p className="mt-4 text-sm">
-                <Link href="/lvc/problems" className="text-brand-primary underline underline-offset-4">
+                {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- Back would show an old game */}
+                <a href="/lvc/problems" className="text-brand-primary underline underline-offset-4">
                   See all your results
-                </Link>{' '}
+                </a>{' '}
                 or{' '}
                 <a href={LVC_URL} className="text-brand-primary underline underline-offset-4">
                   take the scored challenge
@@ -423,31 +445,36 @@ export function Play({ initial, beat, next, aiOff }: { initial: View; beat?: num
               </Label>
               <Textarea
                 id="prompt"
+                ref={box}
                 value={prompt}
-                onChange={(event) => setPrompt(event.target.value)}
+                onChange={(event) => write(event.target.value)}
                 rows={5}
-                maxLength={MAX_PROMPT_CHARS}
+                aria-describedby="prompt-length"
                 className="mt-2 bg-dark-950"
               />
-              <p className="mt-1 text-xs text-muted-foreground">
-                {prompt.length} of {MAX_PROMPT_CHARS} characters
+              <p id="prompt-length" className={`mt-1 text-xs ${tooLong ? 'text-red-400' : 'text-muted-foreground'}`}>
+                {prompt.length} of {MAX_PROMPT_CHARS} characters{tooLong && ': shorten it to send it'}
               </p>
               <Button
                 type="button"
                 className={`mt-3 ${primaryClass} ${offClass}`}
-                {...press(!prompt.trim() || Boolean(aiOff), async () => (await act('prompt', { prompt })) && setPrompt(''))}
+                {...press(!prompt.trim() || tooLong || Boolean(aiOff), async () => (await act('prompt', { prompt })) && box.current?.value === prompt && write(''))}
               >
                 {busy === 'prompt' ? 'The AI is writing…' : aiOff ? 'The AI is back at 00:00 UTC' : 'Send'}
               </Button>
-              {busy === 'prompt' && <p className="mt-2 text-sm text-muted-foreground">This takes a few seconds.</p>}
+              <div aria-live="polite">
+                {busy === 'prompt' && <p className="mt-2 text-sm text-muted-foreground">Usually a few seconds, at most 45.</p>}
+                {alert('prompt')}
+              </div>
               {notice}
             </>
           )}
-          <div aria-live="polite">{alert('prompt')}</div>
 
           <h2 className={headingClass}>The AI&apos;s code</h2>
           {view.code ? (
-            <pre className={preClass}>{view.code}</pre>
+            <pre tabIndex={0} role="region" aria-label="The AI's code" className={preClass}>
+              {view.code}
+            </pre>
           ) : (
             <p className="mt-2 text-sm text-muted-foreground">No code yet: send your first prompt.</p>
           )}

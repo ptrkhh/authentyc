@@ -6,6 +6,8 @@ it('lets prose and pasted inputs through', () => {
   expect(looksLikeCode('Use a Map from value to index; if the complement is already in it, return both indices.')).toBe(false);
   expect(looksLikeCode('For {"items":[{"sku":"A","unitPrice":100,"qty":2}],"coupon":"save10","country":"SG"} you return 200, expected 180.')).toBe(false);
   expect(looksLikeCode('Sort by start, then by list position => keep it stable.')).toBe(false);
+  expect(looksLikeCode('Sort by score;\nties go by name;\nskip zero scores;')).toBe(false);
+  expect(looksLikeCode('[["Ana",5]] => ["1. Ana 5"]\n[] => []\n[["Bo",0]] => []')).toBe(false);
 });
 
 it('rejects pasted code', () => {

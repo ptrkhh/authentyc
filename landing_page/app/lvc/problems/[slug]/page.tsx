@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { cookies, headers } from 'next/headers';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { Play } from '@/components/lvc/Play';
@@ -46,9 +45,10 @@ export default async function ProblemPage({ params, searchParams }: Props) {
           LeetVibeCode
         </a>{' '}
         ·{' '}
-        <Link href="/lvc/problems" className="underline underline-offset-4">
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- Back would show an old game */}
+        <a href="/lvc/problems" className="underline underline-offset-4">
           Problems
-        </Link>
+        </a>
       </p>
       {isServed(visitor) ? <Play initial={viewOf(problem, attempt)} beat={Number.isInteger(beat) && beat >= 2 && beat <= 99 ? beat : undefined} next={next && timeUntil(next)} aiOff={aiOff} /> : <p>LeetVibeCode is not available in your country yet.</p>}
     </main>

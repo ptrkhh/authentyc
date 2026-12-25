@@ -123,7 +123,7 @@ export async function aiIsOff(): Promise<boolean> {
 }
 
 const done = (a: Attempt) => a.accepted_at !== null || a.prompts >= MAX_PROMPTS;
-const finished = (a: Attempt) => ({ error: a.accepted_at ? 'You already solved this problem.' : 'You have used all your prompts.', status: 409 });
+const finished = (a: Attempt) => ({ error: a.accepted_at ? 'You already solved this problem. Reload the page to see your result.' : 'You have used all your prompts.', status: 409 });
 
 /** Saves only if nobody saved since the attempt was read, so a second tab or a double click cannot overwrite. */
 async function save(a: Attempt, changes: Partial<Attempt>): Promise<Outcome> {

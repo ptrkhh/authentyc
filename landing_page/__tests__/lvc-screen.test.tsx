@@ -80,6 +80,38 @@ it('says that the AI is empty before anyone writes a prompt', () => {
   expect(fetch).not.toHaveBeenCalled();
 });
 
+it('keeps an unsent prompt over a reload, and never cuts a long one', () => {
+  const { unmount } = render(<Play initial={view} />);
+  fireEvent.change(screen.getByLabelText(/what should the code do/), { target: { value: 'a'.repeat(801) } });
+  answer(view);
+  fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+  expect(fetch).not.toHaveBeenCalled();
+  expect(screen.getByText(/801 of 800 characters: shorten it/)).toBeInTheDocument();
+  unmount();
+  render(<Play initial={view} />);
+  expect(screen.getByLabelText(/what should the code do/)).toHaveValue('a'.repeat(801));
+  sessionStorage.clear();
+});
+
+it('keeps what was typed while the AI was writing', async () => {
+  render(<Play initial={view} />);
+  answer({ ...view, prompts: 1, code: 'f', turns: [{ prompt: 'go', reply: 'Done.' }], run: { loadError: null, results: [{ passed: true }] } });
+  const box = screen.getByLabelText(/what should the code do/);
+  fireEvent.change(box, { target: { value: 'go' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+  fireEvent.change(box, { target: { value: 'next idea' } });
+  await screen.findByText(/Its code passes 1 of 1/);
+  expect(box).toHaveValue('next idea');
+  sessionStorage.clear();
+});
+
+it('shows the message to copy where the browser can neither share nor copy', () => {
+  window.matchMedia ??= (() => ({ matches: false })) as unknown as typeof window.matchMedia;
+  render(<Play initial={{ ...view, done: true, accepted: true, moves: 3, ai: { moves: 5 } } as View} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Challenge a friend' }));
+  expect(screen.getByRole('status')).toHaveTextContent(/Copy this message: LeetVibeCode: Double It.*beat=3/);
+});
+
 it('moves the keyboard to the result when the game ends', async () => {
   render(<Play initial={{ ...view, code: 'f', prompts: 1 }} />);
   answer({ ...view, code: 'f', prompts: 1, accepted: true, done: true, submissions: [{ passed: 2, total: 2, prompt: 1 }], moves: 2, ai: { moves: 3 } });

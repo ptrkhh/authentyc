@@ -14,11 +14,11 @@ export class DailyLimit extends Error {}
 /** The AI answered, and was paid for, but the answer is empty or cut off. */
 export class Unusable extends Error {}
 
-/** Players describe code in words. Three or more code signals means they pasted code. */
+/** Players describe code in words. Three or more code signals means they pasted code; "input => output" and a closing ";" are words. */
 export function looksLikeCode(prompt: string): boolean {
   if (prompt.includes('```')) return true;
   const signals =
-    /=>|===|!==|&&|\|\||\+\+|\+=|-=|;[ \t]*$|\b(?:const|let|var)\s+\w+\s*=|\bfunction\s*\w*\s*\(|\b(?:for|while|if|switch)\s*\(|\.\w+\(/gm;
+    /\([\w\s,]*\)\s*=>|===|!==|&&|\|\||\+\+|\+=|-=|\b(?:const|let|var)\s+\w+\s*=|\bfunction\s*\w*\s*\(|\b(?:for|while|if|switch)\s*\(|\.\w+\(/g;
   return (prompt.match(signals)?.length ?? 0) >= 3;
 }
 
