@@ -35,9 +35,9 @@ it('announces how the new code does, and sends one prompt for a double click', a
   fireEvent.click(send);
   expect(await screen.findByText(/Its code passes 1 of 1 tests you can see/)).toBeInTheDocument();
   expect(fetch).toHaveBeenCalledTimes(1);
-  // The next step is right there, and a test that passes folds away.
+  // The next step is right there.
   expect(screen.getByRole('button', { name: /Submit to 2/ })).toBeInTheDocument();
-  expect(screen.getByText(/Example 1 ✓/).closest('details')).not.toHaveAttribute('open');
+  expect(screen.getByRole('heading', { name: 'Example 1 ✓' }).parentElement).toHaveTextContent('2 → 4');
 });
 
 it('starts from an input that is not an example, and names the tests that fail', async () => {
@@ -47,7 +47,7 @@ it('starts from an input that is not an example, and names the tests that fail',
   fireEvent.change(screen.getByLabelText(/what should the code do/), { target: { value: 'go' } });
   fireEvent.click(screen.getByRole('button', { name: 'Send' }));
   expect(await screen.findByText('Not yet: Example 1.')).toBeInTheDocument();
-  expect(screen.getByText(/Example 1 ✗/).closest('details')).toHaveAttribute('open');
+  expect(screen.getByRole('heading', { name: 'Example 1 ✗' }).parentElement).toHaveTextContent("AI's code: 5");
 });
 
 it('says what is stored and where prompts go before the first move', () => {
@@ -67,7 +67,7 @@ it('does nothing without a prompt or code, and says how to write text', () => {
   expect(screen.queryByRole('button', { name: /Submit to 2/ })).toBeNull();
   fireEvent.change(screen.getByLabelText('x ='), { target: { value: '"FFRF' } });
   fireEvent.click(screen.getByRole('button', { name: /Run the old system/ }));
-  expect(screen.getByRole('alert')).toHaveTextContent('Put text in "double quotes"');
+  expect(screen.getByRole('alert')).toHaveTextContent('x is missing a "');
   expect(fetch).not.toHaveBeenCalled();
 });
 

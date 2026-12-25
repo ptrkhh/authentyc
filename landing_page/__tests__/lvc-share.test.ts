@@ -23,5 +23,5 @@ it('reads what phones type', () => {
   expect(parseInput('x', '"Ana"', 'Ana Lim')).toEqual({ value: 'Ana' });
   expect(parseInput('x', '[["Ana", 5]', [])).toEqual({ error: 'x is missing a ]. Compare it with example 1.' });
   expect(parseInput('x', 'Ana', [])).toEqual({ error: expect.stringContaining('double quotes') });
-  expect(parseInput('x', '"Ana', 'Ana Lim')).toEqual({ error: expect.stringContaining('double quotes') });
+  expect(parseInput('x', '"Ana', 'Ana Lim')).toEqual({ error: 'x is missing a ". Compare it with example 1.' });
 });

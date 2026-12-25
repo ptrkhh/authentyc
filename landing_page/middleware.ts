@@ -17,7 +17,7 @@ export function middleware(request: NextRequest) {
   // LeetVibeCode is this app on its own host, with its own home page; every other page is shared.
   const response =
     pathname === '/' && request.headers.get('host') === LVC_HOST
-      ? NextResponse.rewrite(new URL('/lvc', request.url))
+      ? NextResponse.rewrite(new URL(`/lvc${request.nextUrl.search}`, request.url)) // with the link's tags, for lib/views.ts
       : NextResponse.next();
 
   // --- Security Headers ---
