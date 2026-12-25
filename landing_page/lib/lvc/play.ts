@@ -113,6 +113,15 @@ const movesOf = (a: Pick<Attempt, 'prompts' | 'tries' | 'submissions'>) => a.pro
 /** Its last submission is the accepted one, or none was. */
 const aiMoves = ({ ai }: Pick<ProblemRow, 'ai'>) => (ai.accepted ? ai.prompts + ai.probes + ai.wrong + 1 : null);
 
+const AI_OFF = 'The free AI has written all it can today. It is back at 00:00 UTC, and your progress is saved.';
+/** One row a day in rate_limits turns the AI off for everyone until 00:00 UTC. Insert it by hand to stop the AI at once. */
+const aiOffToday = () => ({ identifier: 'everyone', endpoint: 'lvc-ai-off', window_start: `${today()}T00:00:00Z` });
+export async function aiIsOff(): Promise<boolean> {
+  const { data, error } = await supabaseServer.from('rate_limits').select('endpoint').match(aiOffToday()).maybeSingle();
+  if (error) console.error('[lvc] could not read whether the AI is off', error);
+  return Boolean(data);
+}
+
 const done = (a: Attempt) => a.accepted_at !== null || a.prompts >= MAX_PROMPTS;
 const finished = (a: Attempt) => ({ error: a.accepted_at ? 'You already solved this problem.' : 'You have used all your prompts.', status: 409 });
 
@@ -127,8 +136,8 @@ async function save(a: Attempt, changes: Partial<Attempt>): Promise<Outcome> {
   return data ? { attempt: data } : { error: 'This problem changed in another tab. Reload the page to continue.', status: 409 };
 }
 
-/** Practice inputs are small, so its code gets less time than the scored challenge's: 1 second a test, 5 in all. */
-const judge = (p: ProblemRow, code: string, cases: TestCase[]) => runCases(code, p.fn_name, cases, 1_000, 5_000);
+/** Practice inputs are small, so its code gets less time than the scored challenge's. Endless loops spend the month's processor time. */
+const judge = (p: ProblemRow, code: string, cases: TestCase[]) => runCases(code, p.fn_name, cases, 500, 2_000);
 /** The code's results on everything the player can see: the examples and their own inputs. */
 const check = (p: ProblemRow, code: string, tries: TestCase[]) => (code ? judge(p, code, [...p.examples, ...tries]) : null);
 
@@ -138,13 +147,16 @@ export async function prompt(p: ProblemRow, a: Attempt, text: string): Promise<O
   if (!text) return { error: 'Write a prompt first.', status: 400 };
   if (text.length > MAX_PROMPT_CHARS) return { error: `A prompt can be at most ${MAX_PROMPT_CHARS} characters.`, status: 400 };
   if (looksLikeCode(text)) return { error: 'That looks like code. Say what you want in words: the AI writes the code.', status: 400 };
+  if (await aiIsOff()) return { error: `${AI_OFF} You keep this prompt.`, status: 503 };
   let answer;
   try {
     answer = await ask({ title: p.title, statement: p.statement, fnName: p.fn_name }, a.code, a.history, text);
   } catch (error) {
     console.error('[lvc/prompt] the AI failed', error);
     if (error instanceof DailyLimit) {
-      return { error: 'The free AI has written all it can today. It is back at 00:00 UTC, and your progress is saved. You keep this prompt.', status: 503 };
+      const { error: unsaved } = await supabaseServer.from('rate_limits').upsert({ ...aiOffToday(), request_count: 1 }, { onConflict: 'identifier,endpoint,window_start' });
+      if (unsaved) console.error('[lvc] could not save that the AI is off', unsaved);
+      return { error: `${AI_OFF} You keep this prompt.`, status: 503 };
     }
     return { error: 'The AI did not answer. Try again in a minute: you keep this prompt.', status: 503 };
   }

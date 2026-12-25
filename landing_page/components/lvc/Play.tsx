@@ -110,7 +110,7 @@ export function parseInput(name: string, text: string, example: unknown): { valu
 }
 
 /** `beat` is the moves of the friend who sent the link; `next` is how long until the next problem. */
-export function Play({ initial, beat, next }: { initial: View; beat?: number; next?: string }) {
+export function Play({ initial, beat, next, aiOff }: { initial: View; beat?: number; next?: string; aiOff?: boolean }) {
   const [view, setView] = useState(initial);
   const [busy, setBusy] = useState<Action | ''>('');
   const [latest, setLatest] = useState<Action | ''>('');
@@ -221,6 +221,12 @@ export function Play({ initial, beat, next }: { initial: View; beat?: number; ne
     <>
       <h1 className="font-display text-3xl font-bold">{view.title}</h1>
       <p className="mt-2 text-sm text-muted-foreground">{[view.difficulty, ...view.tags].join(' · ')}</p>
+      {aiOff && !view.done && (
+        <p className="mt-4 rounded-md border border-brand-primary/50 p-3">
+          The free AI has written all it can today. It is back at 00:00 UTC (07:00 in Jakarta). You can already run the old system and
+          look for its rules: your progress is saved.
+        </p>
+      )}
       {beat && !view.done && (
         <p className="mt-4 text-lg font-semibold text-brand-primary">You are challenged: solve this in fewer than {beat} moves.</p>
       )}
@@ -429,9 +435,9 @@ export function Play({ initial, beat, next }: { initial: View; beat?: number; ne
               <Button
                 type="button"
                 className={`mt-3 ${primaryClass} ${offClass}`}
-                {...press(!prompt.trim(), async () => (await act('prompt', { prompt })) && setPrompt(''))}
+                {...press(!prompt.trim() || Boolean(aiOff), async () => (await act('prompt', { prompt })) && setPrompt(''))}
               >
-                {busy === 'prompt' ? 'The AI is writing…' : 'Send'}
+                {busy === 'prompt' ? 'The AI is writing…' : aiOff ? 'The AI is back at 00:00 UTC' : 'Send'}
               </Button>
               {busy === 'prompt' && <p className="mt-2 text-sm text-muted-foreground">This takes a few seconds.</p>}
               {notice}

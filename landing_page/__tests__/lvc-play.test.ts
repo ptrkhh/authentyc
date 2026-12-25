@@ -71,6 +71,8 @@ jest.mock('../lib/supabase/server', () => ({
         select: () => q,
         order: () => q,
         eq: (key: string, value: unknown) => ((where[key] = value), q),
+        match: (values: Row) => (Object.assign(where, values), q),
+        upsert: (row: Row) => ((write = { kind: 'insert', row }), q),
         insert: (row: Row) => ((write = { kind: 'insert', row }), q),
         update: (row: Row) => ((write = { kind: 'update', row }), q),
         single: async () => run(true),
@@ -83,7 +85,7 @@ jest.mock('../lib/supabase/server', () => ({
 }));
 
 import { POST } from '@/app/api/lvc/[action]/route';
-import { listProblems, loadAttempt, loadProblem, tryInput, viewOf, type Attempt } from '@/lib/lvc/play';
+import { aiIsOff, listProblems, loadAttempt, loadProblem, tryInput, viewOf, type Attempt } from '@/lib/lvc/play';
 
 let cookie = '';
 async function move(action: string, body: Row = {}, country = '') {
@@ -98,7 +100,7 @@ async function move(action: string, body: Row = {}, country = '') {
 }
 
 beforeEach(() => {
-  db = { lvc_problems: [structuredClone(problem)], lvc_attempts: [] };
+  db = { lvc_problems: [structuredClone(problem)], lvc_attempts: [], rate_limits: [] };
   replies = [];
   cookie = '';
   used = {};
@@ -136,6 +138,14 @@ test('the daily limit says when the AI is back and costs nothing', async () => {
   expect(status).toBe(503);
   expect(body.error).toMatch(/back at 00:00 UTC/);
   expect(db.lvc_attempts).toEqual([]);
+  // From now on nobody asks the AI again today, and running the old system still works.
+  expect(await aiIsOff()).toBe(true);
+  replies = [NAIVE];
+  expect((await move('prompt', { prompt: 'Double it.' })).status).toBe(503);
+  expect(replies).toHaveLength(1);
+  expect((await move('try', { args: [-3] })).status).toBe(200);
+  db.rate_limits[0].window_start = '2026-01-01T00:00:00Z';
+  expect(await aiIsOff()).toBe(false);
 });
 
 test('players in countries we do not serve get no cookie and store nothing', async () => {

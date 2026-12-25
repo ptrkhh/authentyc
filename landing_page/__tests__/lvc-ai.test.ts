@@ -47,6 +47,7 @@ test.each([
 ])('%s is a failure, so the prompt is not counted', async (_, choice) => {
   global.fetch = jest.fn(async () => new Response(JSON.stringify({ choices: choice ? [choice] : [] }))) as typeof fetch;
   await expect(ask({ title: 't', statement: 's', fnName: 'f' }, '', [], 'go', {} as NodeJS.ProcessEnv)).rejects.toThrow('no usable answer');
+  expect(fetch).toHaveBeenCalledTimes(1); // asking again would double the cost of a prompt that forces a cut-off
 });
 
 test('one failure is retried, and a spent allowance is not', async () => {

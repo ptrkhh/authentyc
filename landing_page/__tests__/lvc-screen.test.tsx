@@ -71,6 +71,15 @@ it('does nothing without a prompt or code, and says how to write text', () => {
   expect(fetch).not.toHaveBeenCalled();
 });
 
+it('says that the AI is empty before anyone writes a prompt', () => {
+  render(<Play initial={view} aiOff />);
+  expect(screen.getByText(/The free AI has written all it can today/)).toBeInTheDocument();
+  answer(view);
+  fireEvent.change(screen.getByLabelText(/what should the code do/), { target: { value: 'go' } });
+  fireEvent.click(screen.getByRole('button', { name: 'The AI is back at 00:00 UTC' }));
+  expect(fetch).not.toHaveBeenCalled();
+});
+
 it('moves the keyboard to the result when the game ends', async () => {
   render(<Play initial={{ ...view, code: 'f', prompts: 1 }} />);
   answer({ ...view, code: 'f', prompts: 1, accepted: true, done: true, submissions: [{ passed: 2, total: 2, prompt: 1 }], moves: 2, ai: { moves: 3 } });

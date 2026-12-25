@@ -7,7 +7,7 @@ import { Play } from '@/components/lvc/Play';
 import { LVC_URL } from '@/lib/constants';
 import { isServed } from '@/lib/countries';
 import { practiceMetadata } from '@/lib/lvc/metadata';
-import { loadAttempt, loadProblem, nextProblemDay, timeUntil, viewOf } from '@/lib/lvc/play';
+import { aiIsOff, loadAttempt, loadProblem, nextProblemDay, timeUntil, viewOf } from '@/lib/lvc/play';
 import { countView } from '@/lib/views';
 
 export const dynamic = 'force-dynamic';
@@ -34,7 +34,7 @@ export default async function ProblemPage({ params, searchParams }: Props) {
   await countView(`/lvc/problems/${problem.slug}`, searchParams);
   const attempt = await loadAttempt((await cookies()).get('lvc_player')?.value, problem.slug);
   const visitor = await headers();
-  const next = await nextProblemDay();
+  const [next, aiOff] = await Promise.all([nextProblemDay(), aiIsOff()]);
   // A challenge link carries the friend's number of moves, and nothing else from the link is shown.
   const beat = Number((await searchParams).beat);
   const home = visitor.get('host') === new URL(LVC_URL).host ? '/' : '/lvc';
@@ -49,7 +49,7 @@ export default async function ProblemPage({ params, searchParams }: Props) {
           Problems
         </Link>
       </p>
-      {isServed(visitor) ? <Play initial={viewOf(problem, attempt)} beat={Number.isInteger(beat) && beat >= 2 && beat <= 99 ? beat : undefined} next={next && timeUntil(next)} /> : <p>LeetVibeCode is not available in your country yet.</p>}
+      {isServed(visitor) ? <Play initial={viewOf(problem, attempt)} beat={Number.isInteger(beat) && beat >= 2 && beat <= 99 ? beat : undefined} next={next && timeUntil(next)} aiOff={aiOff} /> : <p>LeetVibeCode is not available in your country yet.</p>}
     </main>
   );
 }
