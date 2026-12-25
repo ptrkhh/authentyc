@@ -25,6 +25,7 @@ export type ProblemRow = {
   lazy: { passed: number; total: number };
   ai: { accepted: boolean; prompts: number; probes: number; wrong: number };
   published: boolean;
+  publish_on: string;
 };
 export type Submission = { passed: number; total: number; prompt: number };
 export type Attempt = {
@@ -43,21 +44,25 @@ export type Attempt = {
 };
 export type Outcome = { attempt: Attempt } | { error: string; status: number };
 
+const today = () => new Date().toISOString().slice(0, 10);
+
 export async function loadProblem(slug: string): Promise<ProblemRow | null> {
   const { data, error } = await supabaseServer.from('lvc_problems').select('*').eq('slug', slug).maybeSingle();
   if (error) throw error;
-  // Unpublished problems are for tests on previews.
-  return data && (data.published || process.env.VERCEL_ENV !== 'production') ? data : null;
+  // Unpublished and coming problems are for tests on previews.
+  return data && ((data.published && data.publish_on <= today()) || process.env.VERCEL_ENV !== 'production') ? data : null;
 }
 
-/** The published problems, with the player's progress on each. */
+/** The published problems, newest first, with the player's progress on each, and the day the next one comes. */
 export async function listProblems(player: string | undefined) {
   const { data, error } = await supabaseServer
     .from('lvc_problems')
-    .select('slug, title, difficulty, tags')
+    .select('slug, title, difficulty, tags, publish_on')
     .eq('published', true)
+    .order('publish_on', { ascending: false })
     .order('position');
   if (error) throw error;
+  const all = data as Pick<ProblemRow, 'slug' | 'title' | 'difficulty' | 'tags' | 'publish_on'>[];
   const mine = new Map<string, string>();
   if (player && UUID.test(player)) {
     const { data: attempts, error: attemptsError } = await supabaseServer
@@ -67,7 +72,11 @@ export async function listProblems(player: string | undefined) {
     if (attemptsError) throw attemptsError;
     for (const a of attempts) mine.set(a.problem, a.accepted_at ? 'Accepted' : 'Tried');
   }
-  return (data as Pick<ProblemRow, 'slug' | 'title' | 'difficulty' | 'tags'>[]).map((p) => ({ ...p, status: mine.get(p.slug) }));
+  const day = today();
+  return {
+    problems: all.filter((p) => p.publish_on <= day).map((p) => ({ ...p, isNew: p.publish_on === day, status: mine.get(p.slug) })),
+    next: all.filter((p) => p.publish_on > day).at(-1)?.publish_on,
+  };
 }
 
 export async function loadAttempt(player: string | undefined, slug: string): Promise<Attempt> {

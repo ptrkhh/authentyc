@@ -27,6 +27,7 @@ const problem = {
   lazy: { passed: 1, total: 2 },
   ai: { accepted: true, prompts: 2, probes: 1, wrong: 1 },
   published: true,
+  publish_on: '2026-12-24',
 };
 const NAIVE = 'Done.\n```js\nfunction double(x) { return x * 2; }\n```';
 const FIXED = 'Fixed.\n```js\nfunction double(x) { return x < 0 ? 0 : x * 2; }\n```';
@@ -82,7 +83,7 @@ jest.mock('../lib/supabase/server', () => ({
 }));
 
 import { POST } from '@/app/api/lvc/[action]/route';
-import { loadAttempt, loadProblem, tryInput, viewOf, type Attempt } from '@/lib/lvc/play';
+import { listProblems, loadAttempt, loadProblem, tryInput, viewOf, type Attempt } from '@/lib/lvc/play';
 
 let cookie = '';
 async function move(action: string, body: Row = {}, country = '') {
@@ -204,4 +205,20 @@ test('one address gets enough prompts for every problem in a day, but not the wh
 test('measures the body it received, whatever length the request claims', async () => {
   const { status } = await move('try', { args: ['x'.repeat(60_000)] });
   expect(status).toBe(413);
+});
+
+test('a problem stays hidden until its day', async () => {
+  const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+  // The fake database keeps the order it is given: newest first, as the query asks.
+  db.lvc_problems = [2, 1, 0, -1].map((n) => ({ ...structuredClone(problem), slug: `day${n}`, publish_on: day(n) }));
+  const { problems, next } = await listProblems(undefined);
+  expect(problems.map((p) => [p.slug, p.isNew])).toEqual([['day0', true], ['day-1', false]]);
+  expect(next).toBe(day(1));
+  process.env.VERCEL_ENV = 'production';
+  try {
+    expect(await loadProblem('day1')).toBeNull();
+    expect(await loadProblem('day0')).not.toBeNull();
+  } finally {
+    delete process.env.VERCEL_ENV;
+  }
 });
