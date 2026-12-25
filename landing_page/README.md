@@ -13,7 +13,7 @@ Copy lives in `lib/copy.ts`, emails in `lib/email/templates.ts`, and the countri
 
 ## Stack
 
-Next.js 15 (App Router) and React 19, Tailwind, Supabase (Postgres and file storage, Singapore), Resend for email, PostHog for analytics, hosted on Vercel with functions in Singapore. Developers' code runs in QuickJS (WebAssembly) with no network or file access: `lib/worktest/judge.ts`.
+Next.js 15 (App Router) and React 19, Tailwind, Supabase (Postgres and file storage, Singapore), Resend for email, hosted on Vercel with functions in Singapore. Developers' code runs in QuickJS (WebAssembly) with no network or file access: `lib/worktest/judge.ts`.
 
 ## Run
 

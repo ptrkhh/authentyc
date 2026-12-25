@@ -1,13 +1,12 @@
 /**
  * Root Layout
  *
- * App-wide layout with SEO metadata and providers.
+ * App-wide layout with SEO metadata.
  */
 
 import type { Metadata } from 'next';
 import { Inter, Space_Grotesk } from 'next/font/google';
 import './globals.css';
-import { Providers } from './providers';
 import { COMPANY_INFO, SITE_URL } from '@/lib/constants';
 
 const inter = Inter({
@@ -58,7 +57,7 @@ export default function RootLayout({
         <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:top-4 focus:left-4 focus:bg-brand-primary focus:text-white focus:px-4 focus:py-2 focus:rounded-md focus:text-sm">
           Skip to main content
         </a>
-        <Providers>{children}</Providers>
+        {children}
       </body>
     </html>
   );

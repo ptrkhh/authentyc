@@ -8,10 +8,14 @@ import { LVC_URL } from '@/lib/constants';
 import { isServed } from '@/lib/countries';
 import { practiceMetadata } from '@/lib/lvc/metadata';
 import { loadAttempt, loadProblem, viewOf } from '@/lib/lvc/play';
+import { countView } from '@/lib/views';
 
 export const dynamic = 'force-dynamic';
 
-type Props = { params: Promise<{ slug: string }> };
+type Props = {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
 const problemOf = cache(loadProblem);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -24,9 +28,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   );
 }
 
-export default async function ProblemPage({ params }: Props) {
+export default async function ProblemPage({ params, searchParams }: Props) {
   const problem = await problemOf((await params).slug);
   if (!problem) notFound();
+  await countView(`/lvc/problems/${problem.slug}`, searchParams);
   const attempt = await loadAttempt((await cookies()).get('lvc_player')?.value, problem.slug);
   const visitor = await headers();
   const home = visitor.get('host') === new URL(LVC_URL).host ? '/' : '/lvc';

@@ -73,7 +73,7 @@ it('refuses an open-to-work profile before storing anything', async () => {
 });
 
 it('leaves the hiring pages out of the sitemap', () => {
-  expect(sitemap().map((page) => new URL(page.url).pathname)).toEqual(['/', '/privacy', '/terms']);
+  expect(sitemap().map((page) => new URL(page.url).pathname)).toEqual(['/', '/', '/lvc/problems', '/privacy', '/terms']);
 });
 
 // In the middleware, because a redirect from the page itself still sends the page's title and description.

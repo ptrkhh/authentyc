@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { PageAnalytics } from '@/components/analytics/PageAnalytics';
 import { Landing } from '@/components/landing/Landing';
 import { COMPANY_INFO, HIRING_OPEN, LVC_URL } from '@/lib/constants';
 import { EMPLOYER_COPY } from '@/lib/copy';
@@ -14,7 +13,6 @@ export default function Home() {
   if (HIRING_OPEN) return <Landing copy={EMPLOYER_COPY} />;
   return (
     <div className="mx-auto flex min-h-screen max-w-3xl flex-col px-6 py-6">
-      <PageAnalytics />
       <header className="font-display text-xl font-bold">{COMPANY_INFO.NAME}</header>
       <main id="main-content" className="flex-1 py-16">
         <h1 className="font-display text-4xl font-bold leading-tight sm:text-5xl">

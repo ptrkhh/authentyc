@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { LVC_URL } from '@/lib/constants';
 import { practiceMetadata } from '@/lib/lvc/metadata';
 import { listProblems, UUID } from '@/lib/lvc/play';
+import { countView } from '@/lib/views';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,7 +13,10 @@ export const metadata = practiceMetadata(
   '/lvc/problems',
 );
 
-export default async function ProblemsPage() {
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+export default async function ProblemsPage({ searchParams }: Props) {
+  await countView('/lvc/problems', searchParams);
   const player = (await cookies()).get('lvc_player')?.value;
   const problems = await listProblems(player);
   const home = (await headers()).get('host') === new URL(LVC_URL).host ? '/' : '/lvc';

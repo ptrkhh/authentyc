@@ -39,7 +39,6 @@ jobs:
         run: npm run build
         env:
           NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
-          NEXT_PUBLIC_POSTHOG_KEY: placeholder
           NEXT_PUBLIC_SITE_URL: https://authentyc.ai
           # Build imports route modules; supabase/server.ts throws at module load
           # if this is unset. Placeholder only: the build makes no real calls.

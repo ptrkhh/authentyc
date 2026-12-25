@@ -4,6 +4,7 @@ import { Landing } from '@/components/landing/Landing';
 import { Leaderboard } from '@/components/lvc/Leaderboard';
 import { LVC_URL } from '@/lib/constants';
 import { LVC_COPY } from '@/lib/copy';
+import { countView } from '@/lib/views';
 
 // The leaderboard is read on every visit, and the build has no database.
 export const dynamic = 'force-dynamic';
@@ -20,8 +21,11 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image', title, description },
 };
 
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
 /** LeetVibeCode's home. middleware.ts serves it at / on LeetVibeCode's host. */
-export default function LeetVibeCodeHome() {
+export default async function LeetVibeCodeHome({ searchParams }: Props) {
+  await countView('/lvc', searchParams);
   return (
     <Landing copy={LVC_COPY}>
       <h2 className="font-display text-3xl font-semibold">Practice first, no sign-up</h2>
