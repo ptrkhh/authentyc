@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { trackEvent } from '@/lib/analytics/posthog';
 import type { Copy } from '@/lib/copy';
 import type { Site } from '@/lib/constants';
 
@@ -41,7 +40,6 @@ export function SignupForm({ side, site, lang, form, countries, defaultCountry }
       });
       if (response.ok) {
         setStatus('done');
-        trackEvent('signup', { side, site, lang, country: body.country });
         return;
       }
       setError(

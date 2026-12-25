@@ -55,7 +55,6 @@ Before real developers take a challenge:
 
 With a date:
 - By 16 March 2027: schedule the next LinkedIn posts. They are written and wait in the private ops folder, but LinkedIn takes them only three months ahead, so do this again every few weeks.
-- By 16 January 2027: ask for consent before PostHog analytics.
 - By 25 December 2027: extend the Cloudflare key of the practice problems' AI. Practice stops working without it.
 
 Before employers get access:

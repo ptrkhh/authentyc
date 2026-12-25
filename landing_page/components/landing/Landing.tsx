@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { PageAnalytics } from '@/components/analytics/PageAnalytics';
 import { SignupForm } from '@/components/landing/SignupForm';
 import { COMPANY_INFO } from '@/lib/constants';
 import type { Copy } from '@/lib/copy';
@@ -19,7 +18,6 @@ export function Landing({ copy, children }: { copy: Copy; children?: ReactNode }
 
   return (
     <div lang={copy.lang} className="min-h-screen bg-dark-950">
-      <PageAnalytics />
       <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-6">
         <span className="font-display text-xl font-bold">{copy.brand ?? COMPANY_INFO.NAME}</span>
         <div className="flex flex-wrap justify-end gap-x-5 gap-y-1 text-sm">

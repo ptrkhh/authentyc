@@ -12,8 +12,6 @@ import { signupSchema } from '@/lib/utils/validation';
 
 expect.extend(toHaveNoViolations);
 
-jest.mock('../lib/analytics/posthog', () => ({ trackEvent: jest.fn() }));
-jest.mock('../lib/analytics/useScrollTracking', () => ({ useScrollTracking: () => {} }));
 
 it.each([
   ['employer', EMPLOYER_COPY],

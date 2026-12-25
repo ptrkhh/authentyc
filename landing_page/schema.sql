@@ -215,6 +215,27 @@ select cron.schedule(
   $$delete from public.lvc_attempts where updated_at < now() - interval '1 year'$$
 );
 
+-- How often each page was opened and where people came from. No IP address, cookie or player ID.
+create table page_views (
+  day date not null,
+  path text not null,
+  source text not null,
+  views integer not null default 1,
+  primary key (day, path, source)
+);
+-- Made-up tags could fill the table: past 500 rows a day, new sources count as 'other'.
+create function count_view(p_path text, p_source text) returns void
+language sql
+set search_path = public
+as $$
+  insert into page_views (day, path, source)
+  select (now() at time zone 'utc')::date, p_path,
+    case when (select count(*) from page_views where day = (now() at time zone 'utc')::date) < 500
+      then p_source else 'other' end
+  on conflict (day, path, source) do update set views = page_views.views + 1;
+$$;
+revoke execute on function count_view(text, text) from public, anon, authenticated;
+
 alter table developers enable row level security;
 alter table employers enable row level security;
 alter table test_variants enable row level security;
@@ -224,8 +245,9 @@ alter table email_jobs enable row level security;
 alter table rate_limits enable row level security;
 alter table lvc_problems enable row level security;
 alter table lvc_attempts enable row level security;
+alter table page_views enable row level security;
 revoke all on developers, employers, test_variants, test_sessions, test_events, email_jobs, rate_limits,
-  lvc_problems, lvc_attempts from anon, authenticated;
+  lvc_problems, lvc_attempts, page_views from anon, authenticated;
 
 -- Deleting a person (privacy requests, within 72 hours):
 --   delete from developers where email = '...';   -- cascades to their test session and events

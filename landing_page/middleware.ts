@@ -37,13 +37,13 @@ export function middleware(request: NextRequest) {
     "default-src 'self'",
     // unsafe-inline needed for Next.js bootstrap scripts; unsafe-eval only needed in dev (HMR)
     isDev
-      ? "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://us.i.posthog.com"
-      : "script-src 'self' 'unsafe-inline' https://us.i.posthog.com",
+      ? "script-src 'self' 'unsafe-inline' 'unsafe-eval'"
+      : "script-src 'self' 'unsafe-inline'",
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https://epdjtermjtfijzmhxzoo.supabase.co",
     "font-src 'self'",
     "media-src 'self' blob:",
-    `connect-src 'self' https://epdjtermjtfijzmhxzoo.supabase.co https://us.i.posthog.com https://us.posthog.com https://api.resend.com`,
+    `connect-src 'self' https://epdjtermjtfijzmhxzoo.supabase.co https://api.resend.com`,
     "frame-ancestors 'none'",
     "object-src 'none'",
     "base-uri 'self'",
