@@ -41,6 +41,17 @@ export function Landing({ copy, children }: { copy: Copy; children?: ReactNode }
             <p className="text-sm font-medium text-brand-primary">{copy.hero.eyebrow}</p>
             <h1 className="mt-4 font-display text-4xl font-bold leading-tight sm:text-5xl">{copy.hero.title}</h1>
             <p className="mt-6 text-lg text-muted-foreground">{copy.hero.subtitle}</p>
+            {copy.hero.cta && (
+              <>
+                <Link
+                  href={copy.hero.cta.href}
+                  className="mt-8 inline-flex h-11 items-center rounded-md bg-brand-primary px-6 font-semibold text-dark-950 hover:bg-brand-primary-hover"
+                >
+                  {copy.hero.cta.label}
+                </Link>
+                <p className="mt-3 text-sm text-muted-foreground">{copy.hero.cta.note}</p>
+              </>
+            )}
           </div>
           <div className="rounded-xl border border-white/10 bg-dark-900 p-6 sm:p-8">
             <h2 className="font-display text-2xl font-semibold">{copy.form.heading}</h2>

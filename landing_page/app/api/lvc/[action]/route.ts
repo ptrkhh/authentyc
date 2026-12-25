@@ -10,7 +10,7 @@ import { isServed } from '@/lib/countries';
 import { loadAttempt, loadProblem, prompt, submit, tryInput, UUID, viewOf } from '@/lib/lvc/play';
 import { checkRateLimit, getClientIP } from '@/lib/utils/ratelimit';
 
-// The AI gets 45 seconds and judging about 5.
+// The AI gets 44 seconds at most and judging about 5.
 export const maxDuration = 60;
 const MAX_BODY = 50_000;
 // Per address and day: prompts spend the free daily allowance that everyone shares, and the others hold a

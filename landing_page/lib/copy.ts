@@ -17,7 +17,7 @@ export interface Copy {
   brand?: string;
   /** Header links to the other pages; `lang` marks a link to another language. */
   links: { href: string; label: string; lang?: Lang }[];
-  hero: { eyebrow: string; title: string; subtitle: string };
+  hero: { eyebrow: string; title: string; subtitle: string; cta?: { label: string; href: string; note: string } };
   steps: { heading: string; items: Item[] };
   points: { heading: string; items: Item[] };
   notice?: Item;
@@ -386,6 +386,11 @@ export const LVC_COPY: Copy = {
     title: 'Can you beat AI alone?',
     subtitle:
       'Solve a coding challenge with any AI you like, agents included. The brief is incomplete and the old code has undocumented quirks, so you probe it with a few runs before you build. Hidden tests score your code out of 100, and you see it next to what an AI coding agent scores working alone.',
+    cta: {
+      label: 'Play a practice problem',
+      href: '/lvc/problems',
+      note: 'Takes a few minutes in your browser, no sign-up. The scored challenge is separate: your own AI tools, 45 minutes, one try.',
+    },
   },
   steps: {
     heading: 'How it works',

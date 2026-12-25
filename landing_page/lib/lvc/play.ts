@@ -1,7 +1,7 @@
 // LeetVibeCode practice. The player prompts the built-in AI, which writes all the code; runs the old
 // system on inputs of their choice to find the rules its statement leaves out; and submits to hidden
-// tests. The old system's code and the hidden tests never leave the server; the reference lines
-// ("Implement it." alone, an AI player) show once the player is done.
+// tests. The old system's code and the hidden tests never leave the server; how an AI player did
+// shows once the player is done.
 import { supabaseServer } from '@/lib/supabase/server';
 import { runCases, runOracle, type RunResult, type TestCase } from '@/lib/worktest/judge';
 import { ask, DailyLimit, looksLikeCode, MAX_PROMPT_CHARS, type Turn } from './ai';
@@ -18,6 +18,7 @@ export type ProblemRow = {
   fn_name: string;
   params: string[];
   examples: TestCase[];
+  starter: unknown[] | null;
   cases: TestCase[];
   oracle_js: string;
   probes: number;
@@ -128,7 +129,7 @@ export async function tryInput(p: ProblemRow, a: Attempt, args: unknown): Promis
   if (done(a)) return finished(a);
   const key = JSON.stringify(args);
   const seen = [...p.examples, ...a.tries].findIndex((c) => JSON.stringify(c.args) === key);
-  if (seen >= 0) return { error: seen < p.examples.length ? `That is example ${seen + 1}.` : 'You already ran that input.', status: 400 };
+  if (seen >= 0) return { error: seen < p.examples.length ? `That is example ${seen + 1}, which you can see below. Change it first.` : 'You already ran that input. Change it first.', status: 400 };
   if (a.tries.length >= p.probes) return { error: 'You have used all your runs of the old system.', status: 429 };
   const result = await runOracle(p.oracle_js, args);
   if ('error' in result) return { error: `The old system rejects that input: ${result.error} This run was free.`, status: 400 };
@@ -159,6 +160,7 @@ export function viewOf(p: ProblemRow, a: Attempt) {
     statement: p.statement,
     params: p.params,
     examples: p.examples,
+    starter: p.starter,
     tries: a.tries,
     maxTries: p.probes,
     run: a.run,
@@ -171,7 +173,8 @@ export function viewOf(p: ProblemRow, a: Attempt) {
     hidden: p.cases.length,
     accepted: a.accepted_at !== null,
     done: done(a),
-    lines: done(a) ? { lazy: p.lazy, ai: p.ai } : null,
+    lazy: p.lazy,
+    lines: done(a) ? { ai: p.ai } : null,
   };
 }
 export type View = ReturnType<typeof viewOf>;

@@ -1,6 +1,7 @@
 // The built-in AI every player shares. One OpenAI-compatible chat call per prompt, so any
 // provider works: LVC_AI_BASE_URL (Cloudflare Workers AI, OpenRouter...), LVC_AI_KEY, LVC_AI_MODEL,
-// and LVC_AI_PARAMS, JSON merged into the request: providers switch a model's thinking off differently.
+// and LVC_AI_PARAMS, JSON merged into the request: providers set a model's thinking differently.
+// Pick a model that thinks outside its answer: one with thinking off argued with itself in code comments until it was cut off.
 
 export const MAX_PROMPT_CHARS = 800;
 
@@ -29,7 +30,7 @@ export function extractCode(text: string): string | null {
 const system = (p: Problem) => `You are the coding assistant in LeetVibeCode. A player is solving the problem below by prompting you; they cannot type code, so you write all of it.
 
 Write plain JavaScript: no imports, no input or output, no console. The code must define function ${p.fnName}.
-Reply with at most three short sentences, then the complete code in one \`\`\`js block.
+Reply with at most three short sentences, then the complete code in one \`\`\`js block, short and without comments.
 
 # ${p.title}
 
@@ -47,7 +48,18 @@ export function messagesFor(problem: Problem, code: string, history: Turn[], pro
   ];
 }
 
-export async function ask(problem: Problem, code: string, history: Turn[], prompt: string, env = process.env): Promise<Answer> {
+/** Asks twice at most: a busy, slow or cut-off answer usually works the second time. */
+export async function ask(...args: Parameters<typeof askOnce>): Promise<Answer> {
+  try {
+    return await askOnce(...args);
+  } catch (error) {
+    if (error instanceof DailyLimit) throw error;
+    console.error('[lvc/ai] trying again after', error);
+    return askOnce(...args);
+  }
+}
+
+async function askOnce(problem: Problem, code: string, history: Turn[], prompt: string, env = process.env): Promise<Answer> {
   const res = await fetch(`${env.LVC_AI_BASE_URL}/chat/completions`, {
     method: 'POST',
     headers: { authorization: `Bearer ${env.LVC_AI_KEY}`, 'content-type': 'application/json' },
@@ -55,11 +67,11 @@ export async function ask(problem: Problem, code: string, history: Turn[], promp
       model: env.LVC_AI_MODEL,
       messages: messagesFor(problem, code, history, prompt),
       temperature: 0,
-      max_tokens: 1500, // a normal answer takes under 1,000; everyone shares the daily allowance
+      max_tokens: 2500, // a normal answer takes under 1,000, thinking included; everyone shares the daily allowance
       ...JSON.parse(env.LVC_AI_PARAMS || '{}'),
     }),
-    // Under the route's 60 seconds, with room to run the code: a function that is cut off loses the answer.
-    signal: AbortSignal.timeout(45_000),
+    // Twice this is under the route's 60 seconds, with room to run the code: a function that is cut off loses the answer.
+    signal: AbortSignal.timeout(22_000),
   });
   if (!res.ok) {
     const body = await res.text().catch(() => '');
@@ -71,6 +83,7 @@ export async function ask(problem: Problem, code: string, history: Turn[], promp
   const choice = data.choices?.[0];
   const reply: string = choice?.message?.content ?? '';
   const written = extractCode(reply);
-  if (!written && (!reply.trim() || choice.finish_reason === 'length' || reply.includes('```'))) throw new Error('The AI sent no usable answer.');
+  // A cut-off answer can hold an earlier draft that the model was about to replace.
+  if (choice?.finish_reason === 'length' || (!written && (!reply.trim() || reply.includes('```')))) throw new Error('The AI sent no usable answer.');
   return { reply, code: written, tokens: data.usage?.total_tokens ?? 0 };
 }
