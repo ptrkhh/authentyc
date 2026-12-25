@@ -165,6 +165,21 @@ export function Play({ initial }: { initial: View }) {
   const ready = visible.length > 0 && !failing.length;
   const lastTry = view.tries.at(-1);
   const resubmit = view.submissions.at(-1)?.prompt === view.prompts;
+  // Under both buttons that can be a player's first move: on a wide screen they are in different columns.
+  const notice = (
+    <p className="mt-3 text-sm text-muted-foreground">
+      By playing you confirm that you are 18 or over and agree to our{' '}
+      <Link href="/terms" className="underline">
+        terms
+      </Link>{' '}
+      and{' '}
+      <Link href="/privacy" className="underline">
+        privacy policy
+      </Link>
+      . We store your games in Singapore under a random ID in a cookie, for a year after your last move, and your prompts go to
+      an AI run by Cloudflare (United States). Do not put personal information in a prompt.
+    </p>
+  );
 
   return (
     <>
@@ -241,18 +256,7 @@ export function Play({ initial }: { initial: View }) {
               </p>
             )}
           </div>
-          <p className="mt-3 text-xs text-muted-foreground">
-            By playing you confirm that you are 18 or over and agree to our{' '}
-            <Link href="/terms" className="underline">
-              terms
-            </Link>{' '}
-            and{' '}
-            <Link href="/privacy" className="underline">
-              privacy policy
-            </Link>
-            . We store your games in Singapore under a random ID in a cookie, for a year after your last move, and your prompts go to
-            an AI run by Cloudflare (United States). Do not put personal information in a prompt.
-          </p>
+          {notice}
 
           <h2 className={headingClass}>Tests</h2>
           {view.run?.loadError && <p className={errorClass}>The AI&apos;s code does not run: {view.run.loadError}</p>}
@@ -394,6 +398,7 @@ export function Play({ initial }: { initial: View }) {
                 {busy === 'prompt' ? 'The AI is writing…' : 'Send'}
               </Button>
               {busy === 'prompt' && <p className="mt-2 text-sm text-muted-foreground">This takes a few seconds.</p>}
+              {notice}
             </>
           )}
           <div aria-live="polite">{alert('prompt')}</div>

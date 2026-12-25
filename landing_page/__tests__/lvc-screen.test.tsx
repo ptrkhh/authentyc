@@ -1,6 +1,6 @@
 // The practice screen must be usable by keyboard and screen reader: results are announced where the player is.
 import '@testing-library/jest-dom';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { axe, toHaveNoViolations } from 'jest-axe';
 import { Play } from '@/components/lvc/Play';
 import type { View } from '@/lib/lvc/play';
@@ -52,8 +52,12 @@ it('starts from an input that is not an example, and names the tests that fail',
 
 it('says what is stored and where prompts go before the first move', () => {
   render(<Play initial={view} />);
-  expect(screen.getByText(/By playing you confirm/)).toHaveTextContent(/18 or over.*random ID in a cookie.*Cloudflare/);
-  expect(screen.getByRole('link', { name: 'privacy policy' })).toHaveAttribute('href', '/privacy');
+  // Next to each button that can be the first move.
+  for (const name of [/Run the old system/, 'Send']) {
+    const notice = within(screen.getByRole('button', { name }).parentElement!).getByText(/By playing you confirm/);
+    expect(notice).toHaveTextContent(/18 or over.*random ID in a cookie.*Cloudflare/);
+    expect(within(notice).getByRole('link', { name: 'privacy policy' })).toHaveAttribute('href', '/privacy');
+  }
 });
 
 it('does nothing without a prompt or code, and says how to write text', () => {
