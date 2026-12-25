@@ -223,18 +223,33 @@ export function Play({ initial, beat, next, aiOff }: { initial: View; beat?: num
   // Plain links on this page: with next/link, Back shows the game as it was when the page first opened.
   // Under both buttons that can be a player's first move: on a wide screen they are in different columns.
   const notice = (
-    <p className="mt-3 text-sm text-muted-foreground">
-      By playing you confirm that you are 18 or over and agree to our{' '}
-      <a href="/terms" className="underline">
-        terms
-      </a>{' '}
-      and{' '}
-      <a href="/privacy" className="underline">
-        privacy policy
-      </a>
-      . We store your games in Singapore under a random ID in a cookie, for a year after your last move, and your prompts go to
-      an AI run by Cloudflare (United States). Do not put personal information in a prompt.
-    </p>
+    <div className="mt-3 space-y-1 text-sm text-muted-foreground">
+      <p>
+        By playing you confirm that you are 18 or over and agree to our{' '}
+        <a href="/terms" className="underline">
+          terms
+        </a>{' '}
+        and{' '}
+        <a href="/privacy" className="underline">
+          privacy policy
+        </a>
+        . We store your games in Singapore under a random ID in a cookie, for a year after your last move, and your prompts go to
+        an AI run by Cloudflare (United States). Do not put personal information in a prompt.
+      </p>
+      <details lang="id">
+        <summary className="cursor-pointer">Bahasa Indonesia</summary>
+        Dengan bermain, kamu menyatakan bahwa kamu berusia 18 tahun ke atas dan menyetujui{' '}
+        <a href="/terms#id" className="underline">
+          ketentuan
+        </a>{' '}
+        serta{' '}
+        <a href="/privacy#id" className="underline">
+          kebijakan privasi
+        </a>{' '}
+        kami. Kami menyimpan permainanmu di Singapura dengan ID acak dalam cookie, selama satu tahun setelah langkah terakhirmu, dan
+        prompt-mu dikirim ke AI yang dijalankan Cloudflare (Amerika Serikat). Jangan menulis informasi pribadi di dalam prompt.
+      </details>
+    </div>
   );
 
   return (

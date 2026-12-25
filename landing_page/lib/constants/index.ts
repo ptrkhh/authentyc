@@ -24,4 +24,4 @@ export type Site = 'authentyc' | 'lvc';
 export const HIRING_OPEN: boolean = false;
 
 /** Date of the privacy policy a sign-up agreed to; stored with each sign-up and profile as proof of consent. */
-export const CONSENT_VERSION = '2026-12-25';
+export const CONSENT_VERSION = '2026-12-28';
