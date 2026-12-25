@@ -258,8 +258,8 @@ export function Play({ initial }: { initial: View }) {
           {view.run?.loadError && <p className={errorClass}>The AI&apos;s code does not run: {view.run.loadError}</p>}
           {cases.map((c, i) => {
             const result = view.run?.results[i];
-            // What still needs a look is open; a test that passes folds away.
-            const open = result ? !result.passed : i < view.examples.length || i === cases.length - 1;
+            // What still needs a look is open: a failing test, or the newest input. The statement already shows the examples.
+            const open = result ? !result.passed : i >= view.examples.length && i === cases.length - 1;
             return (
               <details key={`${i}.${open}`} open={open} className="mt-5">
                 <summary className="cursor-pointer text-sm font-semibold">
