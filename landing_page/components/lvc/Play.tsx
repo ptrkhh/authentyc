@@ -74,10 +74,11 @@ export function shareText(view: View): string {
 /** Reads what a player typed as JSON. Phones type curly quotes, and nobody thinks to quote a plain name. */
 export function parseInput(name: string, text: string, example: unknown): { value: unknown } | { error: string } {
   const typed = text.trim().replace(/[“”„]/g, '"').replace(/[‘’]/g, "'");
+  // Digits without quotes are text too where the problem takes text.
+  if (typeof example === 'string' && typed && !/["[\]{}]/.test(typed)) return { value: typed };
   try {
     return { value: JSON.parse(typed) };
   } catch {
-    if (typeof example === 'string' && typed && !/["[\]{}]/.test(typed)) return { value: typed };
     // An odd number of quotes, or more opening than closing brackets.
     const missing = typed.split('"').length % 2 === 0 ? '""' : ['[]', '{}'].find(([open, close]) => typed.split(open).length > typed.split(close).length);
     return { error: missing ? `${name} is missing a ${missing[1]}. Compare it with example 1.` : `${name} is not valid JSON. Put text in "double quotes".` };
