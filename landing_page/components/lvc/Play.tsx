@@ -111,7 +111,7 @@ export function parseInput(name: string, text: string, example: unknown): { valu
 }
 
 /** `beat` is the moves of the friend who sent the link; `next` is how long until the next problem. */
-export function Play({ initial, beat, next, aiOff }: { initial: View; beat?: number; next?: string; aiOff?: boolean }) {
+export function Play({ initial, beat, next, aiOff, inIndonesia }: { initial: View; beat?: number; next?: string; aiOff?: boolean; inIndonesia?: boolean }) {
   const [view, setView] = useState(initial);
   const [busy, setBusy] = useState<Action | ''>('');
   const [latest, setLatest] = useState<Action | ''>('');
@@ -236,7 +236,7 @@ export function Play({ initial, beat, next, aiOff }: { initial: View; beat?: num
         . We store your games in Singapore under a random ID in a cookie, for a year after your last move, and your prompts go to
         an AI run by Cloudflare (United States). Do not put personal information in a prompt.
       </p>
-      <details lang="id">
+      <details lang="id" open={inIndonesia}>
         <summary className="cursor-pointer">Bahasa Indonesia</summary>
         Dengan bermain, kamu menyatakan bahwa kamu berusia 18 tahun ke atas dan menyetujui{' '}
         <a href="/terms#id" className="underline">

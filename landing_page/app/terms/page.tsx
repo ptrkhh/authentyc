@@ -67,7 +67,7 @@ export default function TermsPage() {
           {
             heading: 'Your data in the practice problems',
             body: [
-              'When you make your first move in a practice problem, you and Authentyc make a free agreement: we run the problem online, and you play it under these terms. For that we process your prompts, runs, code and results, and a random ID in a cookie. We need them to get the AI’s answer, test the code, show you the result and let you continue later.',
+              'When you make your first move in a practice problem, you and Authentyc make an agreement that costs you nothing: we run the problem online, and you play it under these terms. For that we process your prompts, runs, code and results, and a random ID in a cookie. We need them to get the AI’s answer, test the code, show you the result and let you continue later.',
               'If we do not process this data, you can read the problems but not play them. The effect on you is small: an AI system in the United States receives your prompts, and your games are stored in Singapore for one year after your last move. We do not use your results to make decisions about you.',
               'You can see, correct or delete your games, ask us to pause, or object, as our privacy policy explains. We guarantee that we process this data as Indonesian data protection law requires, that we respect your rights, that we keep the data secure and that we act on your requests within 72 hours.',
               'Those involved are you, Authentyc, Supabase (storage), Cloudflare (the AI) and our website host, which our privacy policy names.',
