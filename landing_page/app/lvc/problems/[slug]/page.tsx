@@ -1,13 +1,12 @@
 import type { Metadata } from 'next';
 import { cookies, headers } from 'next/headers';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { Play } from '@/components/lvc/Play';
 import { LVC_URL } from '@/lib/constants';
 import { isServed } from '@/lib/countries';
 import { practiceMetadata } from '@/lib/lvc/metadata';
-import { loadAttempt, loadProblem, viewOf } from '@/lib/lvc/play';
+import { aiIsOff, loadAttempt, loadProblem, nextProblemDay, timeUntil, viewOf } from '@/lib/lvc/play';
 import { countView } from '@/lib/views';
 
 export const dynamic = 'force-dynamic';
@@ -25,6 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     problem.title,
     'An old system follows a few rules that nobody wrote down. Find them, then prompt an AI to match it. Free, no sign-up.',
     `/lvc/problems/${problem.slug}`,
+    `/lvc/problems/${problem.slug}/opengraph-image`,
   );
 }
 
@@ -34,6 +34,9 @@ export default async function ProblemPage({ params, searchParams }: Props) {
   await countView(`/lvc/problems/${problem.slug}`, searchParams);
   const attempt = await loadAttempt((await cookies()).get('lvc_player')?.value, problem.slug);
   const visitor = await headers();
+  const [next, aiOff] = await Promise.all([nextProblemDay(), aiIsOff()]);
+  // A challenge link carries the friend's number of moves, and nothing else from the link is shown.
+  const beat = Number((await searchParams).beat);
   const home = visitor.get('host') === new URL(LVC_URL).host ? '/' : '/lvc';
   return (
     <main id="main-content" className="mx-auto max-w-6xl px-6 py-12">
@@ -42,11 +45,12 @@ export default async function ProblemPage({ params, searchParams }: Props) {
           LeetVibeCode
         </a>{' '}
         ·{' '}
-        <Link href="/lvc/problems" className="underline underline-offset-4">
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- Back would show an old game */}
+        <a href="/lvc/problems" className="underline underline-offset-4">
           Problems
-        </Link>
+        </a>
       </p>
-      {isServed(visitor) ? <Play initial={viewOf(problem, attempt)} /> : <p>LeetVibeCode is not available in your country yet.</p>}
+      {isServed(visitor) ? <Play initial={viewOf(problem, attempt)} beat={Number.isInteger(beat) && beat >= 2 && beat <= 99 ? beat : undefined} next={next && timeUntil(next)} aiOff={aiOff} /> : <p>LeetVibeCode is not available in your country yet.</p>}
     </main>
   );
 }

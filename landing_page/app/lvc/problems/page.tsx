@@ -1,8 +1,7 @@
 import { cookies, headers } from 'next/headers';
-import Link from 'next/link';
 import { LVC_URL } from '@/lib/constants';
 import { practiceMetadata } from '@/lib/lvc/metadata';
-import { listProblems, UUID } from '@/lib/lvc/play';
+import { listProblems, timeUntil, UUID } from '@/lib/lvc/play';
 import { countView } from '@/lib/views';
 
 export const dynamic = 'force-dynamic';
@@ -13,17 +12,12 @@ export const metadata = practiceMetadata(
   '/lvc/problems',
 );
 
-const hoursUntil = (day: string) => {
-  const hours = Math.ceil((Date.parse(day) - Date.now()) / 3_600_000);
-  return hours === 1 ? 'less than an hour' : hours <= 48 ? `${hours} hours` : `${Math.ceil(hours / 24)} days`;
-};
-
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export default async function ProblemsPage({ searchParams }: Props) {
   await countView('/lvc/problems', searchParams);
   const player = (await cookies()).get('lvc_player')?.value;
-  const { problems, next } = await listProblems(player);
+  const { problems, solved, next } = await listProblems(player);
   const home = (await headers()).get('host') === new URL(LVC_URL).host ? '/' : '/lvc';
   return (
     <main id="main-content" className="mx-auto max-w-3xl px-6 py-16">
@@ -37,22 +31,37 @@ export default async function ProblemsPage({ searchParams }: Props) {
         Each problem is an old system with secret rules. Run it to find them, then tell the AI what to build. You can&apos;t
         type code: you prompt the built-in AI, the same one for every player. Free, unranked, no sign-up.
       </p>
+      {solved.count > 0 && (
+        <p className="mt-6">
+          Of the newest {solved.of} problems you solved {solved.count}.{solved.beatAi > 0 && ` You beat the AI player on ${solved.beatAi}.`}
+          {solved.count < solved.of && ' The others are still open.'}
+        </p>
+      )}
       <ul className="mt-8 divide-y divide-white/10 border-y border-white/10">
         {problems.map((p) => (
           <li key={p.slug} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-4">
-            <Link href={`/lvc/problems/${p.slug}`} className="font-semibold underline-offset-4 hover:underline">
+            {/* Not next/link: Back would show the list as it was before the game. */}
+            <a href={`/lvc/problems/${p.slug}`} className="font-semibold underline-offset-4 hover:underline">
               {p.title}
-            </Link>
+            </a>
             <span className="text-sm text-muted-foreground">
-              {[p.isNew && 'New today', p.difficulty, ...p.tags, p.status].filter(Boolean).join(' · ')}
+              {[
+                p.isNew && 'New today',
+                p.difficulty,
+                ...p.tags,
+                p.moves && `Accepted in ${p.moves} moves`,
+                p.moves && p.aiMoves && `AI player: ${p.aiMoves}`,
+                p.moves === null && 'Tried',
+              ]
+                .filter(Boolean)
+                .join(' · ')}
             </span>
           </li>
         ))}
       </ul>
       {next && (
         <p className="mt-6 text-sm text-muted-foreground">
-          {/* A day starts at 00:00 UTC, 07:00 in Jakarta. */}
-          The next problem comes in {hoursUntil(next)}.
+          The next problem comes in {timeUntil(next)}.
         </p>
       )}
       {player && UUID.test(player) && (

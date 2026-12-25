@@ -11,12 +11,14 @@ export type Answer = { reply: string; code: string | null; tokens: number };
 
 /** The free daily allowance is spent (Cloudflare error 3036); it resets at 00:00 UTC. */
 export class DailyLimit extends Error {}
+/** The AI answered, and was paid for, but the answer is empty or cut off. */
+export class Unusable extends Error {}
 
-/** Players describe code in words. Three or more code signals means they pasted code. */
+/** Players describe code in words. Three or more code signals means they pasted code; "input => output" and a closing ";" are words. */
 export function looksLikeCode(prompt: string): boolean {
   if (prompt.includes('```')) return true;
   const signals =
-    /=>|===|!==|&&|\|\||\+\+|\+=|-=|;[ \t]*$|\b(?:const|let|var)\s+\w+\s*=|\bfunction\s*\w*\s*\(|\b(?:for|while|if|switch)\s*\(|\.\w+\(/gm;
+    /\([\w\s,]*\)\s*=>|===|!==|&&|\|\||\+\+|\+=|-=|\b(?:const|let|var)\s+\w+\s*=|\bfunction\s*\w*\s*\(|\b(?:for|while|if|switch)\s*\(|\.\w+\(/g;
   return (prompt.match(signals)?.length ?? 0) >= 3;
 }
 
@@ -48,12 +50,12 @@ export function messagesFor(problem: Problem, code: string, history: Turn[], pro
   ];
 }
 
-/** Asks twice at most: a busy, slow or cut-off answer usually works the second time. */
+/** Asks twice at most when the AI is busy or slow. A bad answer is not asked again: prompts that force one would cost everyone double. */
 export async function ask(...args: Parameters<typeof askOnce>): Promise<Answer> {
   try {
     return await askOnce(...args);
   } catch (error) {
-    if (error instanceof DailyLimit) throw error;
+    if (error instanceof DailyLimit || error instanceof Unusable) throw error;
     console.error('[lvc/ai] trying again after', error);
     return askOnce(...args);
   }
@@ -84,6 +86,6 @@ async function askOnce(problem: Problem, code: string, history: Turn[], prompt: 
   const reply: string = choice?.message?.content ?? '';
   const written = extractCode(reply);
   // A cut-off answer can hold an earlier draft that the model was about to replace.
-  if (choice?.finish_reason === 'length' || (!written && (!reply.trim() || reply.includes('```')))) throw new Error('The AI sent no usable answer.');
+  if (choice?.finish_reason === 'length' || (!written && (!reply.trim() || reply.includes('```')))) throw new Unusable('The AI sent no usable answer.');
   return { reply, code: written, tokens: data.usage?.total_tokens ?? 0 };
 }

@@ -10,7 +10,7 @@ expect.extend(toHaveNoViolations);
 const view = {
   slug: 'double', title: 'Double It', difficulty: 'Easy', tags: [], statement: 'Return twice `x`.', params: ['x'],
   examples: [{ args: [2], expected: 4 }], tries: [], maxTries: 2, run: null, code: '', turns: [], prompts: 0, maxPrompts: 10,
-  submissions: [], hidden: 2, accepted: false, done: false, lazy: { passed: 1, total: 2 }, lines: null, starter: [3],
+  submissions: [], hidden: 2, accepted: false, done: false, lazy: { passed: 1, total: 2 }, moves: 0, ai: null, starter: [3],
 } as unknown as View;
 const answer = (body: object) => (global.fetch = jest.fn(async () => ({ ok: true, json: async () => body })) as unknown as typeof fetch);
 
@@ -71,9 +71,63 @@ it('does nothing without a prompt or code, and says how to write text', () => {
   expect(fetch).not.toHaveBeenCalled();
 });
 
+it('says that the AI is empty before anyone writes a prompt', () => {
+  render(<Play initial={view} aiOff />);
+  expect(screen.getByText(/The free AI has written all it can today/)).toBeInTheDocument();
+  answer(view);
+  fireEvent.change(screen.getByLabelText(/what should the code do/), { target: { value: 'go' } });
+  fireEvent.click(screen.getByRole('button', { name: 'The AI is back at 00:00 UTC' }));
+  expect(fetch).not.toHaveBeenCalled();
+});
+
+it('keeps an unsent prompt over a reload, and never cuts a long one', () => {
+  const { unmount } = render(<Play initial={view} />);
+  fireEvent.change(screen.getByLabelText(/what should the code do/), { target: { value: 'a'.repeat(801) } });
+  answer(view);
+  fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+  expect(fetch).not.toHaveBeenCalled();
+  expect(screen.getByText(/801 of 800 characters: shorten it/)).toBeInTheDocument();
+  unmount();
+  render(<Play initial={view} />);
+  expect(screen.getByLabelText(/what should the code do/)).toHaveValue('a'.repeat(801));
+  sessionStorage.clear();
+});
+
+it('keeps what was typed while the AI was writing', async () => {
+  render(<Play initial={view} />);
+  answer({ ...view, prompts: 1, code: 'f', turns: [{ prompt: 'go', reply: 'Done.' }], run: { loadError: null, results: [{ passed: true }] } });
+  const box = screen.getByLabelText(/what should the code do/);
+  fireEvent.change(box, { target: { value: 'go' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+  fireEvent.change(box, { target: { value: 'next idea' } });
+  await screen.findByText(/Its code passes 1 of 1/);
+  expect(box).toHaveValue('next idea');
+  sessionStorage.clear();
+});
+
+it('shows the message to copy where the browser can neither share nor copy', () => {
+  window.matchMedia ??= (() => ({ matches: false })) as unknown as typeof window.matchMedia;
+  render(<Play initial={{ ...view, done: true, accepted: true, moves: 3, ai: { moves: 5 } } as View} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Challenge a friend' }));
+  expect(screen.getByRole('status')).toHaveTextContent(/Copy this message: LeetVibeCode: Double It.*beat=3/);
+});
+
 it('moves the keyboard to the result when the game ends', async () => {
   render(<Play initial={{ ...view, code: 'f', prompts: 1 }} />);
-  answer({ ...view, code: 'f', prompts: 1, accepted: true, done: true, submissions: [{ passed: 2, total: 2, prompt: 1 }], lines: { ai: { accepted: true, prompts: 1, probes: 1, wrong: 0 } } });
+  answer({ ...view, code: 'f', prompts: 1, accepted: true, done: true, submissions: [{ passed: 2, total: 2, prompt: 1 }], moves: 2, ai: { moves: 3 } });
   fireEvent.click(screen.getByRole('button', { name: /Submit to 2/ }));
-  expect(await screen.findByRole('heading', { name: /^Accepted with 1 prompt/ })).toHaveFocus();
+  expect(await screen.findByRole('heading', { name: 'Accepted in 2 moves' })).toHaveFocus();
+  expect(screen.getByText('An AI player needed 3 moves. You beat it by 1.')).toBeInTheDocument();
+});
+
+it.each([
+  [{ accepted: true, moves: 12 }, 14, 'The challenger needed 14 moves. You win by 2.'],
+  [{ accepted: true, moves: 12 }, 12, 'The challenger needed 12 moves too. A draw.'],
+  [{ accepted: true, moves: 12 }, 10, 'The challenger needed 10 moves. They win by 2.'],
+  [{ accepted: false, moves: 20 }, 10, 'The challenger solved it in 10 moves. They win this one.'],
+])('compares %o with a friend who needed %i', (game, beat, text) => {
+  const { rerender } = render(<Play initial={view} beat={beat} />);
+  expect(screen.getByText(`You are challenged: solve this in fewer than ${beat} moves.`)).toBeInTheDocument();
+  rerender(<Play key="done" initial={{ ...view, ...game, done: true, ai: { moves: 10 } }} beat={beat} />);
+  expect(screen.getByText(text)).toBeInTheDocument();
 });

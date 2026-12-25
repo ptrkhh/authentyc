@@ -12,10 +12,10 @@ import { checkRateLimit, getClientIP } from '@/lib/utils/ratelimit';
 
 // The AI gets 44 seconds at most and judging about 5.
 export const maxDuration = 60;
-const MAX_BODY = 50_000;
+const MAX_BODY = 5_000; // runs are saved and sent with every page
 // Per address and day: prompts spend the free daily allowance that everyone shares, and the others hold a
-// sandbox. A new cookie starts new games, so this is the only limit per person; 60 prompts finish every problem.
-const LIMITS: Record<string, number> = { prompt: 60, try: 150, submit: 60 };
+// sandbox. A new cookie starts new games, so this is the only limit per person, and a campus or a phone network can share it.
+const LIMITS: Record<string, number> = { prompt: 60, try: 400, submit: 60 };
 const MOVES: Record<string, string> = { prompt: 'prompts', try: 'runs of the old system', submit: 'submissions' };
 const schema = z.object({ slug: z.string().max(100), prompt: z.string().max(5_000).optional(), args: z.unknown().optional() });
 
