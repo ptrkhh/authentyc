@@ -12,7 +12,7 @@ export default function TermsPage() {
       title="Terms of Use · Ketentuan Penggunaan"
       en={{
         language: 'English',
-        updated: 'Last updated 25 December 2026',
+        updated: 'Last updated 28 December 2026',
         sections: [
           {
             heading: 'About these terms',
@@ -54,14 +54,23 @@ export default function TermsPage() {
             heading: 'The challenge',
             body: [
               'Take the challenge once and do it yourself. You may use any AI tools, including agents that call the challenge’s API for you, but no other person may do the challenge for you. Please do not publish the task, its brief or what you found out about its old code.',
-              'Your code stays yours. You allow us to store and score it until you ask us to remove it.',
+              'Your code stays yours. You allow us to store and score it until you ask us to remove it or the period in our privacy policy ends.',
               'Your score is calculated automatically by hidden tests. It measures how your code did on one task, not your worth as a developer. If you think it is wrong, write to hello@authentyc.ai and we will check it by hand. We may cancel a score if we have good reason to believe these rules were broken, and we will tell you why.',
             ],
           },
           {
             heading: 'Practice problems',
             body: [
-              'The practice problems are free, need no sign-up and do not count on the leaderboard. You play by prompting a built-in AI that all players share: it can be wrong, it has a daily limit, and it may be unavailable. Use it only to play the problems, and do not put personal information in your prompts. The rule about taking the challenge once does not apply to practice.',
+              'The practice problems are free, need no sign-up and do not count on the leaderboard. You play by prompting a built-in AI that all players share: it can be wrong, it has a daily limit, and it may be unavailable. Use it only to play the problems, never for anything unlawful or harmful, and do not put personal information in your prompts. The rule about taking the challenge once does not apply to practice.',
+            ],
+          },
+          {
+            heading: 'Your data in the practice problems',
+            body: [
+              'When you make your first move in a practice problem, you and Authentyc make an agreement that costs you nothing: we run the problem online, and you play it under these terms. For that we process your prompts, runs, code and results, and a random ID in a cookie. We need them to get the AI’s answer, test the code, show you the result and let you continue later.',
+              'If we do not process this data, you can read the problems but not play them. The effect on you is small: an AI system in the United States receives your prompts, and your games are stored in Singapore for one year after your last move. We do not use your results to make decisions about you.',
+              'You can see, correct or delete your games, ask us to pause, or object, as our privacy policy explains. We guarantee that we process this data as Indonesian data protection law requires, that we respect your rights, that we keep the data secure and that we act on your requests within 72 hours.',
+              'Those involved are you, Authentyc, Supabase (storage), Cloudflare (the AI) and our website host, which our privacy policy names.',
             ],
           },
           {
@@ -92,7 +101,7 @@ export default function TermsPage() {
       }}
       id={{
         language: 'Bahasa Indonesia',
-        updated: 'Terakhir diperbarui 25 Desember 2026',
+        updated: 'Terakhir diperbarui 28 Desember 2026',
         sections: [
           {
             heading: 'Tentang ketentuan ini',
@@ -134,14 +143,23 @@ export default function TermsPage() {
             heading: 'Tantangan',
             body: [
               'Kerjakan tantangan ini satu kali dan oleh dirimu sendiri. Kamu boleh memakai AI apa pun, termasuk agent yang memanggil API tantangan untukmu, tetapi orang lain tidak boleh mengerjakannya untukmu. Mohon jangan menyebarkan tugas, brief, atau temuanmu tentang kode lamanya.',
-              'Kodemu tetap milikmu. Kamu mengizinkan kami menyimpan dan menilainya sampai kamu meminta kami menghapusnya.',
+              'Kodemu tetap milikmu. Kamu mengizinkan kami menyimpan dan menilainya sampai kamu meminta kami menghapusnya atau masa simpan dalam kebijakan privasi kami berakhir.',
               'Skormu dihitung otomatis oleh tes tersembunyi. Skor itu mengukur hasil kodemu pada satu tugas, bukan nilai dirimu sebagai developer. Jika menurutmu skornya salah, kirim email ke hello@authentyc.ai dan kami akan memeriksanya secara manual. Kami bisa membatalkan skor jika ada alasan kuat untuk meyakini aturan ini dilanggar, dan kami akan memberi tahu alasannya.',
             ],
           },
           {
             heading: 'Soal latihan',
             body: [
-              'Soal latihan gratis, tidak memerlukan pendaftaran, dan tidak masuk papan peringkat. Kamu bermain dengan memberi prompt kepada AI bawaan yang dipakai bersama oleh semua pemain: AI itu bisa keliru, punya batas harian, dan bisa saja tidak tersedia. Gunakan AI itu hanya untuk memainkan soal, dan jangan menulis informasi pribadi di dalam prompt. Aturan tentang mengerjakan tantangan satu kali tidak berlaku untuk soal latihan.',
+              'Soal latihan gratis, tidak memerlukan pendaftaran, dan tidak masuk papan peringkat. Kamu bermain dengan memberi prompt kepada AI bawaan yang dipakai bersama oleh semua pemain: AI itu bisa keliru, punya batas harian, dan bisa saja tidak tersedia. Gunakan AI itu hanya untuk memainkan soal, jangan pernah untuk hal yang melanggar hukum atau merugikan, dan jangan menulis informasi pribadi di dalam prompt. Aturan tentang mengerjakan tantangan satu kali tidak berlaku untuk soal latihan.',
+            ],
+          },
+          {
+            heading: 'Datamu di soal latihan',
+            body: [
+              'Saat kamu membuat langkah pertama di soal latihan, kamu dan Authentyc membuat perjanjian tanpa biaya: kami menjalankan soal itu secara daring, dan kamu memainkannya sesuai ketentuan ini. Untuk itu kami memproses prompt, run, kode, dan hasilmu, serta ID acak dalam cookie. Kami memerlukannya untuk mendapatkan jawaban AI, menguji kode, menampilkan hasilnya, dan memungkinkanmu melanjutkan nanti.',
+              'Jika kami tidak memproses data ini, kamu bisa membaca soal tetapi tidak bisa memainkannya. Dampaknya bagimu kecil: sistem AI di Amerika Serikat menerima prompt-mu, dan permainanmu disimpan di Singapura selama satu tahun setelah langkah terakhirmu. Kami tidak menggunakan hasilmu untuk mengambil keputusan tentang dirimu.',
+              'Kamu bisa melihat, memperbaiki, atau menghapus permainanmu, meminta kami menunda pemrosesan, atau mengajukan keberatan, sebagaimana dijelaskan dalam kebijakan privasi kami. Kami menjamin bahwa kami memproses data ini sesuai dengan ketentuan peraturan perundang-undangan di bidang pelindungan data pribadi, memenuhi hak-hakmu, menjaga keamanan data, dan menindaklanjuti permintaanmu dalam 3 × 24 jam.',
+              'Pihak yang terlibat adalah kamu, Authentyc, Supabase (penyimpanan), Cloudflare (AI), dan penyedia hosting situs kami, yang disebutkan dalam kebijakan privasi kami.',
             ],
           },
           {
