@@ -1,6 +1,6 @@
 # Authentyc plan
 
-Updated 24 December 2026. This replaces every earlier plan; those are in the git history (`git log -- PIVOT_MEMO_2026-12.md`).
+Updated 25 December 2026. This replaces every earlier plan; those are in the git history (`git log -- PIVOT_MEMO_2026-12.md`).
 
 ## What we are building
 
@@ -32,7 +32,7 @@ The first LeetVibeCode (2026, prompting small models) failed its validity test: 
 - The leaderboard shows only players who choose a nickname. Real names and email addresses are never public, and employers see a player only after they switch on "open to work".
 - Employers will message developers through us; a developer's email address is never shown.
 - Hidden tests, quirks, reference solutions, outreach lists and research notes stay in the private ops folder, never in this public repo.
-- No employer emails or recruiting posts while hiring is off. Posts about LeetVibeCode may start once the practice problems are live and an independent review has passed.
+- No employer emails or recruiting posts while hiring is off. Posts about LeetVibeCode are fine.
 - No spending until there is traction: free tiers only.
 
 ## Stages
@@ -40,8 +40,8 @@ The first LeetVibeCode (2026, prompting small models) failed its validity test: 
 1. **Can AI alone pass the test?** Done. A plain coding task failed: pasting the brief into a chatbot solved it. The first LeetVibeCode failed the same way.
 2. **Redesign the test.** Done. Probe-and-build passed: the strongest chatbot given only the brief scores 30, and with 12 runs an agent alone (Claude Sonnet 5.5, measured 2026-12-06) scored 72 and 86 on the two variants measured, because the score depends on what the candidate chooses to test. The leaderboard's AI-alone row cites that model and date; re-measure and update it whenever the run budget or the model changes. probe-1/4 is inactive until its agent baseline is measured. Whether a person reaches 100 within the budget is not yet known; the founder's run in stage 4 is the first data point.
 3. **One engine, two sites.** LeetVibeCode (sign-up, the challenge, the leaderboard) and Authentyc (developer sign-up, "open to work" profiles, the employer list) on one codebase, with one privacy policy and one set of terms for both. Done: live on both sites since 11 December 2026, after an independent review of the privacy policy and terms said OK.
-4. **More to play.** Practice problems go live on LeetVibeCode after an independent review, then a second challenge family. The founder plays a challenge when they can.
-5. **Bring in players** through free channels. LeetVibeCode leads: "can you beat AI alone?" travels further than a job test.
+4. **More to play.** Done: five practice problems, live since 24 December 2026 after independent code and legal reviews. Next: a second challenge family. The founder plays a challenge when they can.
+5. **Bring in players** through free channels. LeetVibeCode leads: "can you beat AI alone?" travels further than a job test. The LinkedIn page posts every Tuesday: a year of posts is written, through 21 December 2027.
 6. **Employers get access**, once the licence question is settled, and the gate below decides whether to continue.
 
 **The gate (three weeks from the day hiring opens, no spend):** show at least 25 tested developers who are open to work behind the US$49 checkout. Fewer than 8 contact requests or 2 payments means the plan is wrong.
@@ -53,13 +53,17 @@ Before real developers take a challenge:
 - More challenges: a second task family before launch, then a new challenge every few weeks, each with hidden tests, quirks and an AI-alone baseline.
 - Measure the time budget and the agent-alone baseline for every active variant.
 
+With a date:
+- By 16 March 2027: schedule the next LinkedIn posts. They are written and wait in the private ops folder, but LinkedIn takes them only three months ahead, so do this again every few weeks.
+- By 16 January 2027: ask for consent before PostHog analytics.
+- By 25 December 2027: extend the Cloudflare key of the practice problems' AI. Practice stops working without it.
+
 Before employers get access:
 - Employer accounts and search: profiles, filters, and the work behind each score.
 - Role posts by employers, shown on LeetVibeCode to the players who fit them.
 - The message relay from employers to developers, by email.
 - Payments, through a merchant of record that accepts an Indonesian individual, and a refund policy on the site. The one we applied to answered on 7 December that hiring products get extra review and that a paid directory may count as a multi-vendor platform, which it may not accept; we asked for a person to rule on that. Find a second merchant of record in case the answer is no. Either way: no payment link before search works, and the site must show the offer, the refund policy and how developers opt in.
 - GitHub sign-in, to confirm that the GitHub profile a developer gives is theirs.
-- Ask for consent before PostHog analytics, by 16 January 2027.
 - Move off Vercel's free Hobby plan, which forbids commercial use, before the first payment.
 - Check the US rules on automated hiring tools against how employers use the score: NYC Local Law 144 (bias audits), Illinois HB 3773 (in force since 1 January 2026), and Colorado's replacement AI law and California's automated-decision rules (both from 1 January 2027).
 
