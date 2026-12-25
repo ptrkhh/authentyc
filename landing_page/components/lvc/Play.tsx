@@ -78,7 +78,8 @@ export function parseInput(name: string, text: string, example: unknown): { valu
     return { value: JSON.parse(typed) };
   } catch {
     if (typeof example === 'string' && typed && !/["[\]{}]/.test(typed)) return { value: typed };
-    const missing = ['[]', '{}'].find(([open, close]) => typed.split(open).length > typed.split(close).length);
+    // An odd number of quotes, or more opening than closing brackets.
+    const missing = typed.split('"').length % 2 === 0 ? '""' : ['[]', '{}'].find(([open, close]) => typed.split(open).length > typed.split(close).length);
     return { error: missing ? `${name} is missing a ${missing[1]}. Compare it with example 1.` : `${name} is not valid JSON. Put text in "double quotes".` };
   }
 }
@@ -262,22 +263,22 @@ export function Play({ initial }: { initial: View }) {
           {view.run?.loadError && <p className={errorClass}>The AI&apos;s code does not run: {view.run.loadError}</p>}
           {cases.map((c, i) => {
             const result = view.run?.results[i];
-            // What still needs a look is open: a failing test, or the newest input. The statement already shows the examples.
-            const open = result ? !result.passed : i >= view.examples.length && i === cases.length - 1;
+            const input = view.params.map((name, j) => (view.params.length > 1 ? `${name} = ${json(c.args?.[j])}` : json(c.args?.[j]))).join(', ');
             return (
-              <details key={`${i}.${open}`} open={open} className="mt-5">
-                <summary className="cursor-pointer text-sm font-semibold">
+              <div key={i} className="mt-4 text-sm [overflow-wrap:anywhere]">
+                <h3 className="font-semibold">
                   {c.label}
                   {result && (result.passed ? ' ✓' : ' ✗')}
-                </summary>
-                <pre className={preClass}>{view.params.map((name, j) => `${name} = ${json(c.args?.[j])}`).join('\n')}</pre>
-                <p className="mt-2 text-sm [overflow-wrap:anywhere]">
-                  Old system: <code>{json(c.expected)}</code>
+                </h3>
+                <p>
+                  <code>{input}</code> → <code>{json(c.expected)}</code>
                 </p>
-                <p className="text-sm [overflow-wrap:anywhere]">
-                  AI&apos;s code: <code>{result ? (result.error ?? result.output) : view.code ? 'not run' : 'no code yet'}</code>
-                </p>
-              </details>
+                {result && !result.passed && (
+                  <p className="text-red-400">
+                    AI&apos;s code: <code>{result.error ?? result.output}</code>
+                  </p>
+                )}
+              </div>
             );
           })}
         </section>

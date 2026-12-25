@@ -26,6 +26,7 @@ function postFrom(host: string, headers: Record<string, string>, path = '/api/si
 it("serves LeetVibeCode's home at / on its host, and nothing else changes", () => {
   const get = (url: string) => middleware(new NextRequest(url, { headers: { host: new URL(url).host } }));
   expect(get('https://leetvibecode.authentyc.ai/').headers.get('x-middleware-rewrite')).toBe('https://leetvibecode.authentyc.ai/lvc');
+  expect(get('https://leetvibecode.authentyc.ai/?utm_source=x').headers.get('x-middleware-rewrite')).toBe('https://leetvibecode.authentyc.ai/lvc?utm_source=x');
   expect(get('https://leetvibecode.authentyc.ai/privacy').headers.get('x-middleware-rewrite')).toBeNull();
   expect(get('https://www.authentyc.ai/').headers.get('x-middleware-rewrite')).toBeNull();
 });
