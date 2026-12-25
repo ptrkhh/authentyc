@@ -25,6 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     problem.title,
     'An old system follows a few rules that nobody wrote down. Find them, then prompt an AI to match it. Free, no sign-up.',
     `/lvc/problems/${problem.slug}`,
+    `/lvc/problems/${problem.slug}/opengraph-image`,
   );
 }
 
