@@ -1,6 +1,6 @@
 // The practice screen must be usable by keyboard and screen reader: results are announced where the player is.
 import '@testing-library/jest-dom';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { axe, toHaveNoViolations } from 'jest-axe';
 import { Play } from '@/components/lvc/Play';
 import type { View } from '@/lib/lvc/play';
@@ -10,7 +10,7 @@ expect.extend(toHaveNoViolations);
 const view = {
   slug: 'double', title: 'Double It', difficulty: 'Easy', tags: [], statement: 'Return twice `x`.', params: ['x'],
   examples: [{ args: [2], expected: 4 }], tries: [], maxTries: 2, run: null, code: '', turns: [], prompts: 0, maxPrompts: 10,
-  submissions: [], hidden: 2, accepted: false, done: false, lines: null,
+  submissions: [], hidden: 2, accepted: false, done: false, lazy: { passed: 1, total: 2 }, lines: null, starter: [3],
 } as unknown as View;
 const answer = (body: object) => (global.fetch = jest.fn(async () => ({ ok: true, json: async () => body })) as unknown as typeof fetch);
 
@@ -35,20 +35,37 @@ it('announces how the new code does, and sends one prompt for a double click', a
   fireEvent.click(send);
   expect(await screen.findByText(/Its code passes 1 of 1 tests you can see/)).toBeInTheDocument();
   expect(fetch).toHaveBeenCalledTimes(1);
+  // The next step is right there, and a test that passes folds away.
+  expect(screen.getByRole('button', { name: /Submit to 2/ })).toBeInTheDocument();
+  expect(screen.getByText(/Example 1 ✓/).closest('details')).not.toHaveAttribute('open');
+});
+
+it('starts from an input that is not an example, and names the tests that fail', async () => {
+  render(<Play initial={view} />);
+  expect(screen.getByLabelText('x =')).toHaveValue('3');
+  answer({ ...view, prompts: 1, code: 'f', turns: [{ prompt: 'go', reply: '' }], run: { loadError: null, results: [{ passed: false, output: '5' }] } });
+  fireEvent.change(screen.getByLabelText(/what should the code do/), { target: { value: 'go' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+  expect(await screen.findByText('Not yet: Example 1.')).toBeInTheDocument();
+  expect(screen.getByText(/Example 1 ✗/).closest('details')).toHaveAttribute('open');
 });
 
 it('says what is stored and where prompts go before the first move', () => {
   render(<Play initial={view} />);
-  expect(screen.getByText(/By playing you confirm/)).toHaveTextContent(/18 or over.*random ID in a cookie.*Cloudflare/);
-  expect(screen.getByRole('link', { name: 'privacy policy' })).toHaveAttribute('href', '/privacy');
+  // Next to each button that can be the first move.
+  for (const name of [/Run the old system/, 'Send']) {
+    const notice = within(screen.getByRole('button', { name }).parentElement!).getByText(/By playing you confirm/);
+    expect(notice).toHaveTextContent(/18 or over.*random ID in a cookie.*Cloudflare/);
+    expect(within(notice).getByRole('link', { name: 'privacy policy' })).toHaveAttribute('href', '/privacy');
+  }
 });
 
 it('does nothing without a prompt or code, and says how to write text', () => {
   render(<Play initial={view} />);
   answer(view);
   fireEvent.click(screen.getByRole('button', { name: 'Send' }));
-  fireEvent.click(screen.getByRole('button', { name: /Submit to 2/ }));
-  fireEvent.change(screen.getByLabelText('x ='), { target: { value: 'FFRF' } });
+  expect(screen.queryByRole('button', { name: /Submit to 2/ })).toBeNull();
+  fireEvent.change(screen.getByLabelText('x ='), { target: { value: '"FFRF' } });
   fireEvent.click(screen.getByRole('button', { name: /Run the old system/ }));
   expect(screen.getByRole('alert')).toHaveTextContent('Put text in "double quotes"');
   expect(fetch).not.toHaveBeenCalled();
@@ -56,7 +73,7 @@ it('does nothing without a prompt or code, and says how to write text', () => {
 
 it('moves the keyboard to the result when the game ends', async () => {
   render(<Play initial={{ ...view, code: 'f', prompts: 1 }} />);
-  answer({ ...view, code: 'f', prompts: 1, accepted: true, done: true, submissions: [{ passed: 2, total: 2, prompt: 1 }], lines: { lazy: { passed: 1, total: 2 }, ai: { accepted: true, prompts: 1, probes: 1, wrong: 0 } } });
+  answer({ ...view, code: 'f', prompts: 1, accepted: true, done: true, submissions: [{ passed: 2, total: 2, prompt: 1 }], lines: { ai: { accepted: true, prompts: 1, probes: 1, wrong: 0 } } });
   fireEvent.click(screen.getByRole('button', { name: /Submit to 2/ }));
   expect(await screen.findByRole('heading', { name: /^Accepted with 1 prompt/ })).toHaveFocus();
 });

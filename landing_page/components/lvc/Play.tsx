@@ -59,18 +59,28 @@ function Statement({ text }: { text: string }) {
   );
 }
 
-/** What a player shares: their result, the AI agent's, and the link. It never says what the hidden rules are. */
+/** What a player shares: their result, how far "Implement it." alone gets, and the link. Never the hidden rules. */
 export function shareText(view: View): string {
-  const wrong = view.submissions.filter((s) => s.passed < s.total).length;
-  const ai = view.lines?.ai;
   return [
     `LeetVibeCode: ${view.title}`,
-    view.accepted ? `Accepted with ${count(view.prompts, 'prompt')} and ${count(wrong, 'wrong submission')}.` : `Not solved in ${count(view.prompts, 'prompt')}.`,
-    ai && (ai.accepted ? `An AI agent needed ${count(ai.prompts, 'prompt')} and ${count(ai.wrong, 'wrong submission')}.` : 'An AI agent did not solve it.'),
-    `${LVC_URL}/lvc/problems/${view.slug}`,
-  ]
-    .filter(Boolean)
-    .join('\n');
+    view.accepted
+      ? `I found this old system's secret rules in ${count(view.tries.length, 'run')} and got the AI to match them with ${count(view.prompts, 'prompt')}.`
+      : `${count(view.prompts, 'prompt')}, and this old system's secret rules still beat me.`,
+    `Just asking the AI to "Implement it." passes ${view.lazy.passed} of ${view.hidden} tests. Can you do it?`,
+    `${LVC_URL}/lvc/problems/${view.slug}?utm_source=share`,
+  ].join('\n');
+}
+
+/** Reads what a player typed as JSON. Phones type curly quotes, and nobody thinks to quote a plain name. */
+export function parseInput(name: string, text: string, example: unknown): { value: unknown } | { error: string } {
+  const typed = text.trim().replace(/[“”„]/g, '"').replace(/[‘’]/g, "'");
+  try {
+    return { value: JSON.parse(typed) };
+  } catch {
+    if (typeof example === 'string' && typed && !/["[\]{}]/.test(typed)) return { value: typed };
+    const missing = ['[]', '{}'].find(([open, close]) => typed.split(open).length > typed.split(close).length);
+    return { error: missing ? `${name} is missing a ${missing[1]}. Compare it with example 1.` : `${name} is not valid JSON. Put text in "double quotes".` };
+  }
 }
 
 export function Play({ initial }: { initial: View }) {
@@ -80,14 +90,22 @@ export function Play({ initial }: { initial: View }) {
   const [error, setError] = useState<{ action: Action; text: string } | null>(null);
   const [prompt, setPrompt] = useState('');
   const [copied, setCopied] = useState('');
-  // The input boxes start from example 1, so a player edits a valid input instead of writing JSON from scratch.
-  const [args, setArgs] = useState(() => initial.params.map((_, i) => json(initial.examples[0]?.args?.[i] ?? null)));
+  // The input boxes start from a valid input, so nobody writes JSON from scratch.
+  const [args, setArgs] = useState(() => {
+    const start = initial.tries.at(-1)?.args ?? initial.starter ?? initial.examples[0]?.args;
+    return initial.params.map((_, i) => json(start?.[i] ?? null));
+  });
 
   // The last move removes its own button, so the keyboard moves on to the result.
   const result = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (latest && view.done) result.current?.focus();
   }, [latest, view.done]);
+  // The answer lands above the prompt box, which on a phone is off the screen.
+  const verdict = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (latest === 'prompt') verdict.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [latest]);
 
   async function act(action: Action, body: object): Promise<boolean> {
     setBusy(action);
@@ -120,11 +138,9 @@ export function Play({ initial }: { initial: View }) {
   function runOldSystem() {
     const parsed: unknown[] = [];
     for (const [i, text] of args.entries()) {
-      try {
-        parsed.push(JSON.parse(text));
-      } catch {
-        return setError({ action: 'try', text: `${view.params[i]} is not valid JSON. Put text in "double quotes".` });
-      }
+      const input = parseInput(view.params[i], text, view.examples[0]?.args?.[i]);
+      if ('error' in input) return setError({ action: 'try', text: input.error });
+      parsed.push(input.value);
     }
     void act('try', { args: parsed });
   }
@@ -145,19 +161,40 @@ export function Play({ initial }: { initial: View }) {
     ...view.tries.map((c, i) => ({ ...c, label: `Your input ${i + 1}` })),
   ];
   const visible = view.run?.results ?? [];
+  const failing = cases.filter((_, i) => visible[i] && !visible[i].passed).map((c) => c.label);
+  const ready = visible.length > 0 && !failing.length;
   const lastTry = view.tries.at(-1);
   const resubmit = view.submissions.at(-1)?.prompt === view.prompts;
+  // Under both buttons that can be a player's first move: on a wide screen they are in different columns.
+  const notice = (
+    <p className="mt-3 text-sm text-muted-foreground">
+      By playing you confirm that you are 18 or over and agree to our{' '}
+      <Link href="/terms" className="underline">
+        terms
+      </Link>{' '}
+      and{' '}
+      <Link href="/privacy" className="underline">
+        privacy policy
+      </Link>
+      . We store your games in Singapore under a random ID in a cookie, for a year after your last move, and your prompts go to
+      an AI run by Cloudflare (United States). Do not put personal information in a prompt.
+    </p>
+  );
 
   return (
     <>
       <h1 className="font-display text-3xl font-bold">{view.title}</h1>
       <p className="mt-2 text-sm text-muted-foreground">{[view.difficulty, ...view.tags].join(' · ')}</p>
-      <p className="mt-4 rounded-md border border-white/10 p-3 text-sm">
+      <p className="mt-4 text-lg">This old system has secret rules. Run it to find them, then tell the AI what to build.</p>
+      <p className="mt-2 text-muted-foreground">
+        Just asking the AI to &quot;Implement it.&quot; passes {view.lazy.passed} of {view.hidden} hidden tests.
+      </p>
+      <p className="mt-3 text-sm text-muted-foreground">
         Prompts: {view.prompts} of {view.maxPrompts} · Runs of the old system: {view.tries.length} of {view.maxTries} ·
         Submissions: {view.submissions.length}
         {view.accepted && ' · Accepted'}
       </p>
-      <details open={initial.prompts === 0} className="mt-4 text-sm text-muted-foreground">
+      <details className="mt-3 text-sm text-muted-foreground">
         <summary className="cursor-pointer font-semibold text-foreground">How to play</summary>
         <ul className="mt-2 list-disc space-y-1 pl-5">
           <li>
@@ -175,19 +212,6 @@ export function Play({ initial }: { initial: View }) {
           </li>
         </ul>
       </details>
-      <p className="mt-4 text-sm text-muted-foreground">
-        By playing you confirm that you are 18 or over and agree to our{' '}
-        <Link href="/terms" className="underline">
-          terms
-        </Link>{' '}
-        and{' '}
-        <Link href="/privacy" className="underline">
-          privacy policy
-        </Link>
-        . We store your games in Singapore under a random ID in a cookie, for a year after your last move, and your prompts go to
-        an AI run by Cloudflare (United States). Do not put personal information in a prompt.
-      </p>
-
       <div className="mt-8 grid grid-cols-1 gap-x-12 lg:grid-cols-2">
         <section aria-label="Problem">
           <Statement text={view.statement} />
@@ -204,6 +228,8 @@ export function Play({ initial }: { initial: View }) {
                 onChange={(event) => setArgs(args.map((a, j) => (j === i ? event.target.value : a)))}
                 rows={4}
                 spellCheck={false}
+                autoCapitalize="off"
+                autoCorrect="off"
                 className="mt-2 bg-dark-950 font-mono text-sm"
               />
             </div>
@@ -216,34 +242,42 @@ export function Play({ initial }: { initial: View }) {
           >
             {busy === 'try' ? 'Running…' : `Run the old system (${triesLeft} left)`}
           </Button>
-          <p className="mt-2 text-sm text-muted-foreground">Inputs the old system rejects don&apos;t use a run.</p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Inputs the old system rejects don&apos;t use a run. Found the rules?{' '}
+            <a href="#prompt" className="text-brand-primary underline underline-offset-4">
+              Prompt the AI
+            </a>
+          </p>
           <div aria-live="polite">
             {alert('try')}
             {latest === 'try' && lastTry && (
-              <p className="mt-3 break-all text-sm">
+              <p className="mt-3 rounded-md border border-brand-primary/50 p-3 [overflow-wrap:anywhere]">
                 Your input {view.tries.length}, old system: <code>{json(lastTry.expected)}</code>
               </p>
             )}
           </div>
+          {notice}
 
           <h2 className={headingClass}>Tests</h2>
           {view.run?.loadError && <p className={errorClass}>The AI&apos;s code does not run: {view.run.loadError}</p>}
           {cases.map((c, i) => {
             const result = view.run?.results[i];
+            // What still needs a look is open: a failing test, or the newest input. The statement already shows the examples.
+            const open = result ? !result.passed : i >= view.examples.length && i === cases.length - 1;
             return (
-              <div key={i} className="mt-5">
-                <h3 className="text-sm font-semibold">
+              <details key={`${i}.${open}`} open={open} className="mt-5">
+                <summary className="cursor-pointer text-sm font-semibold">
                   {c.label}
                   {result && (result.passed ? ' ✓' : ' ✗')}
-                </h3>
+                </summary>
                 <pre className={preClass}>{view.params.map((name, j) => `${name} = ${json(c.args?.[j])}`).join('\n')}</pre>
-                <p className="mt-2 break-all text-sm">
+                <p className="mt-2 text-sm [overflow-wrap:anywhere]">
                   Old system: <code>{json(c.expected)}</code>
                 </p>
-                <p className="break-all text-sm">
+                <p className="text-sm [overflow-wrap:anywhere]">
                   AI&apos;s code: <code>{result ? (result.error ?? result.output) : view.code ? 'not run' : 'no code yet'}</code>
                 </p>
-              </div>
+              </details>
             );
           })}
         </section>
@@ -260,6 +294,86 @@ export function Play({ initial }: { initial: View }) {
               </p>
             </div>
           ))}
+          <div ref={verdict} className={view.code ? `mt-4 scroll-my-4 rounded-md border p-4 ${ready ? 'border-brand-primary' : 'border-white/10'}` : ''}>
+            <div aria-live="polite">
+              {view.code && (
+                <p className="font-semibold">
+                  {latest === 'prompt' && 'The AI answered. '}
+                  {view.run?.loadError
+                    ? `Its code does not run: ${view.run.loadError}`
+                    : `Its code passes ${visible.length - failing.length} of ${visible.length} tests you can see.`}
+                </p>
+              )}
+              {failing.length > 0 && <p className="mt-1 text-sm">Not yet: {failing.join(', ')}.</p>}
+            </div>
+            {view.code && !view.accepted && (
+              <Button type="button" className={`mt-3 ${primaryClass} ${offClass}`} {...press(resubmit, () => act('submit', {}))}>
+                {busy === 'submit' ? 'Checking…' : resubmit ? 'Submitted: change the code to submit again' : `Submit to ${view.hidden} hidden tests`}
+              </Button>
+            )}
+            <div aria-live="polite">
+              {alert('submit')}
+              {view.submissions.map((s, i) => (
+                <p key={i} className="mt-3 text-sm">
+                  Submission {i + 1}, after prompt {s.prompt}:{' '}
+                  {s.passed === s.total ? <strong>Accepted</strong> : `${s.passed} of ${s.total} hidden tests pass.`}
+                </p>
+              ))}
+              {wrong > 0 && !view.done && (
+                <p className="mt-1 text-sm">Some rules are still missing. Run more inputs, then prompt the AI again.</p>
+              )}
+            </div>
+          </div>
+          {view.lines && (
+            <div className="mt-6 rounded-md border border-brand-primary/50 p-4">
+              <h2 ref={result} tabIndex={-1} className="font-display text-xl font-semibold">
+                {view.accepted
+                  ? `Accepted with ${count(view.prompts, 'prompt')}, ${count(view.tries.length, 'run')} of the old system and ${count(wrong, 'wrong submission')}`
+                  : `Out of prompts. ${view.submissions.length ? `Your best: ${best} of ${view.hidden} hidden tests` : 'Submit the code to see how it does'}`}
+              </h2>
+              <p className="mt-3 text-sm">On this problem:</p>
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
+                <li>
+                  The prompt &quot;Implement it.&quot; alone passes {view.lazy.passed} of {view.hidden} hidden tests.
+                </li>
+                <li>
+                  An AI agent prompting the same AI{' '}
+                  {view.lines.ai.accepted
+                    ? `got Accepted with ${count(view.lines.ai.prompts, 'prompt')}, ${count(view.lines.ai.probes, 'run')} of the old system and ${count(view.lines.ai.wrong, 'wrong submission')}.`
+                    : 'was not Accepted.'}
+                </li>
+              </ul>
+              <Button
+                type="button"
+                variant="outline"
+                className="mt-4 h-11"
+                onClick={() => {
+                  const text = shareText(view);
+                  // Phones have a share sheet; closing it is not an error worth showing.
+                  if (matchMedia('(pointer: coarse)').matches && navigator.share) return void navigator.share({ text }).catch(() => {});
+                  void navigator.clipboard.writeText(text).then(
+                    () => setCopied('Copied. Paste it anywhere.'),
+                    () => setCopied('Your browser blocked copying.'),
+                  );
+                }}
+              >
+                Share your result
+              </Button>
+              <p role="status" className="mt-2 text-sm text-muted-foreground">
+                {copied}
+              </p>
+              <p className="mt-4 text-sm">
+                <Link href="/lvc/problems" className="text-brand-primary underline underline-offset-4">
+                  Try another problem
+                </Link>{' '}
+                or{' '}
+                <a href={LVC_URL} className="text-brand-primary underline underline-offset-4">
+                  take the scored challenge
+                </a>
+                .
+              </p>
+            </div>
+          )}
           {!view.done && (
             <>
               <Label htmlFor="prompt" className="mt-6 block">
@@ -283,99 +397,17 @@ export function Play({ initial }: { initial: View }) {
               >
                 {busy === 'prompt' ? 'The AI is writing…' : 'Send'}
               </Button>
-              {busy === 'prompt' && <p className="mt-2 text-sm text-muted-foreground">This takes about 10 to 30 seconds.</p>}
+              {busy === 'prompt' && <p className="mt-2 text-sm text-muted-foreground">This takes a few seconds.</p>}
+              {notice}
             </>
           )}
-          <div aria-live="polite">
-            {alert('prompt')}
-            {latest === 'prompt' && (
-              <p className="mt-3 text-sm">
-                The AI answered.{' '}
-                {view.run?.loadError
-                  ? 'Its code does not run.'
-                  : view.code && `Its code passes ${visible.filter((r) => r.passed).length} of ${visible.length} tests you can see.`}
-              </p>
-            )}
-          </div>
+          <div aria-live="polite">{alert('prompt')}</div>
 
           <h2 className={headingClass}>The AI&apos;s code</h2>
           {view.code ? (
             <pre className={preClass}>{view.code}</pre>
           ) : (
             <p className="mt-2 text-sm text-muted-foreground">No code yet: send your first prompt.</p>
-          )}
-
-          <h2 className={headingClass}>Submit</h2>
-          {!view.accepted && (
-            <Button
-              type="button"
-              className={`mt-3 ${primaryClass} ${offClass}`}
-              {...press(!view.code || resubmit, () => act('submit', {}))}
-            >
-              {busy === 'submit' ? 'Checking…' : resubmit ? 'Submitted: change the code to submit again' : `Submit to ${view.hidden} hidden tests`}
-            </Button>
-          )}
-          <div aria-live="polite">
-            {alert('submit')}
-            {view.submissions.map((s, i) => (
-              <p key={i} className="mt-3 text-sm">
-                Submission {i + 1}, after prompt {s.prompt}:{' '}
-                {s.passed === s.total ? <strong>Accepted</strong> : `${s.passed} of ${s.total} hidden tests pass.`}
-              </p>
-            ))}
-          </div>
-
-          {view.lines ? (
-            <div className="mt-10 rounded-md border border-brand-primary/50 p-4">
-              <h2 ref={result} tabIndex={-1} className="font-display text-xl font-semibold">
-                {view.accepted
-                  ? `Accepted with ${count(view.prompts, 'prompt')}, ${count(view.tries.length, 'run')} of the old system and ${count(wrong, 'wrong submission')}`
-                  : `Out of prompts. ${view.submissions.length ? `Your best: ${best} of ${view.hidden} hidden tests` : 'Submit the code to see how it does'}`}
-              </h2>
-              <p className="mt-3 text-sm">On this problem:</p>
-              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
-                <li>
-                  The prompt &quot;Implement it.&quot; alone passes {view.lines.lazy.passed} of {view.lines.lazy.total} hidden tests.
-                </li>
-                <li>
-                  An AI agent prompting the same AI{' '}
-                  {view.lines.ai.accepted
-                    ? `got Accepted with ${count(view.lines.ai.prompts, 'prompt')}, ${count(view.lines.ai.probes, 'run')} of the old system and ${count(view.lines.ai.wrong, 'wrong submission')}.`
-                    : 'was not Accepted.'}
-                </li>
-              </ul>
-              <Button
-                type="button"
-                variant="outline"
-                className="mt-4 h-11"
-                onClick={() =>
-                  navigator.clipboard.writeText(shareText(view)).then(
-                    () => setCopied('Copied. Paste it anywhere.'),
-                    () => setCopied('Your browser blocked copying.'),
-                  )
-                }
-              >
-                Copy your result to share
-              </Button>
-              <p role="status" className="mt-2 text-sm text-muted-foreground">
-                {copied}
-              </p>
-              <p className="mt-4 text-sm">
-                <Link href="/lvc/problems" className="text-brand-primary underline underline-offset-4">
-                  Try another problem
-                </Link>{' '}
-                or{' '}
-                <a href={LVC_URL} className="text-brand-primary underline underline-offset-4">
-                  take the scored challenge
-                </a>
-                .
-              </p>
-            </div>
-          ) : (
-            <p className="mt-10 text-sm text-muted-foreground">
-              When you finish (Accepted, or out of prompts) you&apos;ll see how the prompt &quot;Implement it.&quot; alone and an AI
-              agent did on this problem.
-            </p>
           )}
         </section>
       </div>

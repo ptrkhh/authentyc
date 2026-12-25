@@ -29,9 +29,8 @@ export default async function ProblemsPage({ searchParams }: Props) {
       </p>
       <h1 className="font-display text-3xl font-bold">Practice problems</h1>
       <p className="mt-4 text-muted-foreground">
-        You can&apos;t type code here: you prompt the built-in AI, the same one for every player. Each problem&apos;s old system
-        follows a few rules its statement leaves out. Run it on inputs of your choice to find them, then get the AI to match. Practice is free and
-        unranked, and needs no sign-up.
+        Each problem is an old system with secret rules. Run it to find them, then tell the AI what to build. You can&apos;t
+        type code: you prompt the built-in AI, the same one for every player. Free, unranked, no sign-up.
       </p>
       <ul className="mt-8 divide-y divide-white/10 border-y border-white/10">
         {problems.map((p) => (
@@ -46,13 +45,16 @@ export default async function ProblemsPage({ searchParams }: Props) {
         ))}
       </ul>
       {player && UUID.test(player) && (
-        <p className="mt-8 text-xs text-muted-foreground">
-          Your player ID is {player}. To see or delete your games, email it to{' '}
-          <a href="mailto:hello@authentyc.ai" className="underline">
-            hello@authentyc.ai
-          </a>
-          .
-        </p>
+        <details className="mt-8 text-xs text-muted-foreground">
+          <summary className="cursor-pointer">See or delete your games</summary>
+          <p className="mt-2 [overflow-wrap:anywhere]">
+            Your player ID is {player}. To see or delete your games, email it to{' '}
+            <a href="mailto:hello@authentyc.ai" className="underline">
+              hello@authentyc.ai
+            </a>
+            .
+          </p>
+        </details>
       )}
     </main>
   );

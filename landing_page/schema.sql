@@ -134,6 +134,7 @@ create table lvc_problems (
   params jsonb not null,                     -- the function's parameter names, for the input boxes
   examples jsonb not null,                   -- [{args, expected}], shown and free
   cases jsonb not null,                      -- hidden tests: [{args, expected, group}]
+  starter jsonb,                             -- the input the run box starts with; example 1 if null
   oracle_js text not null,                   -- hidden: defines probe(args), giving {output} or {error}
   probes integer not null,                   -- runs of the old system a player gets
   lazy jsonb not null,                       -- {passed, total} for the prompt "Implement it." alone

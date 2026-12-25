@@ -1,7 +1,7 @@
 /** @jest-environment node */
 // jest.mock takes relative paths: the SWC transform rewrites @/ only in imports.
 // LeetVibeCode practice: prompts and runs are counted only when they happen, the hidden tests and the
-// old system's code never reach the player, and the reference lines show only when the player is done.
+// old system's code never reach the player, and how the AI player did shows only when the player is done.
 import { NextRequest } from 'next/server';
 
 type Row = Record<string, unknown>;
@@ -146,10 +146,10 @@ test('players in countries we do not serve get no cookie and store nothing', asy
 
 test('runs of the old system: rejected inputs and repeats are free, and the cap holds', async () => {
   expect((await move('try', { args: ['two'] })).body.error).toMatch(/rejects that input: x must be a number/);
-  expect((await move('try', { args: [2] })).body.error).toBe('That is example 1.');
+  expect((await move('try', { args: [2] })).body.error).toMatch(/^That is example 1/);
   const first = await move('try', { args: [-3] });
   expect(first.body.tries).toEqual([{ args: [-3], expected: 0 }]);
-  expect((await move('try', { args: [-3] })).body.error).toBe('You already ran that input.');
+  expect((await move('try', { args: [-3] })).body.error).toMatch(/^You already ran that input/);
   expect((await move('try', { args: [5] })).status).toBe(200);
   expect((await move('try', { args: [7] })).status).toBe(429);
 });
@@ -163,7 +163,7 @@ test('a wrong submission counts once per version of the code; Accepted shows the
   expect((await move('submit')).status).toBe(409);
   await move('prompt', { prompt: 'Negative numbers give zero.' });
   const right = await move('submit');
-  expect(right.body).toMatchObject({ accepted: true, done: true, lines: { lazy: problem.lazy, ai: problem.ai } });
+  expect(right.body).toMatchObject({ accepted: true, done: true, lazy: problem.lazy, lines: { ai: problem.ai } });
   expect((await move('prompt', { prompt: 'More.' })).status).toBe(409);
 });
 

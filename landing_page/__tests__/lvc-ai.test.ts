@@ -40,10 +40,22 @@ it('tells the spent daily allowance from a busy moment', async () => {
 
 test.each([
   ['an empty answer', { message: { content: '' }, finish_reason: 'stop' }],
+  ['a cut-off answer with an earlier draft', { message: { content: 'Sure.\n```js\nfunction f() {}\n```\nWait, better:\n```js\nfunction f() {' }, finish_reason: 'length' }],
   ['an answer cut off before the code ends', { message: { content: 'Sure.\n```js\nfunction f() {' }, finish_reason: 'length' }],
   ['a code block that never ends', { message: { content: 'Sure.\n```js\nfunction f() {}' }, finish_reason: 'stop' }],
   ['an unknown format', undefined],
 ])('%s is a failure, so the prompt is not counted', async (_, choice) => {
   global.fetch = jest.fn(async () => new Response(JSON.stringify({ choices: choice ? [choice] : [] }))) as typeof fetch;
   await expect(ask({ title: 't', statement: 's', fnName: 'f' }, '', [], 'go', {} as NodeJS.ProcessEnv)).rejects.toThrow('no usable answer');
+});
+
+test('one failure is retried, and a spent allowance is not', async () => {
+  const problem = { title: 't', statement: 's', fnName: 'f' };
+  const good = JSON.stringify({ choices: [{ message: { content: 'Done.\n```js\nfunction f() {}\n```' }, finish_reason: 'stop' }] });
+  const replies = [new Response('busy', { status: 503 }), new Response(good)];
+  global.fetch = jest.fn(async () => replies.shift()!) as typeof fetch;
+  await expect(ask(problem, '', [], 'go', {} as NodeJS.ProcessEnv)).resolves.toMatchObject({ code: 'function f() {}' });
+  global.fetch = jest.fn(async () => new Response('daily free allocation', { status: 429 })) as typeof fetch;
+  await expect(ask(problem, '', [], 'go', {} as NodeJS.ProcessEnv)).rejects.toBeInstanceOf(DailyLimit);
+  expect(fetch).toHaveBeenCalledTimes(1);
 });
