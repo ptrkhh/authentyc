@@ -50,7 +50,7 @@ export default async function ProblemPage({ params, searchParams }: Props) {
           Problems
         </a>
       </p>
-      {isServed(visitor) ? <Play initial={viewOf(problem, attempt)} beat={Number.isInteger(beat) && beat >= 2 && beat <= 99 ? beat : undefined} next={next && timeUntil(next)} aiOff={aiOff} /> : <p>LeetVibeCode is not available in your country yet.</p>}
+      {isServed(visitor) ? <Play initial={viewOf(problem, attempt)} beat={Number.isInteger(beat) && beat >= 2 && beat <= 99 ? beat : undefined} next={next && timeUntil(next)} aiOff={aiOff} inIndonesia={visitor.get('x-vercel-ip-country') === 'ID'} /> : <p>LeetVibeCode is not available in your country yet.</p>}
     </main>
   );
 }

@@ -60,6 +60,11 @@ it('says what is stored and where prompts go before the first move', () => {
   }
 });
 
+it('opens the Indonesian notice for visitors from Indonesia', () => {
+  render(<Play initial={view} inIndonesia />);
+  for (const notice of screen.getAllByText(/Dengan bermain, kamu menyatakan/)) expect(notice).toHaveAttribute('open');
+});
+
 it('does nothing without a prompt or code, and says how to write text', () => {
   render(<Play initial={view} />);
   answer(view);
