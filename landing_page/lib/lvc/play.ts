@@ -86,6 +86,13 @@ export async function listProblems(player: string | undefined) {
   };
 }
 
+/** The problems anyone can open today, for the sitemap. */
+export async function openProblems() {
+  const { data, error } = await supabaseServer.from('lvc_problems').select('slug, publish_on').eq('published', true).lte('publish_on', today()).order('publish_on', { ascending: false });
+  if (error) throw error;
+  return data as Pick<ProblemRow, 'slug' | 'publish_on'>[];
+}
+
 /** The day the next problem comes, if one is scheduled. */
 export async function nextProblemDay() {
   const { data, error } = await supabaseServer.from('lvc_problems').select('publish_on').eq('published', true).order('publish_on', { ascending: false });

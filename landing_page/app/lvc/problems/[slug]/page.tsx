@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!problem) return {};
   return practiceMetadata(
     problem.title,
-    'An old system follows a few rules that nobody wrote down. Find them, then prompt an AI to match it. Free, no sign-up.',
+    `${problem.statement.split(/(?<=\.)\s/)[0]} Find the rules nobody wrote down, then prompt an AI to match them. Free vibe coding practice, no sign-up.`,
     `/lvc/problems/${problem.slug}`,
     `/lvc/problems/${problem.slug}/opengraph-image`,
   );

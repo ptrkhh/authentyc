@@ -17,8 +17,10 @@ jest.mock('../lib/supabase/server', () => ({
         select: () => q,
         eq: () => q,
         gte: async () => ({ count: 0 }),
+        lte: () => q,
+        order: () => q,
         single: async () => ({ data: { id: '6f1c1d1e-0000-4000-8000-000000000001' }, error: null }),
-        then: (resolve: (v: unknown) => void) => resolve({ error: null }),
+        then: (resolve: (v: unknown) => void) => resolve({ data: [{ slug: 'hotel-elevator', publish_on: '2026-12-24' }], error: null }),
       };
       return q;
     },
@@ -72,8 +74,8 @@ it('refuses an open-to-work profile before storing anything', async () => {
   expect(writes).toEqual([]);
 });
 
-it('leaves the hiring pages out of the sitemap', () => {
-  expect(sitemap().map((page) => new URL(page.url).pathname)).toEqual(['/', '/', '/lvc/problems', '/privacy', '/terms']);
+it('lists the open problems in the sitemap, and no hiring pages', async () => {
+  expect((await sitemap()).map((page) => new URL(page.url).pathname)).toEqual(['/', '/', '/lvc/problems', '/lvc/problems/hotel-elevator', '/privacy', '/terms']);
 });
 
 // In the middleware, because a redirect from the page itself still sends the page's title and description.

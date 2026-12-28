@@ -7,8 +7,8 @@ import { countView } from '@/lib/views';
 export const dynamic = 'force-dynamic';
 
 export const metadata = practiceMetadata(
-  'Practice problems',
-  'Coding problems you solve by prompting an AI. Each old system hides a few rules: find them, then get the AI to match. Free, no sign-up.',
+  'Vibe coding practice problems',
+  'Vibe coding problems you solve by prompting an AI. Each old system hides a few rules: find them, then get the AI to match. Free, no sign-up.',
   '/lvc/problems',
 );
 
@@ -26,7 +26,7 @@ export default async function ProblemsPage({ searchParams }: Props) {
           LeetVibeCode
         </a>
       </p>
-      <h1 className="font-display text-3xl font-bold">Practice problems</h1>
+      <h1 className="font-display text-3xl font-bold">Vibe coding practice problems</h1>
       <p className="mt-4 text-muted-foreground">
         Each problem is an old system with secret rules. Run it to find them, then tell the AI what to build. You can&apos;t
         type code: you prompt the built-in AI, the same one for every player. Free, unranked, no sign-up.
