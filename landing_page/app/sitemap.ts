@@ -6,8 +6,11 @@
 
 import { MetadataRoute } from 'next';
 import { HIRING_OPEN, LVC_URL, SITE_URL } from '@/lib/constants';
+import { openProblems } from '@/lib/lvc/play';
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const dynamic = 'force-dynamic'; // a problem opens every day
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = SITE_URL;
 
   return [
@@ -24,6 +27,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'weekly' as const,
       priority: 1,
     })),
+    ...(await openProblems()).map((p) => ({ url: `${LVC_URL}/lvc/problems/${p.slug}`, lastModified: p.publish_on })),
     ...(HIRING_OPEN ? ['/developers', '/id'] : []).map((path) => ({
       url: `${baseUrl}${path}`,
       lastModified: new Date(),
