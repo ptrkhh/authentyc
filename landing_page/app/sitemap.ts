@@ -21,7 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 1,
     },
     // LeetVibeCode's robots.txt is the same file and names this sitemap, so it may list that host too.
-    ...[LVC_URL, `${LVC_URL}/lvc/problems`].map((url) => ({
+    ...[LVC_URL, `${LVC_URL}/lvc/problems`, `${LVC_URL}/ai-coding-interviews`].map((url) => ({
       url,
       lastModified: new Date(),
       changeFrequency: 'weekly' as const,
