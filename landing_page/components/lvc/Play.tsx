@@ -95,19 +95,20 @@ function againstAi({ ai, accepted, moves }: View) {
   return `An AI player needed ${ai.moves} moves.${accepted && moves < ai.moves ? ` You beat it by ${ai.moves - moves}.` : ''}`;
 }
 
-/** Reads what a player typed as JSON. Phones type curly quotes, and nobody thinks to quote a plain name. */
+/** Reads what a player typed; `example` shows what it should look like. Phones type curly quotes, and nobody thinks to quote a plain name. */
 export function parseInput(name: string, text: string, example: unknown): { value: unknown } | { error: string } {
   const typed = text.trim().replace(/[“”„]/g, '"').replace(/[‘’]/g, "'");
   // Digits without quotes are text too where the problem takes text.
   if (typeof example === 'string' && typed && !/["[\]{}]/.test(typed)) return { value: typed };
-  try {
-    return { value: JSON.parse(typed) };
-  } catch {
-    // An odd number of quotes, or more opening than closing brackets.
-    const missing = typed.split('"').length % 2 === 0 ? '""' : ['[]', '{}'].find(([open, close]) => typed.split(open).length > typed.split(close).length);
-    if (missing) return { error: `${name} is missing a ${missing[1]}. Compare it with example 1.` };
-    return { error: typeof example === 'number' ? `${name} must be a number, such as ${example}.` : `${name} is not valid JSON. Put text in "double quotes".` };
+  // A list can come without its outer brackets, or without the last one.
+  const isList = Array.isArray(example);
+  for (const attempt of isList ? [typed, `[${typed}]`, `${typed}]`] : [typed]) {
+    try {
+      const value = JSON.parse(attempt);
+      if (!isList || Array.isArray(value)) return { value };
+    } catch {}
   }
+  return { error: typeof example === 'number' ? `${name} must be a number, such as ${example}.` : `${name} should look like ${json(example)}.` };
 }
 
 /** `beat` is the moves of the friend who sent the link; `next` is how long until the next problem. */
@@ -134,7 +135,7 @@ export function Play({ initial, beat, next, aiOff, inIndonesia }: { initial: Vie
     } catch {}
   }
   const [copied, setCopied] = useState('');
-  // The input boxes start from a valid input, so nobody writes JSON from scratch.
+  // The input boxes start from a valid input, so nobody starts from an empty box.
   const [args, setArgs] = useState(() => {
     const start = initial.tries.at(-1)?.args ?? initial.starter ?? initial.examples[0]?.args;
     return initial.params.map((_, i) => json(start?.[i] ?? null));
@@ -187,7 +188,7 @@ export function Play({ initial, beat, next, aiOff, inIndonesia }: { initial: Vie
   function runOldSystem() {
     const parsed: unknown[] = [];
     for (const [i, text] of args.entries()) {
-      const input = parseInput(view.params[i], text, view.examples[0]?.args?.[i]);
+      const input = parseInput(view.params[i], text, view.examples.at(-1)?.args?.[i]);
       if ('error' in input) return setError({ action: 'try', text: input.error });
       parsed.push(input.value);
     }

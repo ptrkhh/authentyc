@@ -123,14 +123,14 @@ it('opens the Indonesian notice for visitors from Indonesia', () => {
   for (const notice of screen.getAllByText(/Dengan bermain, kamu menyatakan/)) expect(notice).toHaveAttribute('open');
 });
 
-it('does nothing without a prompt or code, and says how to write text', () => {
+it('does nothing without a prompt or code, and says what an input looks like', () => {
   render(<Play initial={view} />);
   answer(view);
   fireEvent.click(screen.getByRole('button', { name: 'Send' }));
   expect(screen.queryByRole('button', { name: /Submit to 2/ })).toBeNull();
   fireEvent.change(screen.getByLabelText('x ='), { target: { value: '"FFRF' } });
   fireEvent.click(screen.getByRole('button', { name: /Run the old system/ }));
-  expect(screen.getByRole('alert')).toHaveTextContent('x is missing a "');
+  expect(screen.getByRole('alert')).toHaveTextContent('x must be a number, such as 2.');
   expect(fetch).not.toHaveBeenCalled();
 });
 

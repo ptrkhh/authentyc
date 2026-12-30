@@ -26,7 +26,18 @@ it('reads what phones type', () => {
   expect(parseInput('x', '"Ana"', 'Ana Lim')).toEqual({ value: 'Ana' });
   expect(parseInput('keys', '90', '130')).toEqual({ value: '90' });
   expect(parseInput('change', '90', 60)).toEqual({ value: 90 });
-  expect(parseInput('x', '[["Ana", 5]', [])).toEqual({ error: 'x is missing a ]. Compare it with example 1.' });
-  expect(parseInput('x', 'Ana', [])).toEqual({ error: expect.stringContaining('double quotes') });
-  expect(parseInput('x', '"Ana', 'Ana Lim')).toEqual({ error: 'x is missing a ". Compare it with example 1.' });
+});
+
+it('takes a list without its outer brackets, and otherwise shows what the input should look like', () => {
+  expect(parseInput('calls', '13, 5, 9', [8, 3])).toEqual({ value: [13, 5, 9] });
+  expect(parseInput('calls', '13', [8, 3])).toEqual({ value: [13] });
+  expect(parseInput('taken', '', ['alim'])).toEqual({ value: [] });
+  expect(parseInput('x', '["Ana", 5], ["Bo", 3]', [['Cleo', 1]])).toEqual({ value: [['Ana', 5], ['Bo', 3]] });
+  expect(parseInput('x', '[["Ana", 5]', [['Cleo', 1]])).toEqual({ value: [['Ana', 5]] });
+  expect(parseInput('calls', '[13, 5', [8, 3])).toEqual({ value: [13, 5] });
+  // Not guessed: names without quotes, and a text in place of a list.
+  for (const text of ['Ana, Bo', '[13, 5}', '{"a": 1', '13 5'])
+    expect(parseInput('calls', text, [8, 3])).toEqual({ error: 'calls should look like [8,3].' });
+  expect(parseInput('x', '"Ana', 'Ana Lim')).toEqual({ error: 'x should look like "Ana Lim".' });
+  expect(parseInput('start', 'four', 0)).toEqual({ error: 'start must be a number, such as 0.' });
 });
