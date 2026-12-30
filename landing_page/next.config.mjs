@@ -3,6 +3,8 @@ const nextConfig = {
   // The judge starts this file as a thread by its path, so the build cannot see that it and QuickJS are needed.
   outputFileTracingIncludes: {
     '/api/**': ['./lib/worktest/judge-worker.mjs', './node_modules/quickjs-emscripten-core/**', './node_modules/@jitl/**'],
+    // The link previews read this font by its path too (lib/og.tsx).
+    '/lvc/**': ['./app/fonts/Geist-ExtraBold.ttf'],
   },
   // Enable file watching for WSL2 (Windows filesystem mounted in Linux)
   webpack: (config) => {
