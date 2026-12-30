@@ -19,6 +19,13 @@ type Row = { company: string; rule: string; quote: string; source: string; url: 
 
 const ALLOWED: Row[] = [
   {
+    company: 'Amazon (technical assessments)',
+    rule: 'The new assessments for software engineers come with an AI assistant. For interviews, see below.',
+    quote: 'This new experience allows candidates to work with an interactive AI assistant on a real coding platform',
+    source: 'Amazon’s news site, January 2026',
+    url: 'https://www.aboutamazon.com/news/workplace/artificial-intelligence-resume-jobs-hiring-amazon',
+  },
+  {
     company: 'Canva',
     rule: 'Expected in technical interviews for backend, machine learning and frontend engineers, with your own tools. For backend and frontend, an “AI-Assisted Coding” round replaces the computer science screen.',
     quote: 'we now expect Backend, Machine Learning and Frontend engineering candidates to use AI tools like Copilot, Cursor, and Claude during our technical interviews.',
@@ -41,9 +48,9 @@ const ALLOWED: Row[] = [
   },
   {
     company: 'Meta',
-    rule: 'Select roles only, and only with the assistant built into CoderPad. Your own AI tools are not allowed, which may be why some lists say that Meta bans AI.',
-    quote: 'Select roles include an authorized AI assistant in CoderPad.',
-    source: 'Meta’s hiring page, no date',
+    rule: 'Many interviews, with the assistant built into CoderPad: you are expected to use it. Your own AI tools are not allowed, which may be why some lists say that Meta bans AI.',
+    quote: 'many of Meta\'s interviews now include an AI assistant built into the interview environment. Candidates are expected to use this AI assistant as part of the interview.',
+    source: 'Meta’s hiring page (questions at the end), no date',
     url: 'https://www.metacareers.com/hiring-process/',
   },
   {
@@ -85,8 +92,8 @@ const ALLOWED: Row[] = [
 
 const NOT_ALLOWED: Row[] = [
   {
-    company: 'Amazon',
-    rule: 'Not in interviews, unless they explicitly permit it. This is an internal guideline reported by the press.',
+    company: 'Amazon (interviews)',
+    rule: 'Not unless they explicitly permit it. This is an internal guideline reported by the press in 2025. We found no newer rule for interviews.',
     quote: 'please do not use GenAI tools during your interview unless explicitly permitted',
     source: 'ITPro, March 2025',
     url: 'https://www.itpro.com/business/careers-and-training/amazon-bans-ai-tools-during-job-interviews',
@@ -170,8 +177,9 @@ export default async function AiCodingInterviews({ searchParams }: Props) {
       <h1 className="font-display text-3xl font-bold">{title}</h1>
       <p className="mt-4 text-lg">
         Canva, Coinbase, DoorDash, Meta, Shopify, Sierra and GitLab allow or expect AI in at least some technical interviews.
-        Datadog does for certain roles, and Google has announced a small pilot. Amazon, Anthropic, LinkedIn, Robinhood and
-        Snowflake tell candidates not to use it, most of them unless they say otherwise.
+        Datadog does for certain roles, Google has announced a small pilot, and Amazon’s technical assessments come with an AI
+        assistant. Anthropic, LinkedIn, Robinhood and Snowflake tell candidates not to use it in live interviews, most of them
+        unless they say otherwise.
       </p>
       <p className="mt-4 text-muted-foreground">
         Rules differ by role, team and round, and they change. We checked every source on {CHECKED}. Always ask your recruiter
@@ -257,6 +265,10 @@ export default async function AiCodingInterviews({ searchParams }: Props) {
           hello@authentyc.ai
         </a>
         .
+      </p>
+      <p className="mt-4 text-muted-foreground">
+        Corrected on 30 December 2026: we said that Meta allows AI for select roles only, with a sentence that is not on its
+        page, and we had missed Amazon’s assessments.
       </p>
     </main>
   );
