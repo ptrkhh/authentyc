@@ -219,6 +219,8 @@ export function Play({ initial, beat, next, aiOff, inIndonesia }: { initial: Vie
   const failing = cases.filter((_, i) => visible[i] && !visible[i].passed).map((c) => c.label);
   const ready = visible.length > 0 && !failing.length;
   const lastTry = view.tries.at(-1);
+  // Every statement tells the story first, then what the function must return.
+  const [story, task] = view.statement.split(/^(?=Write a function)/m);
   const resubmit = view.submissions.at(-1)?.prompt === view.prompts;
   // Plain links on this page: with next/link, Back shows the game as it was when the page first opened.
   // Under both buttons that can be a player's first move: on a wide screen they are in different columns.
@@ -255,81 +257,49 @@ export function Play({ initial, beat, next, aiOff, inIndonesia }: { initial: Vie
   return (
     <>
       <h1 className="font-display text-3xl font-bold">{view.title}</h1>
-      <p className="mt-2 text-sm text-muted-foreground">{[view.difficulty, ...view.tags].join(' · ')}</p>
       {aiOff && !view.done && (
         <p className="mt-4 rounded-md border border-brand-primary/50 p-3">
           The free AI has written all it can today. It is back at 00:00 UTC (07:00 in Jakarta). You can already run the old system and
           look for its rules: your progress is saved.
         </p>
       )}
-      {beat && !view.done && (
-        <p className="mt-4 text-lg font-semibold text-brand-primary">You are challenged: solve this in fewer than {beat} moves.</p>
+      {beat && !view.done ? (
+        <p className="mt-3 font-medium sm:text-lg">A friend found this old system&apos;s secret rules in {beat} moves. Can you do it in fewer?</p>
+      ) : (
+        <p className="mt-3 font-medium sm:text-lg">This old system has secret rules. Run it to find them, then tell the AI what to build.</p>
       )}
-      <p className="mt-4 text-lg">This old system has secret rules. Run it to find them, then tell the AI what to build.</p>
-      <p className="mt-2 text-muted-foreground">
-        Just asking the AI to &quot;Implement it.&quot; passes {view.lazy.passed} of {view.hidden} hidden tests.
-      </p>
-      <p className="mt-3 text-sm text-muted-foreground">
-        Moves: {view.moves} · Prompts: {view.prompts} of {view.maxPrompts} · Runs of the old system: {view.tries.length} of {view.maxTries} ·
-        Submissions: {view.submissions.length}
-        {view.accepted && ' · Accepted'}
-      </p>
-      <details className="mt-3 text-sm text-muted-foreground">
-        <summary className="cursor-pointer font-semibold text-foreground">How to play</summary>
-        <ul className="mt-2 list-disc space-y-1 pl-5">
-          <li>
-            You can&apos;t type code. Tell the built-in AI what to do in words, up to {MAX_PROMPT_CHARS} characters a prompt and{' '}
-            {view.maxPrompts} prompts in all. It writes and rewrites the code.
-          </li>
-          <li>
-            The old system follows a few rules that the statement leaves out. Run it on inputs of your choice to find them: you
-            get {view.maxTries} runs, and the examples are free.
-          </li>
-          <li>The examples and your inputs become tests you can see, with a ✓ when the AI&apos;s code matches the old system.</li>
-          <li>Submit runs {view.hidden} hidden tests and tells you how many pass.</li>
-          <li>
-            Every run, prompt and submission is one move. Solve it in the fewest moves. A wrong submission really costs two: itself
-            and the prompt that fixes it.
-          </li>
-          <li>Nobody checks how you play, and there are no prizes. Compare yourself with your friends and with the AI player.</li>
-        </ul>
-      </details>
-      <div className="mt-8 grid grid-cols-1 gap-x-12 lg:grid-cols-2">
+      <div className="mt-3 max-w-3xl">
+        <Statement text={story} />
+      </div>
+      <div className="mt-4 grid grid-cols-1 gap-x-12 sm:mt-6 lg:grid-cols-2">
         <section aria-label="Problem">
-          <Statement text={view.statement} />
-
-          <h2 className={headingClass}>Run the old system</h2>
+          <h2 className="font-display text-xl font-semibold">
+            {view.tries.length ? 'Run the old system' : 'Try it: the first input is filled in'}
+          </h2>
           {view.params.map((name, i) => (
             <div key={name}>
-              <Label htmlFor={`arg-${i}`} className="mt-4 block font-mono">
+              <Label htmlFor={`arg-${i}`} className="mt-3 block font-mono">
                 {name} =
               </Label>
               <Textarea
                 id={`arg-${i}`}
                 value={args[i]}
                 onChange={(event) => setArgs(args.map((a, j) => (j === i ? event.target.value : a)))}
-                rows={4}
+                rows={Math.min(6, Math.ceil(args[i].length / 34) || 1)} // 34 letters fit in a line on a phone
                 spellCheck={false}
                 autoCapitalize="off"
                 autoCorrect="off"
-                className="mt-2 bg-dark-950 font-mono text-sm"
+                className="mt-1.5 min-h-11 bg-dark-950 py-2.5 font-mono text-sm"
               />
             </div>
           ))}
           <Button
             type="button"
-            variant="outline"
-            className={`mt-3 ${wrapClass} ${offClass}`}
+            className={`mt-3 ${primaryClass} ${offClass}`}
             {...press(view.done || triesLeft === 0, runOldSystem)}
           >
-            {busy === 'try' ? 'Running…' : `Run the old system (${triesLeft} left)`}
+            {busy === 'try' ? 'Running…' : view.tries.length ? `Run the old system (${triesLeft} left)` : 'Run the old system'}
           </Button>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Inputs the old system rejects don&apos;t use a run. Found the rules?{' '}
-            <a href="#prompt" className="text-brand-primary underline underline-offset-4">
-              Prompt the AI
-            </a>
-          </p>
           <div aria-live="polite">
             {alert('try')}
             {latest === 'try' && lastTry && (
@@ -338,7 +308,48 @@ export function Play({ initial, beat, next, aiOff, inIndonesia }: { initial: Vie
               </p>
             )}
           </div>
+          {view.moves > 0 && (
+            <>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Inputs the old system rejects don&apos;t use a run. Found the rules?{' '}
+                <a href="#prompt" className="text-brand-primary underline underline-offset-4">
+                  Prompt the AI
+                </a>
+              </p>
+              <p className="mt-3 text-sm text-muted-foreground">
+                Moves: {view.moves} · Prompts: {view.prompts} of {view.maxPrompts} · Runs of the old system: {view.tries.length} of {view.maxTries} ·
+                Submissions: {view.submissions.length}
+                {view.accepted && ' · Accepted'}
+              </p>
+            </>
+          )}
           {notice}
+          <details className="mt-6 text-sm text-muted-foreground">
+            <summary className="cursor-pointer font-semibold text-foreground">How to play</summary>
+            <ul className="mt-2 list-disc space-y-1 pl-5">
+              <li>
+                Every run, prompt and submission is one move. Solve it in the fewest moves. A wrong submission really costs two: itself
+                and the prompt that fixes it.
+              </li>
+              <li>
+                You can&apos;t type code. Tell the built-in AI what to do in words, up to {MAX_PROMPT_CHARS} characters a prompt and{' '}
+                {view.maxPrompts} prompts in all. It writes and rewrites the code.
+              </li>
+              <li>
+                The old system follows a few rules that the statement leaves out. Run it on inputs of your choice to find them: you
+                get {view.maxTries} runs, and the examples are free.
+              </li>
+              <li>The examples and your inputs become tests you can see, with a ✓ when the AI&apos;s code matches the old system.</li>
+              <li>Submit runs {view.hidden} hidden tests and tells you how many pass.</li>
+              <li>Nobody checks how you play, and there are no prizes. Compare yourself with your friends and with the AI player.</li>
+            </ul>
+          </details>
+          {task && (
+            <>
+              <h2 className={headingClass}>The task for the AI</h2>
+              <Statement text={task} />
+            </>
+          )}
 
           <h2 className={headingClass}>Tests</h2>
           {view.run?.loadError && <p className={errorClass}>The AI&apos;s code does not run: {view.run.loadError}</p>}
@@ -365,7 +376,8 @@ export function Play({ initial, beat, next, aiOff, inIndonesia }: { initial: Vie
         </section>
 
         <section aria-label="Your work">
-          <h2 className="mt-10 font-display text-xl font-semibold lg:mt-0">Prompt the AI</h2>
+          <h2 className="mt-10 font-display text-xl font-semibold lg:mt-0">{view.moves ? 'Prompt the AI' : 'Next: prompt the AI'}</h2>
+          {view.moves === 0 && <p className="mt-2 text-muted-foreground">First run the old system and look for its rules. Then tell the AI here what to build.</p>}
           {view.turns.map((t, i) => (
             <div key={i} className="mt-4 text-sm">
               <p className="whitespace-pre-wrap break-words rounded-md bg-white/5 p-3">
@@ -472,7 +484,8 @@ export function Play({ initial, beat, next, aiOff, inIndonesia }: { initial: Vie
               </p>
               <Button
                 type="button"
-                className={`mt-3 ${primaryClass} ${offClass}`}
+                variant={view.moves ? undefined : 'outline'} // before the first move only the run button stands out
+                className={`mt-3 ${view.moves ? primaryClass : wrapClass} ${offClass}`}
                 {...press(!prompt.trim() || tooLong || Boolean(aiOff), async () => (await act('prompt', { prompt })) && box.current?.value === prompt && write(''))}
               >
                 {busy === 'prompt' ? 'The AI is writing…' : aiOff ? 'The AI is back at 00:00 UTC' : 'Send'}

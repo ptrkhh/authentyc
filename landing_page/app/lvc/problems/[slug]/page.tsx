@@ -39,8 +39,8 @@ export default async function ProblemPage({ params, searchParams }: Props) {
   const beat = Number((await searchParams).beat);
   const home = visitor.get('host') === new URL(LVC_URL).host ? '/' : '/lvc';
   return (
-    <main id="main-content" className="mx-auto max-w-6xl px-6 py-12">
-      <p className="mb-6 text-sm text-muted-foreground">
+    <main id="main-content" className="mx-auto max-w-6xl px-6 pb-12 pt-6 sm:pt-12">
+      <p className="mb-4 text-sm text-muted-foreground sm:mb-6">
         <a href={home} className="font-semibold text-brand-primary underline underline-offset-4">
           LeetVibeCode
         </a>{' '}
