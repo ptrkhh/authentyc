@@ -299,7 +299,7 @@ export function Play({ initial, beat, next, aiOff, inIndonesia }: { initial: Vie
                 spellCheck={false}
                 autoCapitalize="off"
                 autoCorrect="off"
-                className="mt-1.5 min-h-11 bg-dark-950 py-2.5 font-mono text-sm"
+                className="mt-1.5 min-h-11 scroll-mt-12 bg-dark-950 py-2.5 font-mono text-sm"
               />
             </div>
           ))}
@@ -335,7 +335,7 @@ export function Play({ initial, beat, next, aiOff, inIndonesia }: { initial: Vie
           </div>
           {view.moves > 0 && (
             <>
-              {latest !== 'try' && (
+              {latest !== 'try' && !view.done && (
                 <p className="mt-2 text-sm text-muted-foreground">
                   Inputs the old system rejects don&apos;t use a run. Found the rules?{' '}
                   <a href="#prompt" className="text-brand-primary underline underline-offset-4">
@@ -510,7 +510,7 @@ export function Play({ initial, beat, next, aiOff, inIndonesia }: { initial: Vie
                 onChange={(event) => write(event.target.value)}
                 rows={5}
                 aria-describedby="prompt-length"
-                className="mt-2 bg-dark-950"
+                className="mt-2 scroll-mt-12 bg-dark-950"
               />
               <p id="prompt-length" className={`mt-1 text-xs ${tooLong ? 'text-red-400' : 'text-muted-foreground'}`}>
                 {prompt.length} of {MAX_PROMPT_CHARS} characters{tooLong && ': shorten it to send it'}
