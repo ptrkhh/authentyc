@@ -2,13 +2,14 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { LVC_URL } from '@/lib/constants';
 import { MAX_PROMPT_CHARS } from '@/lib/lvc/ai';
 import type { View } from '@/lib/lvc/play';
 
-type Action = 'prompt' | 'try' | 'submit';
+type Action = 'prompt' | 'try' | 'submit' | 'hand';
 
 const offClass = 'aria-disabled:cursor-not-allowed aria-disabled:opacity-50';
 const wrapClass = 'h-auto min-h-11 whitespace-normal';
@@ -60,12 +61,29 @@ function Statement({ text }: { text: string }) {
 }
 
 /** How a game went: "8 runs, 2 prompts, 2 submissions". */
-const breakdown = (view: View) => [count(view.tries.length, 'run'), count(view.prompts, 'prompt'), count(view.submissions.length, 'submission')].join(', ');
+const breakdown = (view: View) =>
+  [
+    count(view.tries.length, 'run'),
+    count(view.prompts, 'prompt'),
+    count(view.submissions.length, 'submission'),
+    ...(view.checks.length ? [`${count(view.checks.length, 'check')} by hand`] : []),
+  ].join(', ');
+/** Solved by hand and Accepted are different results, so their moves are never compared. */
+const how = (byHand: unknown) => (byHand ? 'by hand' : 'with the AI');
 
 /** What a player sends to a friend. It never says what the hidden rules are, or who the player is. */
-export function shareText(view: View, beat?: number): string {
+export function shareText(view: View, beat?: number, beatByHand?: boolean): string {
   const problems = `${LVC_URL}/lvc/problems`;
-  const text = !view.accepted
+  const { byHand } = view;
+  const text = byHand && !beat
+    ? [
+        `I predicted what this old system with secret rules answers, 5 out of 5, ${byHand.prompts ? 'by hand' : 'without the AI'}. It took me ${count(byHand.moves, 'move')}.`,
+        'Can you find its rules too?',
+        `${problems}/${view.slug}?beat=${byHand.moves}&by=hand&utm_source=challenge`,
+      ]
+    : beat && (byHand || (beatByHand && view.accepted))
+    ? [`You needed ${count(beat, 'move')} ${how(beatByHand)}, I needed ${byHand?.moves ?? view.moves} ${how(byHand)}.`, 'Rematch on the newest problem?', `${problems}?utm_source=reply`]
+    : !view.accepted
     ? [
         `${count(view.prompts, 'prompt')}, and this old system's secret rules still beat me.`,
         `Just asking the AI to "Implement it." passes ${view.lazy.passed} of ${view.hidden} tests. Can you do it?`,
@@ -82,10 +100,16 @@ export function shareText(view: View, beat?: number): string {
 }
 
 /** The result against the friend who sent the link. */
-function duel(view: View, beat: number) {
-  if (!view.accepted) return `The challenger solved it in ${beat} moves. They win this one.`;
-  if (view.moves === beat) return `The challenger needed ${beat} moves too. A draw.`;
-  return `The challenger needed ${beat} moves. ${view.moves < beat ? `You win by ${beat - view.moves}` : `They win by ${view.moves - beat}`}.`;
+function duel(view: View, beat: number, beatByHand = false) {
+  const { byHand } = view;
+  const moves = byHand?.moves ?? view.moves;
+  const needed = count(beat, 'move');
+  if (!view.accepted && !byHand) return `The challenger solved it ${beatByHand ? 'by hand ' : ''}in ${needed}. They win this one.`;
+  if (Boolean(byHand) !== beatByHand) {
+    return `The challenger solved it ${how(beatByHand)} in ${needed}, you ${how(byHand)} in ${moves}. Those are two different results, so there is no winner.`;
+  }
+  if (moves === beat) return `The challenger needed ${needed} too. A draw.`;
+  return `The challenger needed ${needed}. ${moves < beat ? `You win by ${beat - moves}` : `They win by ${moves - beat}`}.`;
 }
 
 /** The result against the AI player, once the game is over. */
@@ -111,12 +135,15 @@ export function parseInput(name: string, text: string, example: unknown): { valu
   return { error: typeof example === 'number' ? `${name} must be a number, such as ${example}.` : `${name} should look like ${json(example)}.` };
 }
 
-/** `beat` is the moves of the friend who sent the link; `next` is how long until the next problem. */
-export function Play({ initial, beat, next, aiOff, inIndonesia }: { initial: View; beat?: number; next?: string; aiOff?: boolean; inIndonesia?: boolean }) {
+/** `beat` is the moves of the friend who sent the link, by hand or not; `next` is how long until the next problem. */
+export function Play({ initial, beat, beatByHand, next, aiOff, inIndonesia }: { initial: View; beat?: number; beatByHand?: boolean; next?: string; aiOff?: boolean; inIndonesia?: boolean }) {
   const [view, setView] = useState(initial);
   const [busy, setBusy] = useState<Action | ''>('');
   const [latest, setLatest] = useState<Action | ''>('');
   const [error, setError] = useState<{ action: Action; text: string } | null>(null);
+  const [off, setOff] = useState(Boolean(aiOff)); // the AI can go off while the page is open
+  const [answers, setAnswers] = useState(['', '', '', '', '']);
+  const [checked, setChecked] = useState(''); // the answers of the last check
   const [prompt, setPrompt] = useState('');
   const box = useRef<HTMLTextAreaElement>(null);
   // An unsent prompt stays in this tab, so a reload or a look at the terms does not lose it.
@@ -144,8 +171,8 @@ export function Play({ initial, beat, next, aiOff, inIndonesia }: { initial: Vie
   // The last move removes its own button, so the keyboard moves on to the result.
   const result = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
-    if (latest && view.done) result.current?.focus();
-  }, [latest, view.done]);
+    if (latest && (view.done || (latest === 'hand' && view.byHand))) result.current?.focus();
+  }, [latest, view.done, view.byHand]);
   // The answer lands above the prompt box, which on a phone is off the screen.
   const verdict = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -173,6 +200,7 @@ export function Play({ initial, beat, next, aiOff, inIndonesia }: { initial: Vie
         setLatest(action);
         return true;
       }
+      if (reply?.aiOff) setOff(true);
       setError({
         action,
         text: reply?.error ?? (response.status === 504 ? 'That took too long, so it was not counted. Try again.' : 'Something went wrong. Try again.'),
@@ -230,6 +258,12 @@ export function Play({ initial, beat, next, aiOff, inIndonesia }: { initial: Vie
     lastTry && view.lazy.plain !== undefined && json(lastTry.args) === json(view.starter) && json(lastTry.expected) !== json(view.lazy.plain);
   // Every statement tells the story first, then what the function must return.
   const [story, task] = view.statement.split(/^(?=Write a function)/m);
+  const solved = view.accepted || view.byHand !== null;
+  const checksLeft = view.maxChecks - view.checks.length;
+  const rechecked = json(answers) === checked;
+  // Inputs opened while the AI was off stay open after it is back.
+  const showByHand = !view.done && !view.byHand && (off || (view.hand !== null && checksLeft > 0));
+  const offerByHand = showByHand && off && checksLeft > 0;
   const resubmit = view.submissions.at(-1)?.prompt === view.prompts;
   // Plain links on this page: with next/link, Back shows the game as it was when the page first opened.
   // Under both buttons that can be a player's first move: on a wide screen they are in different columns.
@@ -267,16 +301,22 @@ export function Play({ initial, beat, next, aiOff, inIndonesia }: { initial: Vie
   return (
     <>
       <h1 className="font-display text-3xl font-bold">{view.title}</h1>
-      {aiOff && !view.done && (
-        <p className="mt-4 rounded-md border border-brand-primary/50 p-3">
-          The free AI has written all it can today. It is back at 00:00 UTC (07:00 in Jakarta). You can already run the old system and
-          look for its rules: your progress is saved.
+      {off && showByHand && (
+        <p className="mt-3 rounded-md border border-brand-primary/50 px-3 py-2 text-sm">
+          The free AI is back at 00:00 UTC (07:00 in Jakarta).{' '}
+          {offerByHand && <>Until then you can <a href="#by-hand" className="text-brand-primary underline underline-offset-4">solve it by hand</a>.</>}
         </p>
       )}
-      {beat && !view.done ? (
-        <p className="mt-3 font-medium sm:text-lg">A friend found this old system&apos;s secret rules in {beat} moves. Can you do it in fewer?</p>
+      {beat && !view.done && !view.byHand ? (
+        <p className="mt-3 font-medium sm:text-lg">
+          {beatByHand
+            ? `A friend predicted this old system's answers by hand in ${count(beat, 'move')}. Can you find its secret rules too?`
+            : `A friend found this old system's secret rules in ${beat} moves. Can you do it in fewer?`}
+        </p>
       ) : (
-        <p className="mt-3 font-medium sm:text-lg">This old system has secret rules. Run it to find them, then tell the AI what to build.</p>
+        <p className="mt-3 font-medium sm:text-lg">
+          This old system has secret rules. Run it to find them, then {offerByHand ? 'solve it by hand' : 'tell the AI what to build'}.
+        </p>
       )}
       <div className="mt-3 max-w-3xl">
         <Statement text={story} />
@@ -325,10 +365,10 @@ export function Play({ initial, beat, next, aiOff, inIndonesia }: { initial: Vie
                 <p className="mt-2">
                   {odd && <strong>They differ: you are on to a secret rule. </strong>}
                   {triesLeft > 0 ? 'Change the input to test your idea, or ' : 'That was your last run. Now '}
-                  <a href="#prompt" className="text-brand-primary underline underline-offset-4">
-                    tell the AI
-                  </a>{' '}
-                  what you found.
+                  <a href={offerByHand ? '#by-hand' : '#prompt'} className="text-brand-primary underline underline-offset-4">
+                    {offerByHand ? 'solve it by hand' : 'tell the AI'}
+                  </a>
+                  {offerByHand ? '.' : ' what you found.'}
                 </p>
               </div>
             )}
@@ -338,15 +378,16 @@ export function Play({ initial, beat, next, aiOff, inIndonesia }: { initial: Vie
               {latest !== 'try' && !view.done && (
                 <p className="mt-2 text-sm text-muted-foreground">
                   Inputs the old system rejects don&apos;t use a run. Found the rules?{' '}
-                  <a href="#prompt" className="text-brand-primary underline underline-offset-4">
-                    Prompt the AI
+                  <a href={offerByHand ? '#by-hand' : '#prompt'} className="text-brand-primary underline underline-offset-4">
+                    {offerByHand ? 'Solve it by hand' : 'Prompt the AI'}
                   </a>
                 </p>
               )}
               <p className="mt-3 text-sm text-muted-foreground">
                 Moves: {view.moves} · Prompts: {view.prompts} of {view.maxPrompts} · Runs of the old system: {view.tries.length} of {view.maxTries} ·
                 Submissions: {view.submissions.length}
-                {view.accepted && ' · Accepted'}
+                {view.hand && ` · Checks by hand: ${view.checks.length} of ${view.maxChecks}`}
+                {view.accepted ? ' · Accepted' : view.byHand && ' · Solved by hand'}
               </p>
             </>
           )}
@@ -403,8 +444,91 @@ export function Play({ initial, beat, next, aiOff, inIndonesia }: { initial: Vie
         </section>
 
         <section aria-label="Your work">
-          <h2 className="mt-10 font-display text-xl font-semibold lg:mt-0">{view.moves ? 'Prompt the AI' : 'Next: prompt the AI'}</h2>
-          {view.moves === 0 && <p className="mt-2 text-muted-foreground">First run the old system and look for its rules. Then tell the AI here what to build.</p>}
+          {showByHand && (
+            <>
+              <h2 id="by-hand" className={`${headingClass} lg:mt-0`}>
+                {view.moves || !off ? 'Solve it by hand' : 'Next: solve it by hand'}
+              </h2>
+              <p className="mt-2">
+                Found the rules? Predict what the old system answers for 5 of the hidden tests. All 5 right means solved by hand. You get{' '}
+                {view.maxChecks} checks. Each check is one move and tells you how many are right, not which.
+              </p>
+              {view.hand ? (
+                <>
+                  <p className="mt-2 text-sm text-muted-foreground [overflow-wrap:anywhere]">
+                    Write each answer as the old system does, for example <code>{json(view.examples[0]?.expected)}</code>. Quotes and
+                    brackets don&apos;t matter.
+                  </p>
+                  {view.hand.map((args, i) => (
+                    <div key={i}>
+                      <Label htmlFor={`answer-${i}`} className="mt-4 block font-mono leading-normal [overflow-wrap:anywhere]">
+                        {i + 1}. {view.params.map((name, j) => (view.params.length > 1 ? `${name} = ${json(args?.[j])}` : json(args?.[j]))).join(', ')} →
+                      </Label>
+                      <Input
+                        id={`answer-${i}`}
+                        autoFocus={i === 0 && latest === 'hand'} // the button that opened them is gone
+                        value={answers[i]}
+                        onChange={(event) => setAnswers(answers.map((a, j) => (j === i ? event.target.value : a)))}
+                        spellCheck={false}
+                        autoCapitalize="off"
+                        autoCorrect="off"
+                        autoComplete="off"
+                        className="mt-2 h-11 bg-dark-950 font-mono"
+                      />
+                    </div>
+                  ))}
+                  <Button
+                    type="button"
+                    className={`mt-4 ${primaryClass} ${offClass}`}
+                    {...press(checksLeft === 0 || rechecked, async () => (await act('hand', { answers })) && setChecked(json(answers)))}
+                  >
+                    {busy === 'hand'
+                      ? 'Checking…'
+                      : checksLeft === 0
+                        ? 'No checks left'
+                        : rechecked
+                          ? 'Change an answer to check again'
+                          : `Check my answers (${checksLeft} left)`}
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    Once you see these 5 inputs, the old system no longer runs them. It still runs any other input.
+                  </p>
+                  <Button type="button" variant={view.moves ? undefined : 'outline'} className={`mt-3 ${view.moves ? primaryClass : wrapClass} ${offClass}`} {...press(false, () => act('hand', {}))}>
+                    {busy === 'hand' ? 'Opening…' : 'Show the 5 inputs'}
+                  </Button>
+                </>
+              )}
+              <div aria-live="polite">
+                {alert('hand')}
+                {view.checks.map((right, i) => (
+                  <p key={i} className="mt-3 text-sm">
+                    Check {i + 1}: {right} of 5 right.
+                  </p>
+                ))}
+                {view.checks.length > 0 && (
+                  <p className="mt-1 text-sm">
+                    {checksLeft > 0 ? (
+                      <>
+                        Not there yet.{' '}
+                        <a href="#arg-0" className="text-brand-primary underline underline-offset-4">
+                          Run more inputs
+                        </a>
+                        , change your answers, then check again.
+                      </>
+                    ) : (
+                      `You have used your ${view.maxChecks} checks. When the AI is back, you can still tell it the rules and get Accepted.`
+                    )}
+                  </p>
+                )}
+              </div>
+              {notice}
+            </>
+          )}
+          <h2 className={`${headingClass} ${showByHand ? '' : 'lg:mt-0'}`}>{view.moves || offerByHand ? 'Prompt the AI' : 'Next: prompt the AI'}</h2>
+          {view.moves === 0 && !offerByHand && <p className="mt-2 text-muted-foreground">First run the old system and look for its rules. Then tell the AI here what to build.</p>}
           {view.turns.map((t, i) => (
             <div key={i} className="mt-4 text-sm">
               <p className="whitespace-pre-wrap break-words rounded-md bg-white/5 p-3">
@@ -452,32 +576,40 @@ export function Play({ initial, beat, next, aiOff, inIndonesia }: { initial: Vie
               )}
             </div>
           </div>
-          {view.done && (
+          {(view.done || view.byHand) && (
             <div className="mt-6 rounded-md border border-brand-primary/50 p-4">
               <h2 ref={result} tabIndex={-1} className="font-display text-xl font-semibold">
                 {view.accepted
                   ? `Accepted in ${view.moves} moves`
-                  : `Out of prompts. ${view.submissions.length ? `Your best: ${best} of ${view.hidden} hidden tests` : !view.code || view.run?.loadError ? 'The AI left no code that runs' : 'Submit the code to see how it does'}`}
+                  : view.byHand
+                    ? `Solved by hand in ${count(view.byHand.moves, 'move')}`
+                    : `Out of prompts. ${view.submissions.length ? `Your best: ${best} of ${view.hidden} hidden tests` : !view.code || view.run?.loadError ? 'The AI left no code that runs' : 'Submit the code to see how it does'}`}
               </h2>
               {view.accepted && <p className="mt-1 text-sm text-muted-foreground">{breakdown(view)}</p>}
-              {beat && <p className="mt-3 font-semibold">{duel(view, beat)}</p>}
-              <p className="mt-3">{againstAi(view)}</p>
+              {view.byHand && (
+                <p className="mt-1">
+                  You predicted 5 of 5 answers.{' '}
+                  {view.done ? 'You are out of prompts.' : `For "Accepted", get the AI to match the rules too${off ? ': it is back at 00:00 UTC' : ''}.`}
+                </p>
+              )}
+              {beat && <p className="mt-3 font-semibold">{duel(view, beat, beatByHand)}</p>}
+              {!view.byHand && <p className="mt-3">{againstAi(view)}</p>}
               <p className="mt-1 text-sm text-muted-foreground">
                 The prompt &quot;Implement it.&quot; alone passes {view.lazy.passed} of {view.hidden} hidden tests.
               </p>
               <div className="mt-4 flex flex-wrap gap-3">
-                {view.accepted && beat && (
-                  <Button type="button" className={primaryClass} onClick={() => share(shareText(view, beat))}>
+                {solved && beat && (
+                  <Button type="button" className={primaryClass} onClick={() => share(shareText(view, beat, beatByHand))}>
                     Answer the challenger
                   </Button>
                 )}
                 <Button
                   type="button"
-                  variant={view.accepted && !beat ? undefined : 'outline'}
-                  className={view.accepted && !beat ? primaryClass : 'h-11'}
+                  variant={solved && !beat ? undefined : 'outline'}
+                  className={solved && !beat ? primaryClass : 'h-11'}
                   onClick={() => share(shareText(view))}
                 >
-                  {view.accepted ? 'Challenge a friend' : 'Share your result'}
+                  {solved ? 'Challenge a friend' : 'Share your result'}
                 </Button>
               </div>
               <p className="mt-2 text-sm text-muted-foreground">The message shows your result and nothing about who you are.</p>
@@ -519,15 +651,16 @@ export function Play({ initial, beat, next, aiOff, inIndonesia }: { initial: Vie
                 type="button"
                 variant={view.moves ? undefined : 'outline'} // before the first move only the run button stands out
                 className={`mt-3 ${view.moves ? primaryClass : wrapClass} ${offClass}`}
-                {...press(!prompt.trim() || tooLong || Boolean(aiOff), async () => (await act('prompt', { prompt })) && box.current?.value === prompt && write(''))}
+                {...press(!prompt.trim() || tooLong || off, async () => (await act('prompt', { prompt })) && box.current?.value === prompt && write(''))}
               >
-                {busy === 'prompt' ? 'The AI is writing…' : aiOff ? 'The AI is back at 00:00 UTC' : 'Send'}
+                {busy === 'prompt' ? 'The AI is writing…' : off ? 'The AI is back at 00:00 UTC' : 'Send'}
               </Button>
               <div aria-live="polite">
                 {busy === 'prompt' && <p className="mt-2 text-sm text-muted-foreground">Usually a few seconds, at most 45.</p>}
                 {alert('prompt')}
+                {offerByHand && <p className="mt-2 text-sm">You can <a href="#by-hand" className="text-brand-primary underline underline-offset-4">solve it by hand</a> now, without the AI.</p>}
               </div>
-              {notice}
+              {!off && notice}
             </>
           )}
           {view.moves > 0 && (

@@ -47,7 +47,7 @@ Each developer gets a variant from `test_variants`, which sets the minutes, runs
 
 ### Practice
 
-`/lvc/problems` lists the published rows of `lvc_problems`. `POST /api/lvc/prompt { slug, prompt }`, `/api/lvc/try { slug, args }` and `/api/lvc/submit { slug }` each make one move for the anonymous player in the `lvc_player` cookie. The AI is any OpenAI-compatible API: `LVC_AI_BASE_URL`, `LVC_AI_KEY`, `LVC_AI_MODEL` and `LVC_AI_PARAMS` (JSON merged into each request).
+`/lvc/problems` lists the published rows of `lvc_problems`. `POST /api/lvc/prompt { slug, prompt }`, `/api/lvc/try { slug, args }`, `/api/lvc/submit { slug }` and `/api/lvc/hand { slug, answers }` each make one move for the anonymous player in the `lvc_player` cookie. `hand` is for days when the AI's allowance is spent: without `answers` it opens five hidden inputs, with them it says how many of the player's answers are right. The AI is any OpenAI-compatible API: `LVC_AI_BASE_URL`, `LVC_AI_KEY`, `LVC_AI_MODEL` and `LVC_AI_PARAMS` (JSON merged into each request).
 
 ## Database
 
