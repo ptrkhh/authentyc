@@ -33,7 +33,7 @@ export function Landing({ copy, children }: { copy: Copy; children?: ReactNode }
 
   return (
     <div lang={copy.lang} className="min-h-screen bg-dark-950">
-      <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-6">
+      <header className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-6 py-6">
         <span className="font-display text-xl font-bold">{copy.brand ?? COMPANY_INFO.NAME}</span>
         <div className="flex flex-wrap justify-end gap-x-5 gap-y-1 text-sm">
           {copy.links.map((link) => (
@@ -51,7 +51,7 @@ export function Landing({ copy, children }: { copy: Copy; children?: ReactNode }
       </header>
 
       <main id="main-content">
-        <section className="mx-auto grid max-w-6xl gap-12 px-6 pb-16 pt-8 lg:grid-cols-[1.2fr_1fr] lg:pt-16">
+        <section className="mx-auto grid max-w-6xl grid-cols-1 gap-12 px-6 pb-16 pt-8 lg:grid-cols-[1.2fr_1fr] lg:pt-16">
           <div>
             {copy.site === 'lvc' && <Machine slug="game" className="float-right ml-4 h-24 sm:h-44" />}
             <p className="text-sm font-medium text-brand-primary">{copy.hero.eyebrow}</p>
@@ -86,7 +86,7 @@ export function Landing({ copy, children }: { copy: Copy; children?: ReactNode }
         </section>
 
         {copy.challenge && (
-          <section id="challenge" className="mx-auto grid max-w-6xl gap-12 px-6 py-16 lg:grid-cols-[1.2fr_1fr]">
+          <section id="challenge" className="mx-auto grid max-w-6xl grid-cols-1 gap-12 px-6 py-16 lg:grid-cols-[1.2fr_1fr]">
             <div>
               <h2 className={h2Class}>{copy.challenge.title}</h2>
               <p className="mt-4 text-muted-foreground">{copy.challenge.body}</p>
@@ -151,7 +151,7 @@ export function Landing({ copy, children }: { copy: Copy; children?: ReactNode }
           <p>
             © {COMPANY_INFO.YEAR} {COMPANY_INFO.NAME}
           </p>
-          <nav className="flex gap-6">
+          <nav className="flex flex-wrap gap-x-6 gap-y-2">
             <Link href={`/privacy${legalAnchor}`} className="hover:text-foreground">
               {copy.footer.privacy}
             </Link>

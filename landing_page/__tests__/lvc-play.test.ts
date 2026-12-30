@@ -170,6 +170,7 @@ test('players in countries we do not serve get no cookie and store nothing', asy
 });
 
 test('runs of the old system: rejected inputs and repeats are free, and the cap holds', async () => {
+  expect(await move('try', { args: ['2'.repeat(5_000)] })).toEqual({ status: 413, body: { error: 'That is too long. Make it shorter: this one was free.' } });
   expect((await move('try', { args: ['two'] })).body.error).toMatch(/rejects that input: x must be a number/);
   expect((await move('try', { args: [2] })).body.error).toMatch(/^That is example 1/);
   const first = await move('try', { args: [-3] });

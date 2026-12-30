@@ -25,7 +25,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   try {
     const text = await request.text();
     if (text.length > MAX_BODY) {
-      return NextResponse.json({ error: `The body must be at most ${MAX_BODY} bytes.` }, { status: 413 });
+      return NextResponse.json({ error: 'That is too long. Make it shorter: this one was free.' }, { status: 413 });
     }
     // Vercel sets the visitor's country; play stores a cookie and prompts, so the sign-up form's countries apply.
     if (!isServed(request.headers)) {

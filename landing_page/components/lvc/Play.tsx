@@ -52,7 +52,7 @@ function Statement({ text }: { text: string }) {
               {line.slice(3)}
             </h3>
           ) : (
-            <p key={`${i}.${j}`} className={line ? 'whitespace-pre-wrap' : 'h-3'}>
+            <p key={`${i}.${j}`} className={line ? 'whitespace-pre-wrap' : 'h-2 sm:h-3'}>
               {inline(line)}
             </p>
           ),
@@ -154,21 +154,38 @@ export function Play({ initial, beat, beatByHand, next, aiOff, inIndonesia }: { 
   const [checked, setChecked] = useState(''); // the answers of the last check
   const [prompt, setPrompt] = useState('');
   const box = useRef<HTMLTextAreaElement>(null);
-  // An unsent prompt stays in this tab, so a reload or a look at the terms does not lose it.
+  // An unsent prompt and the answers by hand stay in this tab, so a reload or a look at the terms does not lose them.
   const draft = `lvc-draft-${initial.slug}`;
+  const handDraft = `lvc-hand-${initial.slug}`;
   useEffect(() => {
     try {
       // On a slow phone people type before the page is ready.
       const typed = box.current?.value;
-      setPrompt((now) => now || typed || sessionStorage.getItem(draft) || '');
+      const saved = sessionStorage.getItem(draft) ?? '';
+      // A page reloaded while the AI was writing still holds the prompt that was sent.
+      setPrompt((now) => now || typed || (saved.trim() === initial.turns.at(-1)?.prompt ? '' : saved));
+      const answered = JSON.parse(sessionStorage.getItem(handDraft) ?? 'null');
+      if (answered) setAnswers((now) => (now.some(Boolean) ? now : answered));
     } catch {} // storage is blocked
-  }, [draft]);
+  }, [draft, handDraft, initial.turns]);
   function write(text: string) {
     setPrompt(text);
     try {
       sessionStorage.setItem(draft, text);
     } catch {}
   }
+  function writeAnswer(i: number, text: string) {
+    const next = answers.map((a, j) => (j === i ? text : a));
+    setAnswers(next);
+    try {
+      sessionStorage.setItem(handDraft, json(next));
+    } catch {}
+  }
+  useEffect(() => {
+    try {
+      if (view.byHand || view.done) sessionStorage.removeItem(handDraft);
+    } catch {}
+  }, [handDraft, view.byHand, view.done]);
   const [copied, setCopied] = useState('');
   // The input boxes start from a valid input, so nobody starts from an empty box.
   const [args, setArgs] = useState(() => {
@@ -192,8 +209,13 @@ export function Play({ initial, beat, beatByHand, next, aiOff, inIndonesia }: { 
   // On a phone the run button can be the last thing on the screen, with its answer below it.
   const answer = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (latest === 'try' || error?.action === 'try') answer.current?.scrollIntoView?.({ block: 'nearest' });
-  }, [latest, error]);
+    if (latest === 'try') answer.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [latest]);
+  // When the AI goes off, "Solve it by hand" appears above the button and pushes its message off the screen.
+  const problem = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (error) problem.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [error]);
 
   async function act(action: Action, body: object): Promise<boolean> {
     setBusy(action);
@@ -217,7 +239,7 @@ export function Play({ initial, beat, beatByHand, next, aiOff, inIndonesia }: { 
         text: reply?.error ?? (response.status === 504 ? 'That took too long, so it was not counted. Try again.' : 'Something went wrong. Try again.'),
       });
     } catch {
-      setError({ action, text: 'The connection dropped. Reload the page to see if this move counted. Your prompt is kept.' });
+      setError({ action, text: `The connection dropped. Reload the page to see if this move counted. Your ${action === 'hand' ? 'answers are' : 'prompt is'} kept.` });
     } finally {
       setBusy('');
     }
@@ -254,7 +276,7 @@ export function Play({ initial, beat, beatByHand, next, aiOff, inIndonesia }: { 
   });
   const alert = (action: Action) =>
     error?.action === action && (
-      <p role="alert" className={errorClass}>
+      <p ref={problem} role="alert" className={`scroll-my-4 ${errorClass}`}>
         {error.text}
       </p>
     );
@@ -317,52 +339,52 @@ export function Play({ initial, beat, beatByHand, next, aiOff, inIndonesia }: { 
 
   return (
     <>
-      <h1 className="font-display text-3xl font-bold">{view.title}</h1>
+      <h1 className="font-display text-2xl font-bold sm:text-3xl">{view.title}</h1>
       {off && showByHand && (
-        <p className="mt-3 rounded-md border border-brand-primary/50 px-3 py-2 text-sm">
-          The free AI is back at 00:00 UTC (07:00 in Jakarta).{' '}
-          {offerByHand && <>Until then you can <a href="#by-hand" className="text-brand-primary underline underline-offset-4">solve it by hand</a>.</>}
+        <p className="mt-2 rounded-md border border-brand-primary/50 px-2 py-1 text-sm sm:mt-3 sm:px-3 sm:py-2">
+          The AI is back at 00:00 UTC.{' '}
+          {offerByHand && <><a href="#by-hand" className="text-brand-primary underline underline-offset-4">Solve it by hand</a>.</>}
         </p>
       )}
       {beat && !view.done && !view.byHand ? (
-        <p className="mt-3 font-medium sm:text-lg">
+        <p className="mt-2 font-medium leading-snug sm:mt-3 sm:text-lg">
           {beatByHand
             ? `A friend solved this by hand in ${count(beat, 'move')}. Can you find its secret rules too?`
             : `A friend found this old system's secret rules in ${beat} moves. Can you do it in fewer?`}
         </p>
       ) : (
-        <p className="mt-3 font-medium sm:text-lg">
+        <p className="mt-2 font-medium leading-snug sm:mt-3 sm:text-lg">
           This old system has secret rules. Run it to find them, then {offerByHand ? 'solve it by hand' : 'tell the AI what to build'}.
         </p>
       )}
-      <div className="mt-3 max-w-3xl">
+      <div className="mt-2 max-w-3xl leading-snug sm:mt-3 sm:leading-normal">
         <Statement text={story} />
       </div>
-      <div className="mt-4 grid grid-cols-1 gap-x-12 sm:mt-6 lg:grid-cols-2">
+      <div className="mt-2 grid grid-cols-1 gap-x-12 sm:mt-6 lg:grid-cols-2">
         <section aria-label="Problem">
           <h2 className="font-display text-xl font-semibold">
             {view.tries.length ? 'Run the old system' : 'Try it: the first input is filled in'}
           </h2>
           {view.params.map((name, i) => (
             <div key={name}>
-              <Label htmlFor={`arg-${i}`} className="mt-3 block font-mono">
+              <Label htmlFor={`arg-${i}`} className="mt-2 block font-mono sm:mt-3">
                 {name} =
               </Label>
               <Textarea
                 id={`arg-${i}`}
                 value={args[i]}
                 onChange={(event) => setArgs(args.map((a, j) => (j === i ? event.target.value : a)))}
-                rows={Math.min(6, Math.ceil(args[i].length / 34) || 1)} // 34 letters fit in a line on a phone
+                rows={Math.min(6, Math.ceil(args[i].length / 32) || 1)} // 32 letters fit in a line on a phone
                 spellCheck={false}
                 autoCapitalize="off"
                 autoCorrect="off"
-                className="mt-1.5 min-h-11 scroll-mt-12 bg-dark-950 py-2.5 font-mono"
+                className="mt-1 min-h-11 scroll-mt-12 bg-dark-950 py-2 font-mono sm:mt-1.5 sm:py-2.5"
               />
             </div>
           ))}
           <Button
             type="button"
-            className={`mt-3 ${primaryClass} ${offClass}`}
+            className={`mt-2 sm:mt-3 ${primaryClass} ${offClass}`}
             {...press(view.done || triesLeft === 0, runOldSystem)}
           >
             {busy === 'try' ? 'Running…' : view.tries.length ? `Run the old system (${triesLeft} left)` : 'Run the old system'}
@@ -485,7 +507,7 @@ export function Play({ initial, beat, beatByHand, next, aiOff, inIndonesia }: { 
                         id={`answer-${i}`}
                         autoFocus={i === 0 && latest === 'hand'} // the button that opened them is gone
                         value={answers[i]}
-                        onChange={(event) => setAnswers(answers.map((a, j) => (j === i ? event.target.value : a)))}
+                        onChange={(event) => writeAnswer(i, event.target.value)}
                         spellCheck={false}
                         autoCapitalize="off"
                         autoCorrect="off"

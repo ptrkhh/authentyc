@@ -170,7 +170,7 @@ it('does nothing without a prompt or code, and says what an input looks like', (
 
 it('says that the AI is empty before anyone writes a prompt', () => {
   render(<Play initial={view} aiOff />);
-  expect(screen.getByText(/The free AI is back at 00:00 UTC/)).toBeInTheDocument();
+  expect(screen.getByText(/The AI is back at 00:00 UTC\./)).toBeInTheDocument();
   answer(view);
   fireEvent.change(screen.getByLabelText(/what should the code do/), { target: { value: 'go' } });
   fireEvent.click(screen.getByRole('button', { name: 'The AI is back at 00:00 UTC' }));
@@ -295,6 +295,32 @@ it('keeps an unsent prompt over a reload, and never cuts a long one', () => {
   unmount();
   render(<Play initial={view} />);
   expect(screen.getByLabelText(/what should the code do/)).toHaveValue('a'.repeat(801));
+  sessionStorage.clear();
+});
+
+it('keeps the answers by hand over a reload, until the problem is solved', async () => {
+  const open = { ...view, hand: [[1], [2], [3], [4], [5]] } as unknown as View;
+  const boxes = () => screen.getAllByRole('textbox', { name: /^\d\. \d →$/ });
+  const { unmount } = render(<Play initial={open} aiOff />);
+  boxes().forEach((box, i) => fireEvent.change(box, { target: { value: `${i}` } }));
+  global.fetch = jest.fn(async () => { throw new Error('offline'); }) as unknown as typeof fetch;
+  fireEvent.click(screen.getByRole('button', { name: /^Check my answers/ }));
+  expect(await screen.findByText(/The connection dropped.*Your answers are kept/)).toBeInTheDocument();
+  unmount();
+  const again = render(<Play initial={open} aiOff />);
+  expect(boxes().map((box) => (box as HTMLInputElement).value)).toEqual(['0', '1', '2', '3', '4']);
+  answer({ ...open, checks: [5], byHand: { moves: 1, prompts: 0 }, moves: 1 } as unknown as View);
+  fireEvent.click(screen.getByRole('button', { name: /^Check my answers/ }));
+  await screen.findByRole('heading', { name: 'Solved by hand in 1 move' });
+  again.unmount();
+  render(<Play initial={open} aiOff />);
+  expect(boxes().map((box) => (box as HTMLInputElement).value)).toEqual(['', '', '', '', '']);
+});
+
+it('does not offer a prompt again that the AI already answered', () => {
+  sessionStorage.setItem(`lvc-draft-${view.slug}`, ' go ');
+  render(<Play initial={{ ...view, prompts: 1, moves: 1, code: 'f', turns: [{ prompt: 'go', reply: 'Done.' }] }} />);
+  expect(screen.getByLabelText(/what should the code do/)).toHaveValue('');
   sessionStorage.clear();
 });
 
