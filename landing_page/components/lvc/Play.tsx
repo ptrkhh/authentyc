@@ -491,7 +491,7 @@ export function Play({ initial, beat, next, aiOff, inIndonesia }: { initial: Vie
                   See all your results
                 </a>{' '}
                 or{' '}
-                <a href={LVC_URL} className="text-brand-primary underline underline-offset-4">
+                <a href={`${LVC_URL}/#challenge`} className="text-brand-primary underline underline-offset-4">
                   take the scored challenge
                 </a>
                 .

@@ -93,6 +93,13 @@ export async function openProblems() {
   return data as Pick<ProblemRow, 'slug' | 'publish_on'>[];
 }
 
+/** The problem that opened today, if one did. */
+export async function newToday() {
+  const { data, error } = await supabaseServer.from('lvc_problems').select('slug, title').eq('published', true).eq('publish_on', today()).order('position');
+  if (error) throw error;
+  return data[0] as Pick<ProblemRow, 'slug' | 'title'> | undefined;
+}
+
 /** The day the next problem comes, if one is scheduled. */
 export async function nextProblemDay() {
   const { data, error } = await supabaseServer.from('lvc_problems').select('publish_on').eq('published', true).order('publish_on', { ascending: false });

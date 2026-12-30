@@ -17,7 +17,9 @@ export interface Copy {
   brand?: string;
   /** Header links to the other pages; `lang` marks a link to another language. */
   links: { href: string; label: string; lang?: Lang }[];
-  hero: { eyebrow: string; title: string; subtitle: string; cta?: { label: string; href: string; note: string } };
+  hero: { eyebrow: string; title: string; subtitle: string; cta?: { label: string; href: string; note: string; more: { label: string; href: string } } };
+  /** A page that opens with a game: `beside` stands next to the hero, and the sign-up gets this section below it. */
+  challenge?: Item & { beside: Item };
   steps: { heading: string; items: Item[] };
   points: { heading: string; items: Item[] };
   notice?: Item;
@@ -382,18 +384,28 @@ export const LVC_COPY: Copy = {
     { href: '#leaderboard', label: 'Leaderboard' },
   ],
   hero: {
-    eyebrow: 'A free coding challenge for AI-native developers',
-    title: 'Can you beat AI alone?',
+    eyebrow: 'A free puzzle for people who code with AI',
+    title: 'This old machine has a secret. Can you find it?',
     subtitle:
-      'Solve a coding challenge with any AI you like, agents included. The brief is incomplete and the old code has undocumented quirks, so you probe it with a few runs before you build. Hidden tests score your code out of 100, and you see it next to what an AI coding agent scores working alone.',
+      'Give it an input and see what it does. When you know its secret rules, tell the AI in plain words. The AI writes the code, and hidden tests check it.',
     cta: {
-      label: 'Play a practice problem',
-      href: '/lvc/problems',
-      note: 'Takes a few minutes in your browser, no sign-up. The scored challenge is separate: your own AI tools, 45 minutes, one try.',
+      // On a day with a new problem, app/lvc/page.tsx opens that one. The elevator's inputs are plain numbers.
+      label: 'Play The Hotel Elevator',
+      href: '/lvc/problems/hotel-elevator',
+      note: 'Free, no sign-up, and you write no code.',
+      more: { label: 'All problems', href: '/lvc/problems' },
+    },
+  },
+  challenge: {
+    title: 'Can you beat AI alone?',
+    body: 'Solve a coding challenge with any AI you like, agents included. The brief is incomplete and the old code has undocumented quirks, so you probe it with a few runs before you build. Hidden tests score your code out of 100, and you see it next to what an AI coding agent scores working alone. The scored challenge is separate from the practice problems: your own AI tools, 45 minutes, one try.',
+    beside: {
+      title: 'Practice first, no sign-up',
+      body: 'A robot vacuum, a hotel elevator, an arcade scoreboard: old systems with rules that nobody wrote down. Find the rules, then explain them to an AI that writes the code. Everyone gets the same AI, and you see how an AI agent did on the same problem.',
     },
   },
   steps: {
-    heading: 'How it works',
+    heading: 'How the scored challenge works',
     items: [
       {
         title: 'Sign up with your email',
@@ -434,7 +446,10 @@ export const LVC_COPY: Copy = {
     heading: 'Questions',
     items: [
       { title: 'Is it free?', body: 'Yes, always. There are no prizes: you play for the score.' },
-      { title: 'Can I use AI?', body: 'Yes, any AI: chatbots, coding agents, anything. That is the point.' },
+      {
+        title: 'Can I use AI?',
+        body: 'Yes. In the scored challenge, any AI: chatbots, coding agents, anything. That is the point. The practice problems come with a built-in AI, the same one for every player.',
+      },
       {
         title: 'Who can play?',
         body: 'Anyone aged 18 or over, from anywhere except the EU, the EEA, the UK and countries under comprehensive US sanctions.',

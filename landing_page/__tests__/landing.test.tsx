@@ -87,6 +87,17 @@ it('while hiring is off, the home page takes no sign-ups and points to LeetVibeC
   expect(await axe(container)).toHaveNoViolations();
 });
 
+it('the LeetVibeCode page opens with a game, and keeps the scored challenge with its sign-up below', () => {
+  const { container } = render(<Landing copy={LVC_COPY} />);
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('This old machine has a secret. Can you find it?');
+  expect(screen.getByRole('link', { name: 'Play The Hotel Elevator' })).toHaveAttribute('href', '/lvc/problems/hotel-elevator');
+  expect(screen.getByRole('link', { name: 'All problems' })).toHaveAttribute('href', '/lvc/problems');
+  const challenge = container.querySelector('#challenge')!;
+  expect(challenge.querySelector('h2')).toHaveTextContent('Can you beat AI alone?');
+  expect(container.querySelector('form')!.closest('#challenge')).toBe(challenge);
+  expect(container.querySelectorAll('form')).toHaveLength(1);
+});
+
 it('the LeetVibeCode page does not promise hiring', () => {
   expect(JSON.stringify(LVC_COPY)).not.toMatch(/open to work|employer|hiring/i);
 });

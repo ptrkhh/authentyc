@@ -10,11 +10,25 @@ const h2Class = 'font-display text-3xl font-semibold';
 
 /**
  * The landing page for employers (English), for developers (English or Bahasa Indonesia) and for
- * LeetVibeCode. `children` is a section after "How it works".
+ * LeetVibeCode, whose page opens with a game and has the sign-up lower down. `children` is a section after "How it works".
  */
 export function Landing({ copy, children }: { copy: Copy; children?: ReactNode }) {
   // The legal pages hold both languages; #id jumps to the Indonesian half.
   const legalAnchor = copy.lang === 'id' ? '#id' : '';
+  const signup = (
+    <div className="rounded-xl border border-white/10 bg-dark-900 p-6 sm:p-8">
+      <h2 className="font-display text-2xl font-semibold">{copy.form.heading}</h2>
+      <p className="mt-2 text-sm text-muted-foreground">{copy.form.body}</p>
+      <SignupForm
+        side={copy.side}
+        site={copy.site}
+        lang={copy.lang}
+        form={copy.form}
+        countries={countryOptions(copy.lang)}
+        defaultCountry={copy.lang === 'id' ? 'ID' : ''}
+      />
+    </div>
+  );
 
   return (
     <div lang={copy.lang} className="min-h-screen bg-dark-950">
@@ -43,29 +57,41 @@ export function Landing({ copy, children }: { copy: Copy; children?: ReactNode }
             <p className="mt-6 text-lg text-muted-foreground">{copy.hero.subtitle}</p>
             {copy.hero.cta && (
               <>
-                <Link
+                {/* Not next/link: Back and Forward would show the game as it was when it first opened. */}
+                <a
                   href={copy.hero.cta.href}
-                  className="mt-8 inline-flex h-11 items-center rounded-md bg-brand-primary px-6 font-semibold text-dark-950 hover:bg-brand-primary-hover"
+                  className="mt-8 inline-flex min-h-11 items-center rounded-md bg-brand-primary px-6 py-2 font-semibold text-dark-950 hover:bg-brand-primary-hover"
                 >
                   {copy.hero.cta.label}
-                </Link>
-                <p className="mt-3 text-sm text-muted-foreground">{copy.hero.cta.note}</p>
+                </a>
+                <p className="mt-3 text-sm text-muted-foreground">
+                  {copy.hero.cta.note}{' '}
+                  <Link href={copy.hero.cta.more.href} className="whitespace-nowrap underline underline-offset-4 hover:text-foreground">
+                    {copy.hero.cta.more.label}
+                  </Link>
+                </p>
               </>
             )}
           </div>
-          <div className="rounded-xl border border-white/10 bg-dark-900 p-6 sm:p-8">
-            <h2 className="font-display text-2xl font-semibold">{copy.form.heading}</h2>
-            <p className="mt-2 text-sm text-muted-foreground">{copy.form.body}</p>
-            <SignupForm
-              side={copy.side}
-              site={copy.site}
-              lang={copy.lang}
-              form={copy.form}
-              countries={countryOptions(copy.lang)}
-              defaultCountry={copy.lang === 'id' ? 'ID' : ''}
-            />
-          </div>
+          {copy.challenge ? (
+            <div className="self-start rounded-xl border border-white/10 bg-dark-900 p-6 sm:p-8">
+              <h2 className="font-display text-2xl font-semibold">{copy.challenge.beside.title}</h2>
+              <p className="mt-4 text-muted-foreground">{copy.challenge.beside.body}</p>
+            </div>
+          ) : (
+            signup
+          )}
         </section>
+
+        {copy.challenge && (
+          <section id="challenge" className="mx-auto grid max-w-6xl gap-12 px-6 py-16 lg:grid-cols-[1.2fr_1fr]">
+            <div>
+              <h2 className={h2Class}>{copy.challenge.title}</h2>
+              <p className="mt-4 text-muted-foreground">{copy.challenge.body}</p>
+            </div>
+            {signup}
+          </section>
+        )}
 
         <section className={sectionClass}>
           <h2 className={h2Class}>{copy.steps.heading}</h2>
