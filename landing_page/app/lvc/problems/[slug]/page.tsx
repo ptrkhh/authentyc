@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { cookies, headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
+import { Machine } from '@/components/lvc/Machine';
 import { Play } from '@/components/lvc/Play';
 import { LVC_URL } from '@/lib/constants';
 import { isServed } from '@/lib/countries';
@@ -42,6 +43,7 @@ export default async function ProblemPage({ params, searchParams }: Props) {
   const home = visitor.get('host') === new URL(LVC_URL).host ? '/' : '/lvc';
   return (
     <main id="main-content" className="mx-auto max-w-6xl px-6 pb-12 pt-6 sm:pt-12">
+      <Machine slug={problem.slug} className="float-right -mt-5 ml-4 h-14 sm:-mt-6 sm:h-24" />
       <p className="mb-4 text-sm text-muted-foreground sm:mb-6">
         <a href={home} className="font-semibold text-brand-primary underline underline-offset-4">
           LeetVibeCode

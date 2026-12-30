@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { SignupForm } from '@/components/landing/SignupForm';
+import { Machine } from '@/components/lvc/Machine';
 import { COMPANY_INFO } from '@/lib/constants';
 import type { Copy } from '@/lib/copy';
 import { countryOptions } from '@/lib/countries';
@@ -52,6 +53,7 @@ export function Landing({ copy, children }: { copy: Copy; children?: ReactNode }
       <main id="main-content">
         <section className="mx-auto grid max-w-6xl gap-12 px-6 pb-16 pt-8 lg:grid-cols-[1.2fr_1fr] lg:pt-16">
           <div>
+            {copy.site === 'lvc' && <Machine slug="game" className="float-right ml-4 h-24 sm:h-44" />}
             <p className="text-sm font-medium text-brand-primary">{copy.hero.eyebrow}</p>
             <h1 className="mt-4 font-display text-4xl font-bold leading-tight sm:text-5xl">{copy.hero.title}</h1>
             <p className="mt-6 text-lg text-muted-foreground">{copy.hero.subtitle}</p>

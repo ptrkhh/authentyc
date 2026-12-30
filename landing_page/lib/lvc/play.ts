@@ -252,7 +252,7 @@ export async function byHand(p: ProblemRow, a: Attempt, answers?: string[]): Pro
   if (done(a) || solvedByHand(a)) return finished(a);
   const entry = { passed: 0, total: HAND_INPUTS, prompt: a.prompts, hand: 0 };
   if (!handOpened(a)) {
-    if (!(await aiIsOff())) return { error: 'The AI is back. Reload the page to prompt it.', status: 409 };
+    if (!(await aiIsOff())) return { error: 'The AI is back, so you can prompt it now.', status: 409, aiOff: false };
     return save(a, { submissions: [...a.submissions, entry] });
   }
   if (!answers) return { attempt: a }; // opened in another tab

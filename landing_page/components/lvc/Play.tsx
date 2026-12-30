@@ -17,6 +17,7 @@ const primaryClass = `${wrapClass} bg-brand-primary text-base font-semibold text
 const preClass = 'mt-2 max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-md border border-white/10 bg-dark-950 p-3 text-sm';
 const headingClass = 'mt-10 font-display text-xl font-semibold';
 const errorClass = 'mt-3 text-sm text-red-400';
+const utcDay = () => new Date().toISOString().slice(0, 10);
 const json = (value: unknown) => JSON.stringify(value);
 const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
@@ -141,7 +142,14 @@ export function Play({ initial, beat, beatByHand, next, aiOff, inIndonesia }: { 
   const [busy, setBusy] = useState<Action | ''>('');
   const [latest, setLatest] = useState<Action | ''>('');
   const [error, setError] = useState<{ action: Action; text: string } | null>(null);
-  const [off, setOff] = useState(Boolean(aiOff)); // the AI can go off while the page is open
+  // The day on which the AI is off: it can go off while the page is open, and a page left open past 00:00 UTC must let players prompt again.
+  const [offDay, setOffDay] = useState(aiOff ? utcDay() : '');
+  const off = offDay === utcDay();
+  const checkDay = () => setOffDay((day) => (day === utcDay() ? day : ''));
+  useEffect(() => {
+    document.addEventListener('visibilitychange', checkDay);
+    return () => document.removeEventListener('visibilitychange', checkDay);
+  }, []);
   const [answers, setAnswers] = useState(['', '', '', '', '']);
   const [checked, setChecked] = useState(''); // the answers of the last check
   const [prompt, setPrompt] = useState('');
@@ -171,7 +179,10 @@ export function Play({ initial, beat, beatByHand, next, aiOff, inIndonesia }: { 
   // The last move removes its own button, so the keyboard moves on to the result.
   const result = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
-    if (latest && (view.done || (latest === 'hand' && view.byHand))) result.current?.focus();
+    if (latest && (view.done || (latest === 'hand' && view.byHand))) {
+      result.current?.focus();
+      result.current?.scrollIntoView?.({ block: 'center' }); // so that the button to challenge a friend shows too
+    }
   }, [latest, view.done, view.byHand]);
   // The answer lands above the prompt box, which on a phone is off the screen.
   const verdict = useRef<HTMLDivElement>(null);
@@ -200,7 +211,7 @@ export function Play({ initial, beat, beatByHand, next, aiOff, inIndonesia }: { 
         setLatest(action);
         return true;
       }
-      if (reply?.aiOff) setOff(true);
+      if (reply && 'aiOff' in reply) setOffDay(reply.aiOff ? utcDay() : '');
       setError({
         action,
         text: reply?.error ?? (response.status === 504 ? 'That took too long, so it was not counted. Try again.' : 'Something went wrong. Try again.'),
@@ -234,7 +245,13 @@ export function Play({ initial, beat, beatByHand, next, aiOff, inIndonesia }: { 
   }
 
   /** aria-disabled, not disabled: a button that turns disabled while it works drops the keyboard's place on the page. */
-  const press = (off: boolean, run: () => unknown) => ({ 'aria-disabled': busy !== '' || off, onClick: () => void (busy === '' && !off && run()) });
+  const press = (off: boolean, run: () => unknown) => ({
+    'aria-disabled': busy !== '' || off,
+    onClick: () => {
+      checkDay();
+      if (busy === '' && !off) void run();
+    },
+  });
   const alert = (action: Action) =>
     error?.action === action && (
       <p role="alert" className={errorClass}>
@@ -310,7 +327,7 @@ export function Play({ initial, beat, beatByHand, next, aiOff, inIndonesia }: { 
       {beat && !view.done && !view.byHand ? (
         <p className="mt-3 font-medium sm:text-lg">
           {beatByHand
-            ? `A friend predicted this old system's answers by hand in ${count(beat, 'move')}. Can you find its secret rules too?`
+            ? `A friend solved this by hand in ${count(beat, 'move')}. Can you find its secret rules too?`
             : `A friend found this old system's secret rules in ${beat} moves. Can you do it in fewer?`}
         </p>
       ) : (
@@ -339,7 +356,7 @@ export function Play({ initial, beat, beatByHand, next, aiOff, inIndonesia }: { 
                 spellCheck={false}
                 autoCapitalize="off"
                 autoCorrect="off"
-                className="mt-1.5 min-h-11 scroll-mt-12 bg-dark-950 py-2.5 font-mono text-sm"
+                className="mt-1.5 min-h-11 scroll-mt-12 bg-dark-950 py-2.5 font-mono"
               />
             </div>
           ))}
@@ -658,6 +675,7 @@ export function Play({ initial, beat, beatByHand, next, aiOff, inIndonesia }: { 
               <div aria-live="polite">
                 {busy === 'prompt' && <p className="mt-2 text-sm text-muted-foreground">Usually a few seconds, at most 45.</p>}
                 {alert('prompt')}
+                {!showByHand && alert('hand')}
                 {offerByHand && <p className="mt-2 text-sm">You can <a href="#by-hand" className="text-brand-primary underline underline-offset-4">solve it by hand</a> now, without the AI.</p>}
               </div>
               {!off && notice}

@@ -228,6 +228,32 @@ it('keeps the full notice when the inputs are open but no move is made', () => {
   expect(screen.queryByText(/Don't put personal information/)).toBeNull();
 });
 
+it.each([
+  ['comes back to the page', () => fireEvent(document, new Event('visibilitychange'))],
+  ['presses the button', () => fireEvent.click(screen.getByRole('button', { name: 'The AI is back at 00:00 UTC' }))],
+])('lets a page left open past 00:00 UTC prompt again when the player %s', (_, wake) => {
+  jest.useFakeTimers({ now: Date.parse('2027-01-04T23:59:00Z') });
+  try {
+    render(<Play initial={view} aiOff />);
+    wake();
+    expect(screen.getByRole('button', { name: 'The AI is back at 00:00 UTC' })).toBeInTheDocument();
+    jest.setSystemTime(Date.parse('2027-01-05T00:01:00Z'));
+    wake();
+    expect(screen.getByRole('button', { name: 'Send' })).toBeInTheDocument();
+    expect(screen.queryByText(/solve it by hand/i)).toBeNull();
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
+it('goes back to the AI when the server says that it is back', async () => {
+  render(<Play initial={view} aiOff />);
+  global.fetch = jest.fn(async () => ({ ok: false, status: 409, json: async () => ({ error: 'The AI is back.', aiOff: false }) })) as unknown as typeof fetch;
+  fireEvent.click(screen.getByRole('button', { name: 'Show the 5 inputs' }));
+  expect(await screen.findByRole('button', { name: 'Send' })).toBeInTheDocument();
+  expect(screen.getByRole('alert')).toHaveTextContent('The AI is back.');
+});
+
 it('offers it too when the AI goes off while the page is open', async () => {
   render(<Play initial={view} />);
   expect(screen.queryByRole('button', { name: 'Show the 5 inputs' })).toBeNull();
@@ -318,7 +344,7 @@ it.each([
   [{ done: true, moves: 20 }, 'The challenger solved it by hand in 10 moves. They win this one.'],
 ])('compares %o with a friend who did it by hand', (game, text) => {
   const { rerender } = render(<Play initial={view} beat={10} beatByHand />);
-  expect(screen.getByText("A friend predicted this old system's answers by hand in 10 moves. Can you find its secret rules too?")).toBeInTheDocument();
+  expect(screen.getByText('A friend solved this by hand in 10 moves. Can you find its secret rules too?')).toBeInTheDocument();
   rerender(<Play key="done" initial={{ ...view, done: 'accepted' in game, ...game } as View} beat={10} beatByHand />);
   expect(screen.getByText(text)).toBeInTheDocument();
 });

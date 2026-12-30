@@ -259,7 +259,7 @@ describe('solving by hand while the AI is off', () => {
 
   test('the inputs stay closed while the AI works, and an open game can be finished after it is back', async () => {
     db.rate_limits = [];
-    expect(await move('hand')).toMatchObject({ status: 409, body: { error: expect.stringMatching(/Reload the page/) } });
+    expect(await move('hand')).toMatchObject({ status: 409, body: { error: expect.stringMatching(/prompt it now/), aiOff: false } });
     expect(db.lvc_attempts).toEqual([]);
     aiGoesOff();
     await move('hand');
