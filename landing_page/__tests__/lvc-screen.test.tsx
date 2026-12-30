@@ -118,6 +118,39 @@ it('says what is stored and where prompts go before the first move', () => {
   }
 });
 
+it('keeps the full notice until the server has recorded a move, then shows the short line', async () => {
+  render(<Play initial={view} />);
+  const full = () => screen.queryAllByText(/By playing you confirm/).length;
+  const button = () => screen.getByRole('button', { name: /^Run the old system/ });
+  // Refused by this page, refused by the server, and lost on the way.
+  fireEvent.change(screen.getByLabelText('x ='), { target: { value: 'three' } });
+  fireEvent.click(button());
+  expect(screen.getByRole('alert')).toBeInTheDocument();
+  expect(full()).toBe(2);
+  fireEvent.change(screen.getByLabelText('x ='), { target: { value: '3' } });
+  global.fetch = jest.fn(async () => ({ ok: false, status: 400, json: async () => ({ error: 'Not that one.' }) })) as unknown as typeof fetch;
+  fireEvent.click(button());
+  await screen.findByText('Not that one.');
+  expect(full()).toBe(2);
+  global.fetch = jest.fn(async () => { throw new Error('offline'); }) as unknown as typeof fetch;
+  fireEvent.click(button());
+  await screen.findByText(/The connection dropped/);
+  expect(full()).toBe(2);
+  expect(screen.queryByText(/Don't put personal information/)).toBeNull();
+
+  answer({ ...view, tries: [{ args: [3], expected: 6 }], moves: 1 });
+  fireEvent.click(button());
+  const short = await screen.findByText(/Don't put personal information in a prompt/);
+  expect(full()).toBe(0);
+  expect(within(short).getByRole('link', { name: 'Terms' })).toHaveAttribute('href', '/terms');
+  expect(within(short).getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/privacy');
+});
+
+it('leads from a failed submission back to the input box', () => {
+  render(<Play initial={{ ...view, code: 'f', prompts: 1, submissions: [{ passed: 1, total: 2, prompt: 1 }], moves: 2 }} />);
+  expect(screen.getByRole('link', { name: 'Run more inputs' })).toHaveAttribute('href', `#${screen.getByLabelText('x =').id}`);
+});
+
 it('opens the Indonesian notice for visitors from Indonesia', () => {
   render(<Play initial={view} inIndonesia />);
   for (const notice of screen.getAllByText(/Dengan bermain, kamu menyatakan/)) expect(notice).toHaveAttribute('open');

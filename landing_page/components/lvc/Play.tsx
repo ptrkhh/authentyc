@@ -233,7 +233,8 @@ export function Play({ initial, beat, next, aiOff, inIndonesia }: { initial: Vie
   const resubmit = view.submissions.at(-1)?.prompt === view.prompts;
   // Plain links on this page: with next/link, Back shows the game as it was when the page first opened.
   // Under both buttons that can be a player's first move: on a wide screen they are in different columns.
-  const notice = (
+  // In full until the server has recorded a move, and again at the start of every problem: the legal review asks for both.
+  const notice = view.moves === 0 && (
     <div className="mt-3 space-y-1 text-sm text-muted-foreground">
       <p>
         By playing you confirm that you are 18 or over and agree to our{' '}
@@ -441,7 +442,13 @@ export function Play({ initial, beat, next, aiOff, inIndonesia }: { initial: Vie
                 </p>
               ))}
               {wrong > 0 && !view.done && (
-                <p className="mt-1 text-sm">Some rules are still missing, or the AI got one wrong. Run more inputs, then prompt again.</p>
+                <p className="mt-1 text-sm">
+                  Some rules are still missing, or the AI got one wrong.{' '}
+                  <a href="#arg-0" className="text-brand-primary underline underline-offset-4">
+                    Run more inputs
+                  </a>
+                  , then prompt again.
+                </p>
               )}
             </div>
           </div>
@@ -522,6 +529,18 @@ export function Play({ initial, beat, next, aiOff, inIndonesia }: { initial: Vie
               </div>
               {notice}
             </>
+          )}
+          {view.moves > 0 && (
+            <p className="mt-3 text-sm text-muted-foreground">
+              {!view.done && "Don't put personal information in a prompt. "}
+              <a href="/terms" className="underline">
+                Terms
+              </a>{' '}
+              ·{' '}
+              <a href="/privacy" className="underline">
+                Privacy
+              </a>
+            </p>
           )}
 
           <h2 className={headingClass}>The AI&apos;s code</h2>
