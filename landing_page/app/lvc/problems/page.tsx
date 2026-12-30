@@ -31,10 +31,11 @@ export default async function ProblemsPage({ searchParams }: Props) {
         Each problem is an old system with secret rules. Run it to find them, then tell the AI what to build. You can&apos;t
         type code: you prompt the built-in AI, the same one for every player. Free, unranked, no sign-up.
       </p>
-      {solved.count > 0 && (
+      {solved.count + solved.byHand > 0 && (
         <p className="mt-6">
-          Of the newest {solved.of} problems you solved {solved.count}.{solved.beatAi > 0 && ` You beat the AI player on ${solved.beatAi}.`}
-          {solved.count < solved.of && ' The others are still open.'}
+          Of the newest {solved.of} problems you solved{' '}
+          {[solved.count && `${solved.count} with the AI`, solved.byHand && `${solved.byHand} by hand`].filter(Boolean).join(' and ')}.{solved.beatAi > 0 && ` You beat the AI player on ${solved.beatAi}.`}
+          {solved.count + solved.byHand < solved.of && ' The others are still open.'}
         </p>
       )}
       <ul className="mt-8 divide-y divide-white/10 border-y border-white/10">
@@ -51,7 +52,8 @@ export default async function ProblemsPage({ searchParams }: Props) {
                 ...p.tags,
                 p.moves && `Accepted in ${p.moves} moves`,
                 p.moves && p.aiMoves && `AI player: ${p.aiMoves}`,
-                p.moves === null && 'Tried',
+                p.byHand && `Solved by hand in ${p.byHand} ${p.byHand === 1 ? 'move' : 'moves'}`,
+                p.moves === null && !p.byHand && 'Tried',
               ]
                 .filter(Boolean)
                 .join(' · ')}

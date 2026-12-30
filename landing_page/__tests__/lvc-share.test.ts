@@ -3,7 +3,7 @@ import { parseInput, shareText } from '@/components/lvc/Play';
 import type { View } from '@/lib/lvc/play';
 
 const view = {
-  slug: 'vacuum', title: 'The Robot Vacuum', prompts: 2, tries: Array(8), submissions: Array(2), moves: 12, hidden: 28, accepted: true,
+  slug: 'vacuum', title: 'The Robot Vacuum', prompts: 2, tries: Array(8), submissions: Array(2), moves: 12, hidden: 28, accepted: true, byHand: null, checks: [],
   code: 'function vacuum() {}', lazy: { passed: 5, total: 28 }, ai: { moves: 10 },
 } as unknown as View;
 const url = 'https://leetvibecode.authentyc.ai/lvc/problems';
@@ -18,6 +18,19 @@ it('challenges a friend, answers one, and shares a loss', () => {
   expect(shareText({ ...view, accepted: false, prompts: 10 })).toBe(
     `LeetVibeCode: The Robot Vacuum\n10 prompts, and this old system's secret rules still beat me.\nJust asking the AI to "Implement it." passes 5 of 28 tests. Can you do it?\n${url}/vacuum?utm_source=share`,
   );
+});
+
+it('keeps a result by hand apart from one with the AI', () => {
+  const hand = { ...view, accepted: false, byHand: { moves: 9, prompts: 0 } } as View;
+  expect(shareText(hand)).toBe(
+    `LeetVibeCode: The Robot Vacuum\nI predicted what this old system with secret rules answers, 5 out of 5, without the AI. It took me 9 moves.\nCan you find its rules too?\n${url}/vacuum?beat=9&by=hand&utm_source=challenge`,
+  );
+  expect(shareText({ ...hand, byHand: { moves: 9, prompts: 2 } })).toContain('5 out of 5, by hand. It');
+  expect(shareText(hand, 14)).toContain('You needed 14 moves with the AI, I needed 9 by hand.');
+  expect(shareText(hand, 1, true)).toContain('You needed 1 move by hand, I needed 9 by hand.');
+  expect(shareText(view, 7, true)).toContain('You needed 7 moves by hand, I needed 12 with the AI.');
+  // Its checks are moves too, so the parts still add up.
+  expect(shareText({ ...view, checks: [4], moves: 13 })).toContain('13 moves (8 runs, 2 prompts, 2 submissions, 1 check by hand)');
 });
 
 it('reads what phones type', () => {

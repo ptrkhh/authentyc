@@ -156,7 +156,7 @@ create table lvc_attempts (
   tokens integer not null default 0,
   tries jsonb not null default '[]',         -- the player's inputs, with the old system's outputs
   run jsonb,                                 -- the code's results on the examples and tries
-  submissions jsonb not null default '[]',   -- [{passed, total, prompt}]
+  submissions jsonb not null default '[]',   -- [{passed, total, prompt}]; with hand: solving by hand (Submission in lib/lvc/play.ts)
   accepted_at timestamptz,
   version integer not null default 0,        -- every write checks it: two tabs cannot overwrite
   created_at timestamptz not null default now(),
