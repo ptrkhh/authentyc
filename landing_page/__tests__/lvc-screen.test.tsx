@@ -52,10 +52,36 @@ it('announces what the old system returned and keeps the focus on the button', a
   const button = screen.getByRole('button', { name: /Run the old system/ });
   button.focus();
   fireEvent.click(button);
-  const result = await screen.findByText(/Your input 1, old system/);
-  expect(result.closest('[aria-live]')).toHaveTextContent('Your input 1, old system: 0');
+  const result = await screen.findByText(/^The old system:/);
+  expect(result.closest('[aria-live]')).toHaveTextContent(/^The old system: 0Change the input to test your idea, or tell the AI what you found\.$/);
+  expect(screen.getByRole('link', { name: 'tell the AI' })).toHaveAttribute('href', '#prompt');
   expect(button).toHaveFocus();
   expect(await axe(container)).toHaveNoViolations();
+});
+
+it('says when the filled-in input gives something the description does not promise, and only then', async () => {
+  const run = async (initial: View, args: unknown[], expected: unknown) => {
+    const { unmount } = render(<Play initial={initial} />);
+    answer({ ...initial, tries: [{ args, expected }], moves: 1 });
+    fireEvent.change(screen.getByLabelText('x ='), { target: { value: String(args[0]) } });
+    fireEvent.click(screen.getByRole('button', { name: /Run the old system/ }));
+    const text = (await screen.findByText(/^The old system:/)).parentElement!.textContent;
+    unmount();
+    return text;
+  };
+  const known = { ...view, lazy: { ...view.lazy, plain: 6 } } as View;
+  expect(await run(known, [3], 0)).toBe(
+    'By the description: 6The old system: 0They differ: you are on to a secret rule. Change the input to test your idea, or tell the AI what you found.',
+  );
+  // Another input, a problem without the value, and an answer that is not odd after all.
+  for (const text of [await run(known, [4], 0), await run(view, [3], 0), await run(known, [3], 6)]) expect(text).not.toMatch(/description|differ/);
+});
+
+it('does not send you back to the run box after the last run', async () => {
+  render(<Play initial={{ ...view, tries: [{ args: [3], expected: 6 }], moves: 1 }} />);
+  answer({ ...view, tries: [{ args: [3], expected: 6 }, { args: [4], expected: 8 }], moves: 2 });
+  fireEvent.click(screen.getByRole('button', { name: /Run the old system/ }));
+  expect((await screen.findByText(/^The old system:/)).parentElement).toHaveTextContent('That was your last run. Now tell the AI what you found.');
 });
 
 it('announces how the new code does, and sends one prompt for a double click', async () => {

@@ -150,6 +150,11 @@ export function Play({ initial, beat, next, aiOff, inIndonesia }: { initial: Vie
   useEffect(() => {
     if (latest === 'prompt') verdict.current?.scrollIntoView?.({ block: 'nearest' });
   }, [latest]);
+  // On a phone the run button can be the last thing on the screen, with its answer below it.
+  const answer = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (latest === 'try' || error?.action === 'try') answer.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [latest, error]);
 
   async function act(action: Action, body: object): Promise<boolean> {
     setBusy(action);
@@ -219,6 +224,9 @@ export function Play({ initial, beat, next, aiOff, inIndonesia }: { initial: Vie
   const failing = cases.filter((_, i) => visible[i] && !visible[i].passed).map((c) => c.label);
   const ready = visible.length > 0 && !failing.length;
   const lastTry = view.tries.at(-1);
+  // The filled-in input is chosen so that the old system does not do what the statement promises: say so, only for that input.
+  const odd =
+    lastTry && view.lazy.plain !== undefined && json(lastTry.args) === json(view.starter) && json(lastTry.expected) !== json(view.lazy.plain);
   // Every statement tells the story first, then what the function must return.
   const [story, task] = view.statement.split(/^(?=Write a function)/m);
   const resubmit = view.submissions.at(-1)?.prompt === view.prompts;
@@ -300,22 +308,39 @@ export function Play({ initial, beat, next, aiOff, inIndonesia }: { initial: Vie
           >
             {busy === 'try' ? 'Running…' : view.tries.length ? `Run the old system (${triesLeft} left)` : 'Run the old system'}
           </Button>
-          <div aria-live="polite">
+          <div ref={answer} aria-live="polite" className="scroll-my-4">
             {alert('try')}
             {latest === 'try' && lastTry && (
-              <p className="mt-3 rounded-md border border-brand-primary/50 p-3 [overflow-wrap:anywhere]">
-                Your input {view.tries.length}, old system: <code>{json(lastTry.expected)}</code>
-              </p>
+              <div className="mt-3 rounded-md border border-brand-primary/50 p-3 [overflow-wrap:anywhere]">
+                {odd && (
+                  <p>
+                    By the description: <code>{json(view.lazy.plain)}</code>
+                  </p>
+                )}
+                <p>
+                  The old system: <code>{json(lastTry.expected)}</code>
+                </p>
+                <p className="mt-2">
+                  {odd && <strong>They differ: you are on to a secret rule. </strong>}
+                  {triesLeft > 0 ? 'Change the input to test your idea, or ' : 'That was your last run. Now '}
+                  <a href="#prompt" className="text-brand-primary underline underline-offset-4">
+                    tell the AI
+                  </a>{' '}
+                  what you found.
+                </p>
+              </div>
             )}
           </div>
           {view.moves > 0 && (
             <>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Inputs the old system rejects don&apos;t use a run. Found the rules?{' '}
-                <a href="#prompt" className="text-brand-primary underline underline-offset-4">
-                  Prompt the AI
-                </a>
-              </p>
+              {latest !== 'try' && (
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Inputs the old system rejects don&apos;t use a run. Found the rules?{' '}
+                  <a href="#prompt" className="text-brand-primary underline underline-offset-4">
+                    Prompt the AI
+                  </a>
+                </p>
+              )}
               <p className="mt-3 text-sm text-muted-foreground">
                 Moves: {view.moves} · Prompts: {view.prompts} of {view.maxPrompts} · Runs of the old system: {view.tries.length} of {view.maxTries} ·
                 Submissions: {view.submissions.length}
