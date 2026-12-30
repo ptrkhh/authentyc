@@ -185,6 +185,14 @@ export default async function AiCodingInterviews({ searchParams }: Props) {
         Rules differ by role, team and round, and they change. We checked every source on {CHECKED}. Always ask your recruiter
         about your own round.
       </p>
+      <p className="mt-4">
+        Want to practise briefing an AI on a vague problem?{' '}
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- Back and Forward would show an old game */}
+        <a href="/lvc/problems/hotel-elevator" className="font-semibold text-brand-primary underline underline-offset-4">
+          Play The Hotel Elevator
+        </a>
+        , free, no sign-up.
+      </p>
 
       <h2 className="mt-12 font-display text-2xl font-semibold">AI allowed or expected, at least in some rounds</h2>
       <Companies rows={ALLOWED} />

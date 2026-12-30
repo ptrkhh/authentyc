@@ -85,7 +85,7 @@ jest.mock('../lib/supabase/server', () => ({
 }));
 
 import { POST } from '@/app/api/lvc/[action]/route';
-import { aiIsOff, listProblems, loadAttempt, loadProblem, tryInput, viewOf, type Attempt } from '@/lib/lvc/play';
+import { aiIsOff, listProblems, loadAttempt, loadProblem, newToday, tryInput, viewOf, type Attempt } from '@/lib/lvc/play';
 
 let cookie = '';
 async function move(action: string, body: Row = {}, country = '') {
@@ -131,12 +131,25 @@ test('code, long prompts and AI failures cost nothing', async () => {
   expect(db.lvc_attempts).toEqual([]);
 });
 
+const at = (time: string) => jest.spyOn(Date, 'now').mockReturnValue(Date.parse(`${new Date().toISOString().slice(0, 10)}T${time}Z`));
+
+test('a refusal just after midnight can be from yesterday, so it does not switch the new day off', async () => {
+  const clock = at('00:05:00');
+  jest.spyOn(console, 'error').mockImplementation(() => {});
+  replies = ['daily limit'];
+  expect((await move('prompt', { prompt: 'Double it.' })).status).toBe(503);
+  expect(await aiIsOff()).toBe(false);
+  expect(db.lvc_attempts).toEqual([]);
+  clock.mockRestore();
+});
+
 test('the daily limit says when the AI is back and costs nothing', async () => {
+  const clock = at('12:00:00');
   replies = ['daily limit'];
   jest.spyOn(console, 'error').mockImplementation(() => {});
   const { status, body } = await move('prompt', { prompt: 'Double it.' });
   expect(status).toBe(503);
-  expect(body.error).toMatch(/back at 00:00 UTC/);
+  expect(body).toMatchObject({ error: expect.stringMatching(/back at 00:00 UTC/), aiOff: true });
   expect(db.lvc_attempts).toEqual([]);
   // From now on nobody asks the AI again today, and running the old system still works.
   expect(await aiIsOff()).toBe(true);
@@ -144,6 +157,7 @@ test('the daily limit says when the AI is back and costs nothing', async () => {
   expect((await move('prompt', { prompt: 'Double it.' })).status).toBe(503);
   expect(replies).toHaveLength(1);
   expect((await move('try', { args: [-3] })).status).toBe(200);
+  clock.mockRestore();
   db.rate_limits[0].window_start = '2026-01-01T00:00:00Z';
   expect(await aiIsOff()).toBe(false);
 });
@@ -156,6 +170,7 @@ test('players in countries we do not serve get no cookie and store nothing', asy
 });
 
 test('runs of the old system: rejected inputs and repeats are free, and the cap holds', async () => {
+  expect(await move('try', { args: ['2'.repeat(5_000)] })).toEqual({ status: 413, body: { error: 'That is too long. Make it shorter: this one was free.' } });
   expect((await move('try', { args: ['two'] })).body.error).toMatch(/rejects that input: x must be a number/);
   expect((await move('try', { args: [2] })).body.error).toMatch(/^That is example 1/);
   const first = await move('try', { args: [-3] });
@@ -189,6 +204,12 @@ test('out of prompts shows the AI player; a stale write loses to the newer one',
   expect(await tryInput(p, fresh, [6])).toMatchObject({ status: 409 }); // `fresh` is now out of date
 });
 
+test('the home page gets the problem that opened today, if one did', async () => {
+  expect(await newToday()).toBeUndefined();
+  db.lvc_problems.push({ ...problem, slug: 'fresh', title: 'Fresh Today', publish_on: new Date().toISOString().slice(0, 10) });
+  expect(await newToday()).toMatchObject({ slug: 'fresh', title: 'Fresh Today' });
+});
+
 test('unpublished problems open by link on previews but not in production', async () => {
   db.lvc_problems[0].published = false;
   expect(await loadProblem('double')).not.toBeNull();
@@ -198,6 +219,111 @@ test('unpublished problems open by link on previews but not in production', asyn
   } finally {
     delete process.env.VERCEL_ENV;
   }
+});
+
+describe('solving by hand while the AI is off', () => {
+  // Made up: negative numbers give 0, and numbers over 40 give 99.
+  const byHand = {
+    ...problem,
+    starter: [-1],
+    probes: 9,
+    cases: [
+      { args: [1], expected: 2, group: 'basic' },
+      { args: [-444], expected: 0, group: 'negative' },
+      { args: [-1], expected: 0, group: 'negative' },
+      { args: [-3], expected: 0, group: 'negative' },
+      { args: [-22], expected: 0, group: 'negative' },
+      { args: [7000], expected: 99, group: 'big' },
+      { args: [60], expected: 99, group: 'big' },
+      { args: [500], expected: 99, group: 'big' },
+    ],
+    oracle_js: 'function probe(args) { const x = args[0]; return { output: x < 0 ? 0 : x > 40 ? 99 : x * 2 }; }',
+  };
+  const RIGHT = ['0', '99', '0', '99', '0'];
+  const WRONG = ['0', '99', '0', '99', '1'];
+  const aiGoesOff = () => db.rate_limits.push({ identifier: 'everyone', endpoint: 'lvc-ai-off', window_start: `${new Date().toISOString().slice(0, 10)}T00:00:00Z` });
+  beforeEach(() => {
+    db.lvc_problems = [structuredClone(byHand)];
+    aiGoesOff();
+  });
+
+  test('opens five short hidden inputs from every rule, without the starter, their answers or the rule names', async () => {
+    const before = await move('try', { args: [5] });
+    expect(before.body.hand).toBeNull();
+    const { body } = await move('hand');
+    expect(body.hand).toEqual([[-3], [60], [-22], [500], [-444]]);
+    expect(body).toMatchObject({ moves: 1, checks: [], byHand: null, submissions: [] }); // opening them is not a move
+    expect(JSON.stringify(body)).not.toMatch(/99|negative|big|probe\(/);
+    expect((await move('hand')).body.hand).toHaveLength(5); // a second tab
+    expect(db.lvc_attempts[0].version).toBe(2);
+  });
+
+  test('the inputs stay closed while the AI works, and an open game can be finished after it is back', async () => {
+    db.rate_limits = [];
+    expect(await move('hand')).toMatchObject({ status: 409, body: { error: expect.stringMatching(/prompt it now/), aiOff: false } });
+    expect(db.lvc_attempts).toEqual([]);
+    aiGoesOff();
+    await move('hand');
+    db.rate_limits = [];
+    expect((await move('hand', { answers: RIGHT })).body.byHand).toEqual({ moves: 1, prompts: 0 });
+  });
+
+  test('the old system does not run the five once they are open, in capitals or not', async () => {
+    db.lvc_problems[0].cases = [...'abcde'].map((x) => ({ args: [x], expected: x, group: 'letters' }));
+    db.lvc_problems[0].oracle_js = 'function probe(args) { return { output: args[0] }; }';
+    expect((await move('try', { args: ['a'] })).status).toBe(200);
+    await move('hand');
+    for (const x of ['b', 'B']) expect(await move('try', { args: [x] })).toMatchObject({ status: 400, body: { error: expect.stringMatching(/free/) } });
+    expect((await move('try', { args: ['x'] })).body.moves).toBe(2);
+  });
+
+  test('says how many are right, never which, and stops after three checks', async () => {
+    await move('hand');
+    expect(await move('hand', { answers: ['0', ' ', '0', '99', '0'] })).toMatchObject({ status: 400 });
+    expect((await move('hand', { answers: ['0'] })).status).toBe(400);
+    expect((await move('hand', { answers: WRONG })).body).toMatchObject({ checks: [4], moves: 1, byHand: null, submissions: [] });
+    // Only the outcome is stored, never what the player typed: the privacy policy depends on it.
+    expect(db.lvc_attempts[0].submissions).toEqual([{ passed: 0, total: 5, prompt: 0, hand: 0 }, { passed: 4, total: 5, prompt: 0, hand: 1 }]);
+    await move('hand', { answers: WRONG });
+    expect((await move('hand', { answers: WRONG })).body).toMatchObject({ checks: [4, 4, 4], moves: 3, done: false });
+    expect((await move('hand', { answers: RIGHT })).status).toBe(429);
+    // The next day the AI still takes prompts, and a check is not a submission of its code.
+    db.rate_limits = [];
+    replies = [NAIVE];
+    await move('prompt', { prompt: 'Double it.' });
+    expect((await move('submit')).body.submissions).toEqual([{ passed: 1, total: 8, prompt: 1 }]);
+  });
+
+  test('two checks at once count once', async () => {
+    await move('hand');
+    const [one, two] = await Promise.all([move('hand', { answers: WRONG }), move('hand', { answers: WRONG })]);
+    expect([one.status, two.status].sort()).toEqual([200, 409]);
+    expect(await move('hand', { answers: WRONG })).toMatchObject({ body: { checks: [4, 4] } });
+  });
+
+  test('is its own result, keeps its moves, and leaves Accepted open', async () => {
+    await move('try', { args: [5] });
+    await move('hand');
+    const solved = await move('hand', { answers: RIGHT });
+    expect(solved.body).toMatchObject({ byHand: { moves: 2, prompts: 0 }, accepted: false, done: false, ai: null });
+    expect((await move('hand', { answers: RIGHT })).body.error).toMatch(/already solved/);
+    db.rate_limits = [];
+    replies = ['```js\nfunction double(x) { return x < 0 ? 0 : x > 40 ? 99 : x * 2; }\n```'];
+    expect((await move('prompt', { prompt: 'Double it.' })).body).toMatchObject({ byHand: { moves: 2, prompts: 0 }, moves: 3 });
+    expect(await listProblems(cookie)).toMatchObject({ problems: [{ moves: null, byHand: 2 }], solved: { count: 0, byHand: 1, beatAi: 0 } });
+    expect((await move('submit')).body).toMatchObject({ accepted: true, byHand: null, moves: 4 });
+    const list = await listProblems(cookie);
+    expect(list).toMatchObject({ problems: [{ moves: 4 }], solved: { count: 1, byHand: 0 } });
+    expect(list.problems[0].byHand).toBeUndefined();
+  });
+
+  test('reads lists and text without quotes or brackets', async () => {
+    const lists = [['a b', 'c'], [1, 'E'], ['32', '4'], "it's", 12];
+    db.lvc_problems[0].cases = [...lists.map((expected, i) => ({ args: [10 + i], expected, group: `g${i}` })), { args: [1], expected: [], group: 'g0' }];
+    await move('hand');
+    expect((await move('hand', { answers: ['a b , c', '[1, “E”]', '32,4', 'it’s', '13'] })).body.checks).toEqual([4]);
+    expect((await move('hand', { answers: ['ab,c', '1,e', '324', '"it\'s"', '12'] })).body.checks).toEqual([4, 2]);
+  });
 });
 
 test.each(['toString', 'constructor', '__proto__'])('there is no move called %s', async (action) => {

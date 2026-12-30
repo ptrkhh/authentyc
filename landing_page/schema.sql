@@ -138,7 +138,8 @@ create table lvc_problems (
   starter jsonb,                             -- the input the run box starts with; example 1 if null
   oracle_js text not null,                   -- hidden: defines probe(args), giving {output} or {error}
   probes integer not null,                   -- runs of the old system a player gets
-  lazy jsonb not null,                       -- {passed, total} for the prompt "Implement it." alone
+  lazy jsonb not null,                       -- {passed, total} for the prompt "Implement it." alone, and shown: plain, the answer to
+                                             -- the starter that the statement alone promises (left out: no comparison)
   ai jsonb not null,                         -- {accepted, prompts, probes, wrong} for an AI player
   position integer not null default 0,
   published boolean not null default false,  -- unpublished rows open by link, on previews only
@@ -156,7 +157,7 @@ create table lvc_attempts (
   tokens integer not null default 0,
   tries jsonb not null default '[]',         -- the player's inputs, with the old system's outputs
   run jsonb,                                 -- the code's results on the examples and tries
-  submissions jsonb not null default '[]',   -- [{passed, total, prompt}]
+  submissions jsonb not null default '[]',   -- [{passed, total, prompt}]; with hand: solving by hand (Submission in lib/lvc/play.ts)
   accepted_at timestamptz,
   version integer not null default 0,        -- every write checks it: two tabs cannot overwrite
   created_at timestamptz not null default now(),

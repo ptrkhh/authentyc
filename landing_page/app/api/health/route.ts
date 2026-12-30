@@ -64,6 +64,14 @@ export async function GET(request: NextRequest) {
       }
     }
 
+    // Failed sign-up emails since the last daily check (it can run hours late): a 503 makes GitHub email the owner.
+    const failed = await supabaseServer
+      .from('email_jobs')
+      .select('*', { count: 'exact', head: true })
+      .eq('status', 'failed')
+      .gte('created_at', new Date(Date.now() - 26 * 3_600_000).toISOString());
+    if (failed.error || failed.count) checks.status = 'degraded';
+
     if (isAuthorized && checks.database) {
       checks.database.connected = allAccessible;
     }

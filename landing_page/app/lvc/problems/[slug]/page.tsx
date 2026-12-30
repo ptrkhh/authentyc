@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { cookies, headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
+import { Machine } from '@/components/lvc/Machine';
 import { Play } from '@/components/lvc/Play';
 import { LVC_URL } from '@/lib/constants';
 import { isServed } from '@/lib/countries';
@@ -35,12 +36,15 @@ export default async function ProblemPage({ params, searchParams }: Props) {
   const attempt = await loadAttempt((await cookies()).get('lvc_player')?.value, problem.slug);
   const visitor = await headers();
   const [next, aiOff] = await Promise.all([nextProblemDay(), aiIsOff()]);
-  // A challenge link carries the friend's number of moves, and nothing else from the link is shown.
-  const beat = Number((await searchParams).beat);
+  // A challenge link carries the friend's number of moves and whether it was by hand, and nothing else from the link is shown.
+  const query = await searchParams;
+  const beat = Number(query.beat);
+  const beatByHand = query.by === 'hand';
   const home = visitor.get('host') === new URL(LVC_URL).host ? '/' : '/lvc';
   return (
-    <main id="main-content" className="mx-auto max-w-6xl px-6 py-12">
-      <p className="mb-6 text-sm text-muted-foreground">
+    <main id="main-content" className="mx-auto max-w-6xl px-6 pb-12 pt-3 sm:pt-12">
+      <Machine slug={problem.slug} className="float-right -mt-2 ml-4 h-8 sm:-mt-6 sm:h-24" />
+      <p className="mb-1 text-sm text-muted-foreground sm:mb-6">
         <a href={home} className="font-semibold text-brand-primary underline underline-offset-4">
           LeetVibeCode
         </a>{' '}
@@ -50,7 +54,7 @@ export default async function ProblemPage({ params, searchParams }: Props) {
           Problems
         </a>
       </p>
-      {isServed(visitor) ? <Play initial={viewOf(problem, attempt)} beat={Number.isInteger(beat) && beat >= 2 && beat <= 99 ? beat : undefined} next={next && timeUntil(next)} aiOff={aiOff} inIndonesia={visitor.get('x-vercel-ip-country') === 'ID'} /> : <p>LeetVibeCode is not available in your country yet.</p>}
+      {isServed(visitor) ? <Play initial={viewOf(problem, attempt)} beat={Number.isInteger(beat) && beat >= (beatByHand ? 1 : 2) && beat <= 99 ? beat : undefined} beatByHand={beatByHand} next={next && timeUntil(next)} aiOff={aiOff} inIndonesia={visitor.get('x-vercel-ip-country') === 'ID'} /> : <p>LeetVibeCode is not available in your country yet.</p>}
     </main>
   );
 }

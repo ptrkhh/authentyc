@@ -16,6 +16,7 @@ jest.mock('../lib/supabase/server', () => ({
         update: () => (writes.push(table), q),
         select: () => q,
         eq: () => q,
+        neq: () => q,
         gte: async () => ({ count: 0 }),
         lte: () => q,
         order: () => q,

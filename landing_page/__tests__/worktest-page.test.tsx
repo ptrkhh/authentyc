@@ -2,10 +2,11 @@
 // jest.mock takes relative paths: the SWC transform rewrites @/ only in imports.
 
 import '@testing-library/jest-dom';
-import { render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 
 let host = '';
 let done = false;
+let secondsLeft = 2700;
 jest.mock('next/headers', () => ({
   headers: async () => ({ get: (name: string) => ({ host, 'x-forwarded-proto': 'https' })[name] ?? null }),
 }));
@@ -15,7 +16,7 @@ jest.mock('../lib/worktest/session', () => ({
     started: true,
     brief: 'Write priceOrder.',
     fnName: 'priceOrder',
-    status: { runsLeft: 12, submissionsLeft: 3, secondsLeft: 2700, finished: done },
+    status: { runsLeft: 12, submissionsLeft: 3, secondsLeft, finished: done },
     runs: [],
     submissions: [],
     result: done ? { score: 86, pasteBaseline: 30, agentBaseline: 72 } : null,
@@ -60,4 +61,19 @@ it('offers a finished player the leaderboard, and no open to work while hiring i
   expect(screen.getByText('Your score: 86 out of 100')).toBeInTheDocument();
   expect(screen.getByLabelText(/nickname/i)).toBeInTheDocument();
   expect(screen.queryByText(/open to work/i)).toBeNull();
+});
+
+it('keeps unsent code through a reload, and still offers to submit it when the time is up', async () => {
+  const page = async () => render(await WorkTestPage({ params: Promise.resolve({ token: 'tok' }) }));
+  await page();
+  fireEvent.change(screen.getByLabelText(/Plain JavaScript/), { target: { value: 'function priceOrder() {}' } });
+  cleanup();
+  await page();
+  expect(screen.getByLabelText(/Plain JavaScript/)).toHaveValue('function priceOrder() {}');
+  cleanup();
+  secondsLeft = 0;
+  await page();
+  secondsLeft = 2700;
+  expect(screen.getByRole('button', { name: 'Submit the code in your box' })).toBeEnabled();
+  expect(screen.queryByText(/your score will be 0/)).toBeNull();
 });

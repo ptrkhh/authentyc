@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { SignupForm } from '@/components/landing/SignupForm';
+import { Machine } from '@/components/lvc/Machine';
 import { COMPANY_INFO } from '@/lib/constants';
 import type { Copy } from '@/lib/copy';
 import { countryOptions } from '@/lib/countries';
@@ -10,15 +11,29 @@ const h2Class = 'font-display text-3xl font-semibold';
 
 /**
  * The landing page for employers (English), for developers (English or Bahasa Indonesia) and for
- * LeetVibeCode. `children` is a section after "How it works".
+ * LeetVibeCode, whose page opens with a game and has the sign-up lower down. `children` is a section after "How it works".
  */
 export function Landing({ copy, children }: { copy: Copy; children?: ReactNode }) {
   // The legal pages hold both languages; #id jumps to the Indonesian half.
   const legalAnchor = copy.lang === 'id' ? '#id' : '';
+  const signup = (
+    <div className="rounded-xl border border-white/10 bg-dark-900 p-6 sm:p-8">
+      <h2 className="font-display text-2xl font-semibold">{copy.form.heading}</h2>
+      <p className="mt-2 text-sm text-muted-foreground">{copy.form.body}</p>
+      <SignupForm
+        side={copy.side}
+        site={copy.site}
+        lang={copy.lang}
+        form={copy.form}
+        countries={countryOptions(copy.lang)}
+        defaultCountry={copy.lang === 'id' ? 'ID' : ''}
+      />
+    </div>
+  );
 
   return (
     <div lang={copy.lang} className="min-h-screen bg-dark-950">
-      <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-6">
+      <header className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-6 py-6">
         <span className="font-display text-xl font-bold">{copy.brand ?? COMPANY_INFO.NAME}</span>
         <div className="flex flex-wrap justify-end gap-x-5 gap-y-1 text-sm">
           {copy.links.map((link) => (
@@ -36,36 +51,49 @@ export function Landing({ copy, children }: { copy: Copy; children?: ReactNode }
       </header>
 
       <main id="main-content">
-        <section className="mx-auto grid max-w-6xl gap-12 px-6 pb-16 pt-8 lg:grid-cols-[1.2fr_1fr] lg:pt-16">
+        <section className="mx-auto grid max-w-6xl grid-cols-1 gap-12 px-6 pb-16 pt-8 lg:grid-cols-[1.2fr_1fr] lg:pt-16">
           <div>
+            {copy.site === 'lvc' && <Machine slug="game" className="float-right ml-4 h-24 sm:h-44" />}
             <p className="text-sm font-medium text-brand-primary">{copy.hero.eyebrow}</p>
             <h1 className="mt-4 font-display text-4xl font-bold leading-tight sm:text-5xl">{copy.hero.title}</h1>
             <p className="mt-6 text-lg text-muted-foreground">{copy.hero.subtitle}</p>
             {copy.hero.cta && (
               <>
-                <Link
+                {/* Not next/link: Back and Forward would show the game as it was when it first opened. */}
+                <a
                   href={copy.hero.cta.href}
-                  className="mt-8 inline-flex h-11 items-center rounded-md bg-brand-primary px-6 font-semibold text-dark-950 hover:bg-brand-primary-hover"
+                  className="mt-8 inline-flex min-h-11 items-center rounded-md bg-brand-primary px-6 py-2 font-semibold text-dark-950 hover:bg-brand-primary-hover"
                 >
                   {copy.hero.cta.label}
-                </Link>
-                <p className="mt-3 text-sm text-muted-foreground">{copy.hero.cta.note}</p>
+                </a>
+                <p className="mt-3 text-sm text-muted-foreground">
+                  {copy.hero.cta.note}{' '}
+                  <Link href={copy.hero.cta.more.href} className="whitespace-nowrap underline underline-offset-4 hover:text-foreground">
+                    {copy.hero.cta.more.label}
+                  </Link>
+                </p>
               </>
             )}
           </div>
-          <div className="rounded-xl border border-white/10 bg-dark-900 p-6 sm:p-8">
-            <h2 className="font-display text-2xl font-semibold">{copy.form.heading}</h2>
-            <p className="mt-2 text-sm text-muted-foreground">{copy.form.body}</p>
-            <SignupForm
-              side={copy.side}
-              site={copy.site}
-              lang={copy.lang}
-              form={copy.form}
-              countries={countryOptions(copy.lang)}
-              defaultCountry={copy.lang === 'id' ? 'ID' : ''}
-            />
-          </div>
+          {copy.challenge ? (
+            <div className="self-start rounded-xl border border-white/10 bg-dark-900 p-6 sm:p-8">
+              <h2 className="font-display text-2xl font-semibold">{copy.challenge.beside.title}</h2>
+              <p className="mt-4 text-muted-foreground">{copy.challenge.beside.body}</p>
+            </div>
+          ) : (
+            signup
+          )}
         </section>
+
+        {copy.challenge && (
+          <section id="challenge" className="mx-auto grid max-w-6xl grid-cols-1 gap-12 px-6 py-16 lg:grid-cols-[1.2fr_1fr]">
+            <div>
+              <h2 className={h2Class}>{copy.challenge.title}</h2>
+              <p className="mt-4 text-muted-foreground">{copy.challenge.body}</p>
+            </div>
+            {signup}
+          </section>
+        )}
 
         <section className={sectionClass}>
           <h2 className={h2Class}>{copy.steps.heading}</h2>
@@ -123,7 +151,7 @@ export function Landing({ copy, children }: { copy: Copy; children?: ReactNode }
           <p>
             © {COMPANY_INFO.YEAR} {COMPANY_INFO.NAME}
           </p>
-          <nav className="flex gap-6">
+          <nav className="flex flex-wrap gap-x-6 gap-y-2">
             <Link href={`/privacy${legalAnchor}`} className="hover:text-foreground">
               {copy.footer.privacy}
             </Link>

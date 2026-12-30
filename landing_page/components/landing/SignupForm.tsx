@@ -110,7 +110,7 @@ export function SignupForm({ side, site, lang, form, countries, defaultCountry }
       <Button
         type="submit"
         disabled={status === 'submitting'}
-        className="h-11 w-full bg-brand-primary text-base font-semibold text-dark-950 hover:bg-brand-primary-hover"
+        className="h-auto min-h-11 w-full whitespace-normal bg-brand-primary text-base font-semibold text-dark-950 hover:bg-brand-primary-hover"
       >
         {status === 'submitting' ? form.submitting : form.submit}
       </Button>
