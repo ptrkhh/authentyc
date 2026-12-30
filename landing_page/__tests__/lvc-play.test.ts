@@ -131,7 +131,20 @@ test('code, long prompts and AI failures cost nothing', async () => {
   expect(db.lvc_attempts).toEqual([]);
 });
 
+const at = (time: string) => jest.spyOn(Date, 'now').mockReturnValue(Date.parse(`${new Date().toISOString().slice(0, 10)}T${time}Z`));
+
+test('a refusal just after midnight can be from yesterday, so it does not switch the new day off', async () => {
+  const clock = at('00:05:00');
+  jest.spyOn(console, 'error').mockImplementation(() => {});
+  replies = ['daily limit'];
+  expect((await move('prompt', { prompt: 'Double it.' })).status).toBe(503);
+  expect(await aiIsOff()).toBe(false);
+  expect(db.lvc_attempts).toEqual([]);
+  clock.mockRestore();
+});
+
 test('the daily limit says when the AI is back and costs nothing', async () => {
+  const clock = at('12:00:00');
   replies = ['daily limit'];
   jest.spyOn(console, 'error').mockImplementation(() => {});
   const { status, body } = await move('prompt', { prompt: 'Double it.' });
@@ -144,6 +157,7 @@ test('the daily limit says when the AI is back and costs nothing', async () => {
   expect((await move('prompt', { prompt: 'Double it.' })).status).toBe(503);
   expect(replies).toHaveLength(1);
   expect((await move('try', { args: [-3] })).status).toBe(200);
+  clock.mockRestore();
   db.rate_limits[0].window_start = '2026-01-01T00:00:00Z';
   expect(await aiIsOff()).toBe(false);
 });

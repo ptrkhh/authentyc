@@ -1,5 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Titles, canonical links and share cards belong in <head> for every visitor, not only the bots Next.js knows.
+  htmlLimitedBots: /.*/,
   // The judge starts this file as a thread by its path, so the build cannot see that it and QuickJS are needed.
   outputFileTracingIncludes: {
     '/api/**': ['./lib/worktest/judge-worker.mjs', './node_modules/quickjs-emscripten-core/**', './node_modules/@jitl/**'],

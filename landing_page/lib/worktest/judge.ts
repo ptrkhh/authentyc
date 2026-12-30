@@ -97,14 +97,13 @@ export function runCases(code: string, fnName: string, cases: TestCase[], caseMs
       const r = await run(`JSON.stringify({ v: ${fnName}(...${args}) })`, caseMs);
       if (r.error) return { passed: false, error: r.error };
       if (typeof r.value !== 'string') return { passed: false, error: 'The return value is not plain data.' };
-      let actual: unknown;
       try {
-        actual = (JSON.parse(r.value) as { v?: unknown }).v;
+        const actual = (JSON.parse(r.value) as { v?: unknown }).v;
+        const output = actual === undefined ? 'undefined' : JSON.stringify(actual);
+        return { passed: matches(c.expected, actual), output: output.slice(0, OUTPUT_CHARS) };
       } catch {
         return { passed: false, error: 'The return value is not plain data.' };
       }
-      const output = actual === undefined ? 'undefined' : JSON.stringify(actual);
-      return { passed: matches(c.expected, actual), output: output.slice(0, OUTPUT_CHARS) };
     };
     const results: CaseResult[] = [];
     for (const c of cases) results.push(await judge(c));

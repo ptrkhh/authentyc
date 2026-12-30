@@ -8,6 +8,7 @@ import { NextRequest } from 'next/server';
 const inserts: { table: string; row: Record<string, unknown> }[] = [];
 let insertError: { code: string } | null = null;
 let emailsToday = 0;
+const excluded: unknown[][] = [];
 const NEW_ID = '6f1c1d1e-0000-4000-8000-000000000002';
 const EXISTING_ID = '6f1c1d1e-0000-4000-8000-000000000001';
 
@@ -34,6 +35,7 @@ jest.mock('../lib/supabase/server', () => {
       select: () => q,
       update: () => q,
       eq: () => q,
+      neq: (...filter: unknown[]) => (excluded.push(filter), q),
       gte: async () => ({ count: emailsToday }),
       single: async () =>
         failure() ? { data: null, error: failure() } : { data: { id: inserted ? NEW_ID : EXISTING_ID }, error: null },
@@ -47,6 +49,7 @@ jest.mock('../lib/supabase/server', () => {
 import { POST } from '@/app/api/signup/route';
 import { sendEmail } from '@/lib/email/resend';
 import { CONSENT_VERSION } from '@/lib/constants';
+import { mailbox } from '@/lib/utils/validation';
 
 function post(body: unknown) {
   return POST(
@@ -99,6 +102,24 @@ it('sends a second email in a day, so one address can sign up on both sides, but
   emailsToday = 2;
   await developer('both@example.com');
   expect(sendEmail).toHaveBeenCalledTimes(1);
+});
+
+it('says so when the email could not be sent, and failed emails do not count towards the cap', async () => {
+  (sendEmail as jest.Mock).mockResolvedValueOnce({ success: false, error: 'daily quota exceeded' });
+  const response = await developer('d@example.com');
+  expect(response.status).toBe(503);
+  expect(await response.json()).not.toHaveProperty('success');
+  expect(excluded).toContainEqual(['status', 'failed']);
+});
+
+it.each([
+  ['p.layer+1@gmail.com', 'player@gmail.com'],
+  ['player@googlemail.com', 'player@gmail.com'],
+  ['a.b+x@outlook.com', 'a.b@outlook.com'],
+  ['a+b@example.org', 'a+b@example.org'], // here it can be another person
+  ['+x@gmail.com', '+x@gmail.com'],
+])('reads %s as the mailbox %s', (typed, stored) => {
+  expect(mailbox(typed)).toBe(stored);
 });
 
 it('stores emails lowercased so case variants are the same person', async () => {

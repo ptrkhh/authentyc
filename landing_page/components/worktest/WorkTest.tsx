@@ -462,12 +462,27 @@ function Console({ token, view, setView, api }: { token: string; view: Started; 
   const [wrapUp, setWrapUp] = useState(false);
   const [input, setInput] = useState('');
   const [code, setCode] = useState('');
+  const [submitted, setSubmitted] = useState(''); // the last code that was judged
   const [busy, setBusy] = useState<'' | 'run' | 'submit'>('');
   const [runError, setRunError] = useState('');
   const [submitError, setSubmitError] = useState('');
   const { status } = view;
   const secondsLeft = Math.max(0, Math.round((deadline - now) / 1000));
   const timeUp = secondsLeft === 0;
+
+  // Unsent code stays in this tab, so a reload does not lose it.
+  const draft = `worktest-code-${token}`;
+  useEffect(() => {
+    try {
+      setCode((now) => now || sessionStorage.getItem(draft) || '');
+    } catch {} // storage is blocked
+  }, [draft]);
+  function write(text: string) {
+    setCode(text);
+    try {
+      sessionStorage.setItem(draft, text);
+    } catch {}
+  }
 
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000);
@@ -517,8 +532,10 @@ function Console({ token, view, setView, api }: { token: string; view: Started; 
     setBusy('submit');
     setSubmitError('');
     const { ok, reply } = await send('/api/test/submit', JSON.stringify({ token, code }));
-    if (ok) withStatus(reply, { submissions: [...view.submissions, { passed: Number(reply.passed), total: Number(reply.total) }] });
-    else {
+    if (ok) {
+      setSubmitted(code);
+      withStatus(reply, { submissions: [...view.submissions, { passed: Number(reply.passed), total: Number(reply.total) }] });
+    } else {
       setSubmitError(reply.error ?? 'Something went wrong. Try again.');
       withStatus(reply);
     }
@@ -533,6 +550,8 @@ function Console({ token, view, setView, api }: { token: string; view: Started; 
   );
 
   if (wrapUp || timeUp) {
+    // The server still takes code for a minute after the time is up.
+    const unsent = timeUp && status.submissionsLeft > 0 && code.trim() !== '' && code !== submitted;
     return (
       <>
         {counters}
@@ -540,8 +559,19 @@ function Console({ token, view, setView, api }: { token: string; view: Started; 
         <p className="mt-4 text-muted-foreground">
           {view.submissions.length
             ? `Your best submission counts. Submissions: ${view.submissions.map((s) => `${s.passed} of ${s.total}`).join(', ')} hidden tests passed.`
-            : 'You have not submitted any code, so your score will be 0.'}
+            : !unsent && 'You have not submitted any code, so your score will be 0.'}
+          {unsent && ' You still have code in the box. Submit it now: late code is refused after a minute.'}
         </p>
+        {unsent && (
+          <Button type="button" onClick={submit} disabled={busy !== ''} className={`mr-3 mt-6 ${primaryClass}`}>
+            {busy === 'submit' ? 'Checking…' : 'Submit the code in your box'}
+          </Button>
+        )}
+        {submitError && (
+          <p role="alert" className={errorClass}>
+            {submitError}
+          </p>
+        )}
         <FinishButton token={token} onDone={setView} />
         {!timeUp && (
           <Button type="button" variant="outline" className="ml-3 mt-6 h-11" onClick={() => setWrapUp(false)}>
@@ -574,7 +604,7 @@ function Console({ token, view, setView, api }: { token: string; view: Started; 
         onChange={(event) => setInput(event.target.value)}
         rows={6}
         spellCheck={false}
-        className="mt-2 bg-dark-950 font-mono text-sm"
+        className="mt-2 bg-dark-950 font-mono"
       />
       <Button
         type="button"
@@ -609,11 +639,11 @@ function Console({ token, view, setView, api }: { token: string; view: Started; 
       <Textarea
         id="code"
         value={code}
-        onChange={(event) => setCode(event.target.value)}
+        onChange={(event) => write(event.target.value)}
         rows={16}
         maxLength={MAX_CODE_CHARS}
         spellCheck={false}
-        className="mt-2 bg-dark-950 font-mono text-sm"
+        className="mt-2 bg-dark-950 font-mono"
       />
       <Button
         type="button"
