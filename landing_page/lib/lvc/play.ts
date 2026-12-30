@@ -185,7 +185,8 @@ export async function prompt(p: ProblemRow, a: Attempt, text: string): Promise<O
     answer = await ask({ title: p.title, statement: p.statement, fnName: p.fn_name }, a.code, a.history, text);
   } catch (error) {
     console.error('[lvc/prompt] the AI failed', error);
-    if (error instanceof DailyLimit) {
+    // Just after 00:00 UTC a refusal can still be yesterday's: it must not switch the new day off.
+    if (error instanceof DailyLimit && Date.now() % 86_400_000 > 600_000) {
       const { error: unsaved } = await supabaseServer.from('rate_limits').upsert({ ...aiOffToday(), request_count: 1 }, { onConflict: 'identifier,endpoint,window_start' });
       if (unsaved) console.error('[lvc] could not save that the AI is off', unsaved);
       return { error: `${AI_OFF} You keep this prompt.`, status: 503, aiOff: true };

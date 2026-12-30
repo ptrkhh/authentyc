@@ -23,6 +23,7 @@ async function canEmail(email: string): Promise<boolean> {
     .from('email_jobs')
     .select('*', { count: 'exact', head: true })
     .eq('recipient_email', email)
+    .neq('status', 'failed')
     .gte('created_at', new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString());
   return (count ?? 0) < MAX_EMAILS_PER_DAY;
 }
@@ -41,6 +42,7 @@ async function sendTrackedEmail(type: 'welcome' | 'reminder', to: string, email:
       sent_at: result.success ? new Date().toISOString() : null,
     })
     .eq('id', id);
+  return result.success;
 }
 
 export async function POST(request: NextRequest) {
@@ -116,11 +118,12 @@ export async function POST(request: NextRequest) {
               testUrl: testUrl(id, data.site === 'lvc' ? LVC_URL : SITE_URL),
             }
           : { side: 'employer' };
-      await sendTrackedEmail(
+      const sent = await sendTrackedEmail(
         duplicate ? 'reminder' : 'welcome',
         data.email,
         duplicate ? getAlreadyRegisteredEmail(to) : getWelcomeEmail(to)
       );
+      if (!sent) return NextResponse.json({ error: 'The email could not be sent' }, { status: 503 });
     }
 
     return NextResponse.json(SUCCESS);

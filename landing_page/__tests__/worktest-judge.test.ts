@@ -28,6 +28,12 @@ it('ignores console calls left in the code', async () => {
   expect(r.results.every((x) => x.passed)).toBe(true);
 });
 
+it('counts a value too deep to read as a wrong answer, so a crash is never a free submission', async () => {
+  const deep = 'function add() { let v = []; for (let i = 0; i < 5000; i++) v = [v]; return v }';
+  const { results } = await runCases(deep, 'add', add);
+  expect(results).toEqual(Array(2).fill({ passed: false, error: 'The return value is not plain data.' }));
+});
+
 it('explains code that does not load', async () => {
   expect((await runCases('function add(a, b) { return a + }', 'add', add)).loadError).toMatch(/SyntaxError/);
   expect((await runCases('function sum() {}', 'add', add)).loadError).toBe('Your code must define a function named add.');
