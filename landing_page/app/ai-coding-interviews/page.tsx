@@ -211,7 +211,7 @@ export default async function AiCodingInterviews({ searchParams }: Props) {
           <a href="https://app.coderpad.io/sandbox" className={link}>
             CoderPad’s sandbox
           </a>{' '}
-          is free. Meta interviews in CoderPad, so it helps to know the editor. We don’t know whether the sandbox includes the AI assistant.
+          is free. Meta interviews in CoderPad, so it helps to know the editor. The sandbox’s AI chat was off when we opened it.
         </li>
         <li>
           <a href="https://exercism.org/" className={link}>
@@ -230,6 +230,13 @@ export default async function AiCodingInterviews({ searchParams }: Props) {
           in the EU, the EEA or the UK.
         </li>
       </ul>
+      <p className="mt-4 text-muted-foreground">
+        More, with their free limits:{' '}
+        <Link href="/practice-coding-with-ai" className={link}>
+          where you can practise coding with AI
+        </Link>
+        .
+      </p>
       <Link href="/lvc/problems" className="mt-8 inline-flex h-11 items-center rounded-md bg-brand-primary px-6 font-semibold text-dark-950 hover:bg-brand-primary-hover">
         Try a practice problem
       </Link>
