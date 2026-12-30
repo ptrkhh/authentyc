@@ -1,17 +1,17 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { Landing } from '@/components/landing/Landing';
 import { Leaderboard } from '@/components/lvc/Leaderboard';
 import { LVC_URL } from '@/lib/constants';
 import { LVC_COPY } from '@/lib/copy';
+import { newToday } from '@/lib/lvc/play';
 import { countView } from '@/lib/views';
 
 // The leaderboard is read on every visit, and the build has no database.
 export const dynamic = 'force-dynamic';
 
-const title = 'LeetVibeCode: can you beat AI alone?';
+const title = 'LeetVibeCode: this old machine has a secret. Can you find it?';
 const description =
-  'Free coding challenges with any AI, agents included. Probe undocumented old code, build, and see your score next to what AI alone scores. Public leaderboard.';
+  'A free puzzle for people who code with AI: find the secret rules, tell the AI, and hidden tests check its code. No sign-up. Or take the scored challenge and see if you beat AI alone.';
 
 export const metadata: Metadata = {
   title,
@@ -26,17 +26,12 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 /** LeetVibeCode's home. middleware.ts serves it at / on LeetVibeCode's host. */
 export default async function LeetVibeCodeHome({ searchParams }: Props) {
   await countView('/lvc', searchParams);
+  // The page opens without the database too, with the button from the copy.
+  const today = await newToday().catch((error) => console.error('[lvc] could not read the new problem', error));
+  const { hero } = LVC_COPY;
+  const cta = today && { ...hero.cta!, label: `Play ${today.title}`, href: `/lvc/problems/${today.slug}` };
   return (
-    <Landing copy={LVC_COPY}>
-      <h2 className="font-display text-3xl font-semibold">Practice first, no sign-up</h2>
-      <p className="mt-4 max-w-3xl text-muted-foreground">
-        A robot vacuum, a hotel elevator, an arcade scoreboard: old systems with rules that nobody wrote down. Find the
-        rules, then explain them to an AI that writes the code. Everyone gets the same AI, and you see how an AI agent did
-        on the same problem.
-      </p>
-      <Link href="/lvc/problems" className="mb-16 mt-4 inline-block font-semibold text-brand-primary underline underline-offset-4">
-        Play a practice problem
-      </Link>
+    <Landing copy={cta ? { ...LVC_COPY, hero: { ...hero, cta } } : LVC_COPY}>
       <Leaderboard />
     </Landing>
   );

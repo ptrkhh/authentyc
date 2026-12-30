@@ -8,11 +8,43 @@ import type { View } from '@/lib/lvc/play';
 expect.extend(toHaveNoViolations);
 
 const view = {
-  slug: 'double', title: 'Double It', difficulty: 'Easy', tags: [], statement: 'Return twice `x`.', params: ['x'],
+  slug: 'double', title: 'Double It', difficulty: 'Easy', tags: [], statement: 'An old box gives twice `x`.\n\nWrite a function that returns the same as the box.', params: ['x'],
   examples: [{ args: [2], expected: 4 }], tries: [], maxTries: 2, run: null, code: '', turns: [], prompts: 0, maxPrompts: 10,
   submissions: [], hidden: 2, accepted: false, done: false, lazy: { passed: 1, total: 2 }, moves: 0, ai: null, starter: [3],
 } as unknown as View;
 const answer = (body: object) => (global.fetch = jest.fn(async () => ({ ok: true, json: async () => body })) as unknown as typeof fetch);
+
+it('puts the first move before the rules, the task and the AI, in the order you see them', () => {
+  const { rerender } = render(<Play initial={view} />);
+  const order = () => {
+    const places = [
+      screen.getByRole('heading', { level: 1 }),
+      screen.getByText(/An old box gives twice/),
+      screen.getByRole('heading', { name: /Try it: the first input is filled in|^Run the old system/ }),
+      screen.getByRole('button', { name: /Run the old system/ }),
+      screen.getByText('How to play'),
+      screen.getByText(/Write a function/),
+      screen.getByRole('heading', { name: 'Tests' }),
+      screen.getByRole('heading', { name: /prompt the AI/i }),
+    ];
+    expect([...places].sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))).toEqual(places);
+  };
+  order();
+  // Nothing counts before the first move, so no counters and no "2 left".
+  expect(screen.getByRole('button', { name: 'Run the old system' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Next: prompt the AI' })).toBeInTheDocument();
+  expect(screen.queryByText(/Moves: /)).toBeNull();
+  rerender(<Play key="moved" initial={{ ...view, tries: [{ args: [3], expected: 6 }], moves: 1 }} />);
+  order();
+  expect(screen.getByRole('button', { name: 'Run the old system (1 left)' })).toBeInTheDocument();
+  expect(screen.getByText(/Moves: 1 · /)).toBeInTheDocument();
+});
+
+it('shows the whole statement when it has no "Write a function"', () => {
+  render(<Play initial={{ ...view, statement: 'Return twice `x`.' }} />);
+  expect(screen.getByText(/Return twice/)).toBeInTheDocument();
+  expect(screen.queryByRole('heading', { name: 'The task for the AI' })).toBeNull();
+});
 
 it('announces what the old system returned and keeps the focus on the button', async () => {
   const { container } = render(<Play initial={view} />);
@@ -20,10 +52,36 @@ it('announces what the old system returned and keeps the focus on the button', a
   const button = screen.getByRole('button', { name: /Run the old system/ });
   button.focus();
   fireEvent.click(button);
-  const result = await screen.findByText(/Your input 1, old system/);
-  expect(result.closest('[aria-live]')).toHaveTextContent('Your input 1, old system: 0');
+  const result = await screen.findByText(/^The old system:/);
+  expect(result.closest('[aria-live]')).toHaveTextContent(/^The old system: 0Change the input to test your idea, or tell the AI what you found\.$/);
+  expect(screen.getByRole('link', { name: 'tell the AI' })).toHaveAttribute('href', '#prompt');
   expect(button).toHaveFocus();
   expect(await axe(container)).toHaveNoViolations();
+});
+
+it('says when the filled-in input gives something the description does not promise, and only then', async () => {
+  const run = async (initial: View, args: unknown[], expected: unknown) => {
+    const { unmount } = render(<Play initial={initial} />);
+    answer({ ...initial, tries: [{ args, expected }], moves: 1 });
+    fireEvent.change(screen.getByLabelText('x ='), { target: { value: String(args[0]) } });
+    fireEvent.click(screen.getByRole('button', { name: /Run the old system/ }));
+    const text = (await screen.findByText(/^The old system:/)).parentElement!.textContent;
+    unmount();
+    return text;
+  };
+  const known = { ...view, lazy: { ...view.lazy, plain: 6 } } as View;
+  expect(await run(known, [3], 0)).toBe(
+    'By the description: 6The old system: 0They differ: you are on to a secret rule. Change the input to test your idea, or tell the AI what you found.',
+  );
+  // Another input, a problem without the value, and an answer that is not odd after all.
+  for (const text of [await run(known, [4], 0), await run(view, [3], 0), await run(known, [3], 6)]) expect(text).not.toMatch(/description|differ/);
+});
+
+it('does not send you back to the run box after the last run', async () => {
+  render(<Play initial={{ ...view, tries: [{ args: [3], expected: 6 }], moves: 1 }} />);
+  answer({ ...view, tries: [{ args: [3], expected: 6 }, { args: [4], expected: 8 }], moves: 2 });
+  fireEvent.click(screen.getByRole('button', { name: /Run the old system/ }));
+  expect((await screen.findByText(/^The old system:/)).parentElement).toHaveTextContent('That was your last run. Now tell the AI what you found.');
 });
 
 it('announces how the new code does, and sends one prompt for a double click', async () => {
@@ -60,19 +118,52 @@ it('says what is stored and where prompts go before the first move', () => {
   }
 });
 
+it('keeps the full notice until the server has recorded a move, then shows the short line', async () => {
+  render(<Play initial={view} />);
+  const full = () => screen.queryAllByText(/By playing you confirm/).length;
+  const button = () => screen.getByRole('button', { name: /^Run the old system/ });
+  // Refused by this page, refused by the server, and lost on the way.
+  fireEvent.change(screen.getByLabelText('x ='), { target: { value: 'three' } });
+  fireEvent.click(button());
+  expect(screen.getByRole('alert')).toBeInTheDocument();
+  expect(full()).toBe(2);
+  fireEvent.change(screen.getByLabelText('x ='), { target: { value: '3' } });
+  global.fetch = jest.fn(async () => ({ ok: false, status: 400, json: async () => ({ error: 'Not that one.' }) })) as unknown as typeof fetch;
+  fireEvent.click(button());
+  await screen.findByText('Not that one.');
+  expect(full()).toBe(2);
+  global.fetch = jest.fn(async () => { throw new Error('offline'); }) as unknown as typeof fetch;
+  fireEvent.click(button());
+  await screen.findByText(/The connection dropped/);
+  expect(full()).toBe(2);
+  expect(screen.queryByText(/Don't put personal information/)).toBeNull();
+
+  answer({ ...view, tries: [{ args: [3], expected: 6 }], moves: 1 });
+  fireEvent.click(button());
+  const short = await screen.findByText(/Don't put personal information in a prompt/);
+  expect(full()).toBe(0);
+  expect(within(short).getByRole('link', { name: 'Terms' })).toHaveAttribute('href', '/terms');
+  expect(within(short).getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/privacy');
+});
+
+it('leads from a failed submission back to the input box', () => {
+  render(<Play initial={{ ...view, code: 'f', prompts: 1, submissions: [{ passed: 1, total: 2, prompt: 1 }], moves: 2 }} />);
+  expect(screen.getByRole('link', { name: 'Run more inputs' })).toHaveAttribute('href', `#${screen.getByLabelText('x =').id}`);
+});
+
 it('opens the Indonesian notice for visitors from Indonesia', () => {
   render(<Play initial={view} inIndonesia />);
   for (const notice of screen.getAllByText(/Dengan bermain, kamu menyatakan/)) expect(notice).toHaveAttribute('open');
 });
 
-it('does nothing without a prompt or code, and says how to write text', () => {
+it('does nothing without a prompt or code, and says what an input looks like', () => {
   render(<Play initial={view} />);
   answer(view);
   fireEvent.click(screen.getByRole('button', { name: 'Send' }));
   expect(screen.queryByRole('button', { name: /Submit to 2/ })).toBeNull();
   fireEvent.change(screen.getByLabelText('x ='), { target: { value: '"FFRF' } });
   fireEvent.click(screen.getByRole('button', { name: /Run the old system/ }));
-  expect(screen.getByRole('alert')).toHaveTextContent('x is missing a "');
+  expect(screen.getByRole('alert')).toHaveTextContent('x must be a number, such as 2.');
   expect(fetch).not.toHaveBeenCalled();
 });
 
@@ -132,7 +223,7 @@ it.each([
   [{ accepted: false, moves: 20 }, 10, 'The challenger solved it in 10 moves. They win this one.'],
 ])('compares %o with a friend who needed %i', (game, beat, text) => {
   const { rerender } = render(<Play initial={view} beat={beat} />);
-  expect(screen.getByText(`You are challenged: solve this in fewer than ${beat} moves.`)).toBeInTheDocument();
+  expect(screen.getByText(`A friend found this old system's secret rules in ${beat} moves. Can you do it in fewer?`)).toBeInTheDocument();
   rerender(<Play key="done" initial={{ ...view, ...game, done: true, ai: { moves: 10 } }} beat={beat} />);
   expect(screen.getByText(text)).toBeInTheDocument();
 });

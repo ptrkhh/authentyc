@@ -5,7 +5,7 @@ One app, two sites on one engine. LeetVibeCode (leetvibecode.authentyc.ai) is fo
 - `HIRING_OPEN` in `lib/constants` is off: `/` is a short page without a form, `/developers` and `/id` redirect to LeetVibeCode, and the server refuses hiring sign-ups and open-to-work profiles. The rest of this file describes the site with it on.
 - `/` is for employers, in English: the early-access list.
 - `/developers` (English) and `/id` (Bahasa Indonesia) are for developers. Signing up emails them a private challenge link, which Authentyc calls the work test.
-- `/lvc` is LeetVibeCode's home: the pitch, the leaderboard and the sign-up. `middleware.ts` serves it at `/` on LeetVibeCode's host; every other path is the same on both hosts.
+- `/lvc` is LeetVibeCode's home: a button that opens a practice problem (today's new one, else the hotel elevator), then the scored challenge with its sign-up, and the leaderboard. `middleware.ts` serves it at `/` on LeetVibeCode's host; every other path is the same on both hosts.
 - `/test/<id>.<signature>` is the challenge, in English. It is not indexed, sends no referrer and no analytics. After finishing, the developer sees their score and may join the leaderboard under a nickname and switch on open to work, each separately.
 - `/privacy` and `/terms` cover both sites and hold both languages; `#id` jumps to the Indonesian half.
 

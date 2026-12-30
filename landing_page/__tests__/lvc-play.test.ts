@@ -85,7 +85,7 @@ jest.mock('../lib/supabase/server', () => ({
 }));
 
 import { POST } from '@/app/api/lvc/[action]/route';
-import { aiIsOff, listProblems, loadAttempt, loadProblem, tryInput, viewOf, type Attempt } from '@/lib/lvc/play';
+import { aiIsOff, listProblems, loadAttempt, loadProblem, newToday, tryInput, viewOf, type Attempt } from '@/lib/lvc/play';
 
 let cookie = '';
 async function move(action: string, body: Row = {}, country = '') {
@@ -187,6 +187,12 @@ test('out of prompts shows the AI player; a stale write loses to the newer one',
   expect(viewOf(p, { ...fresh, prompts: 10 } as Attempt).ai).toEqual({ moves: 5 });
   expect('attempt' in (await tryInput(p, fresh, [5]))).toBe(true);
   expect(await tryInput(p, fresh, [6])).toMatchObject({ status: 409 }); // `fresh` is now out of date
+});
+
+test('the home page gets the problem that opened today, if one did', async () => {
+  expect(await newToday()).toBeUndefined();
+  db.lvc_problems.push({ ...problem, slug: 'fresh', title: 'Fresh Today', publish_on: new Date().toISOString().slice(0, 10) });
+  expect(await newToday()).toMatchObject({ slug: 'fresh', title: 'Fresh Today' });
 });
 
 test('unpublished problems open by link on previews but not in production', async () => {

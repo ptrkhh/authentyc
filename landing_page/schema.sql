@@ -138,7 +138,8 @@ create table lvc_problems (
   starter jsonb,                             -- the input the run box starts with; example 1 if null
   oracle_js text not null,                   -- hidden: defines probe(args), giving {output} or {error}
   probes integer not null,                   -- runs of the old system a player gets
-  lazy jsonb not null,                       -- {passed, total} for the prompt "Implement it." alone
+  lazy jsonb not null,                       -- {passed, total} for the prompt "Implement it." alone, and shown: plain, the answer to
+                                             -- the starter that the statement alone promises (left out: no comparison)
   ai jsonb not null,                         -- {accepted, prompts, probes, wrong} for an AI player
   position integer not null default 0,
   published boolean not null default false,  -- unpublished rows open by link, on previews only

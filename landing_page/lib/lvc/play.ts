@@ -22,7 +22,7 @@ export type ProblemRow = {
   cases: TestCase[];
   oracle_js: string;
   probes: number;
-  lazy: { passed: number; total: number };
+  lazy: { passed: number; total: number; plain?: unknown }; // plain: what the statement alone promises for the starter
   ai: { accepted: boolean; prompts: number; probes: number; wrong: number };
   published: boolean;
   publish_on: string;
@@ -91,6 +91,13 @@ export async function openProblems() {
   const { data, error } = await supabaseServer.from('lvc_problems').select('slug, publish_on').eq('published', true).lte('publish_on', today()).order('publish_on', { ascending: false });
   if (error) throw error;
   return data as Pick<ProblemRow, 'slug' | 'publish_on'>[];
+}
+
+/** The problem that opened today, if one did. */
+export async function newToday() {
+  const { data, error } = await supabaseServer.from('lvc_problems').select('slug, title').eq('published', true).eq('publish_on', today()).order('position');
+  if (error) throw error;
+  return data[0] as Pick<ProblemRow, 'slug' | 'title'> | undefined;
 }
 
 /** The day the next problem comes, if one is scheduled. */
