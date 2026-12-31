@@ -143,6 +143,7 @@ create table lvc_problems (
   ai jsonb not null,                         -- {accepted, prompts, probes, wrong} for an AI player
   position integer not null default 0,
   published boolean not null default false,  -- unpublished rows open by link, on previews only
+  translations jsonb,                        -- {"id": {title, statement}} in Bahasa Indonesia; null: the page shows the English ones
   created_at timestamptz not null default now()
 );
 

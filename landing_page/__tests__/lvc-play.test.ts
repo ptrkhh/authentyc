@@ -7,6 +7,7 @@ import { NextRequest } from 'next/server';
 type Row = Record<string, unknown>;
 let db: Record<string, Row[]>;
 let replies: string[];
+let asked: unknown; // the problem as the AI got it, and the page's language
 
 const problem = {
   slug: 'double',
@@ -41,7 +42,8 @@ jest.mock('../lib/lvc/ai', () => {
   const actual = jest.requireActual('../lib/lvc/ai');
   return {
     ...actual,
-    ask: async () => {
+    ask: async (...[problem, , , , , lang]: unknown[]) => {
+      asked = { problem, lang };
       const reply = replies.shift();
       if (reply === 'daily limit') throw new actual.DailyLimit();
       if (!reply) throw new Error('The AI is unavailable (503).');
@@ -86,13 +88,14 @@ jest.mock('../lib/supabase/server', () => ({
 
 import { POST } from '@/app/api/lvc/[action]/route';
 import { aiIsOff, listProblems, loadAttempt, loadProblem, newToday, tryInput, viewOf, type Attempt } from '@/lib/lvc/play';
+import { STRINGS } from '@/lib/lvc/strings';
 
 let cookie = '';
-async function move(action: string, body: Row = {}, country = '') {
+async function move(action: string, body: Row = {}, country = '', lang = '') {
   const request = new NextRequest(`https://www.authentyc.ai/api/lvc/${action}`, {
     method: 'POST',
     body: JSON.stringify({ slug: 'double', ...body }),
-    headers: { 'content-type': 'application/json', ...(cookie && { cookie: `lvc_player=${cookie}` }), ...(country && { 'x-vercel-ip-country': country }) },
+    headers: { 'content-type': 'application/json', ...(cookie && { cookie: `lvc_player=${cookie}` }), ...(country && { 'x-vercel-ip-country': country }), ...(lang && { 'x-lang': lang }) },
   });
   const response = await POST(request, { params: Promise.resolve({ action }) });
   cookie = response.cookies.get('lvc_player')?.value ?? cookie;
@@ -200,8 +203,31 @@ test('out of prompts shows the AI player; a stale write loses to the newer one',
   const p = (await loadProblem('double'))!;
   const fresh = await loadAttempt('6f1c1d1e-0000-4000-8000-000000000001', 'double');
   expect(viewOf(p, { ...fresh, prompts: 10 } as Attempt).ai).toEqual({ moves: 5 });
-  expect('attempt' in (await tryInput(p, fresh, [5]))).toBe(true);
-  expect(await tryInput(p, fresh, [6])).toMatchObject({ status: 409 }); // `fresh` is now out of date
+  expect('attempt' in (await tryInput(p, fresh, [5], STRINGS.en.errors))).toBe(true);
+  expect(await tryInput(p, fresh, [6], STRINGS.en.errors)).toMatchObject({ status: 409 }); // `fresh` is now out of date
+});
+
+test('a player in Bahasa gets the title, the statement and the answers in Bahasa; the AI gets the English problem', async () => {
+  db.lvc_problems[0].translations = { id: { title: 'Kali Dua', statement: 'Buat fungsi yang mengalikan `x` dengan dua.' } };
+  replies = [NAIVE];
+  const { body } = await move('prompt', { prompt: 'Kalikan dua.' }, '', 'id');
+  expect(body).toMatchObject({ title: 'Kali Dua', statement: expect.stringMatching(/^Buat fungsi/), untranslated: false });
+  expect(asked).toEqual({ problem: { title: 'Double It', statement: 'Return twice `x`.', fnName: 'double' }, lang: 'id' });
+  expect((await move('try', { args: ['two'] }, '', 'id')).body.error).toBe('Sistem lama menolak input itu: x must be a number. Ubah dulu input-nya: run ini tidak dihitung.');
+  expect((await move('prompt', { prompt: ' ' }, 'GB', 'id')).body.error).toBe('LeetVibeCode belum tersedia di negaramu.');
+  // The same game in English.
+  expect((await move('try', { args: [-3] })).body).toMatchObject({ title: 'Double It', untranslated: false, prompts: 1 });
+});
+
+test('a problem without a translation shows its English text in Bahasa, and says so', async () => {
+  const p = (await loadProblem('double'))!;
+  const fresh = await loadAttempt(undefined, 'double');
+  expect(viewOf(p, fresh, 'id')).toMatchObject({ title: 'Double It', untranslated: true });
+  expect(viewOf(p, fresh)).toMatchObject({ title: 'Double It', untranslated: false });
+  expect(viewOf({ ...p, translations: { id: { title: 'Kali Dua' } } }, fresh, 'id')).toMatchObject({ title: 'Double It', statement: 'Return twice `x`.', untranslated: true });
+  db.lvc_problems[0].title_id = 'Kali Dua'; // what the database makes of translations->id->>title
+  expect((await listProblems(undefined, 'id')).problems[0].title).toBe('Kali Dua');
+  expect((await listProblems(undefined)).problems[0]).toMatchObject({ title: 'Double It' });
 });
 
 test('the home page gets the problem that opened today, if one did', async () => {

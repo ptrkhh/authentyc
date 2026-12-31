@@ -17,7 +17,8 @@ export async function POST(request: NextRequest) {
     const { path, source } = parsed.data;
     // One limit for everybody: the privacy policy does not list these pages among those that store an IP address.
     if (!(await checkRateLimit('everyone', '/api/view', 300, 60_000)).allowed) return answer(429);
-    const real = PAGES.some((page) => page === path) || (path.startsWith(PROBLEM) && (await loadProblem(path.slice(PROBLEM.length))));
+    const english = path.replace(/^\/lvc\/id(?=\/|$)/, '/lvc');
+    const real = PAGES.some((page) => page === english) || (english.startsWith(PROBLEM) && (await loadProblem(english.slice(PROBLEM.length))));
     if (!real) return answer(404);
     const { error } = await supabaseServer.rpc('count_view', { p_path: path, p_source: source });
     if (error) throw error;

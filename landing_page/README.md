@@ -6,6 +6,7 @@ One app, two sites on one engine. LeetVibeCode (leetvibecode.authentyc.ai) is fo
 - `/` is for employers, in English: the early-access list.
 - `/developers` (English) and `/id` (Bahasa Indonesia) are for developers. Signing up emails them a private challenge link, which Authentyc calls the work test.
 - `/lvc` is LeetVibeCode's home: a button that opens a practice problem (today's new one, else the hotel elevator), then the scored challenge with its sign-up, and the leaderboard. `middleware.ts` serves it at `/` on LeetVibeCode's host; every other path is the same on both hosts.
+- `/lvc/id`, `/lvc/id/problems` and `/lvc/id/problems/<slug>` are the same pages in Bahasa Indonesia: `middleware.ts` rewrites them to `/lvc/...` with the header `x-lang: id`, which `pageLang()` reads. Texts are in `lib/lvc/strings.ts`, the home page's in `lib/copy.ts`, and a problem's title and statement in `lvc_problems.translations`. A path under `/lvc` that has no Indonesian texts yet is still served at `/lvc/id/...`, in English: don't link to it.
 - `/test/<id>.<signature>` is the challenge, in English. It is not indexed, sends no referrer and no analytics. After finishing, the developer sees their score and may join the leaderboard under a nickname and switch on open to work, each separately.
 - `/privacy` and `/terms` cover both sites and hold both languages; `#id` jumps to the Indonesian half.
 
@@ -29,7 +30,7 @@ Without `RESEND_API_KEY` the API stores sign-ups but sends no email. AI assistan
 
 ## API
 
-`POST /api/signup` takes `{ side: 'employer' | 'developer', site?: 'authentyc' | 'lvc', email, country, lang: 'en' | 'id', consent: true }`, where `country` is a code from `lib/countries.ts`. `site` (default `authentyc`) is where a developer signed up: LeetVibeCode players get LeetVibeCode's email, in English, with a link on LeetVibeCode's host.
+`POST /api/signup` takes `{ side: 'employer' | 'developer', site?: 'authentyc' | 'lvc', email, country, lang: 'en' | 'id', consent: true }`, where `country` is a code from `lib/countries.ts`. `site` (default `authentyc`) is where a developer signed up: LeetVibeCode players get LeetVibeCode's email, in the language of the page, with a link on LeetVibeCode's host.
 - It allows 5 requests per hour per IP.
 - It answers a duplicate address exactly like a new one, so the response never reveals who is registered. A developer who signs up again gets their test link again.
 - It sends at most 2 emails per address per day (one address may sign up on both sides) and records every send in `email_jobs`.
@@ -47,7 +48,7 @@ Each developer gets a variant from `test_variants`, which sets the minutes, runs
 
 ### Practice
 
-`/lvc/problems` lists the published rows of `lvc_problems`. `POST /api/lvc/prompt { slug, prompt }`, `/api/lvc/try { slug, args }`, `/api/lvc/submit { slug }` and `/api/lvc/hand { slug, answers }` each make one move for the anonymous player in the `lvc_player` cookie. `hand` is for days when the AI's allowance is spent: without `answers` it opens five hidden inputs, with them it says how many of the player's answers are right. The AI is any OpenAI-compatible API: `LVC_AI_BASE_URL`, `LVC_AI_KEY`, `LVC_AI_MODEL` and `LVC_AI_PARAMS` (JSON merged into each request).
+`/lvc/problems` lists the published rows of `lvc_problems`. `POST /api/lvc/prompt { slug, prompt }`, `/api/lvc/try { slug, args }`, `/api/lvc/submit { slug }` and `/api/lvc/hand { slug, answers }` each make one move for the anonymous player in the `lvc_player` cookie. `hand` is for days when the AI's allowance is spent: without `answers` it opens five hidden inputs, with them it says how many of the player's answers are right. The AI is any OpenAI-compatible API: `LVC_AI_BASE_URL`, `LVC_AI_KEY`, `LVC_AI_MODEL` and `LVC_AI_PARAMS` (JSON merged into each request). The header `x-lang: id` gives the title, the statement and the errors in Bahasa Indonesia.
 
 ## Database
 

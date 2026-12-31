@@ -36,17 +36,20 @@ export function Landing({ copy, children }: { copy: Copy; children?: ReactNode }
       <header className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-6 py-6">
         <span className="font-display text-xl font-bold">{copy.brand ?? COMPANY_INFO.NAME}</span>
         <div className="flex flex-wrap justify-end gap-x-5 gap-y-1 text-sm">
-          {copy.links.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              hrefLang={link.lang}
-              lang={link.lang}
-              className="text-muted-foreground underline underline-offset-4 hover:text-foreground"
-            >
-              {link.label}
-            </Link>
-          ))}
+          {copy.links.map((link) => {
+            const Tag = link.lang ? 'a' : Link; // next/link would leave the page's language as it was
+            return (
+              <Tag
+                key={link.href}
+                href={link.href}
+                hrefLang={link.lang}
+                lang={link.lang}
+                className="text-muted-foreground underline underline-offset-4 hover:text-foreground"
+              >
+                {link.label}
+              </Tag>
+            );
+          })}
         </div>
       </header>
 

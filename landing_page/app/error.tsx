@@ -7,6 +7,14 @@
  * This prevents the entire page from crashing when a component error occurs.
  */
 
+import { usePathname } from 'next/navigation';
+
+// Here and not in lib/lvc/strings.ts, which would add every text in both languages to every page.
+const TEXTS = {
+  en: { title: 'Something went wrong', body: 'An unexpected error occurred while rendering this page. Please try again.', again: 'Try again' },
+  id: { title: 'Ada yang error', body: 'Halaman ini gagal ditampilkan. Coba lagi.', again: 'Coba lagi' },
+};
+
 interface ErrorBoundaryProps {
   error: Error & { digest?: string };
   reset: () => void;
@@ -14,6 +22,7 @@ interface ErrorBoundaryProps {
 
 export default function Error({ error, reset }: ErrorBoundaryProps) {
   console.error('[error-boundary] Component error:', error);
+  const t = TEXTS[usePathname().startsWith('/lvc/id') ? 'id' : 'en'];
 
   return (
     <div style={{
@@ -35,7 +44,7 @@ export default function Error({ error, reset }: ErrorBoundaryProps) {
           marginBottom: '1rem',
           color: '#dc2626'
         }}>
-          Something went wrong
+          {t.title}
         </h1>
 
         <p style={{
@@ -43,7 +52,7 @@ export default function Error({ error, reset }: ErrorBoundaryProps) {
           color: '#6b7280',
           marginBottom: '2rem'
         }}>
-          An unexpected error occurred while rendering this page. Please try again.
+          {t.body}
         </p>
 
         <button
@@ -75,7 +84,7 @@ export default function Error({ error, reset }: ErrorBoundaryProps) {
             e.currentTarget.style.outline = 'none';
           }}
         >
-          Try again
+          {t.again}
         </button>
 
         {process.env.NODE_ENV === 'development' && (

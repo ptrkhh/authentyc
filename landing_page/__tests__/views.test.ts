@@ -17,6 +17,10 @@ test('names the source of a visit from tags, then the linking site', () => {
   expect(viewSource(from({}), { utm_source: 'Facebook', utm_content: 'vibecodingai' })).toBe('facebook/vibecodingai');
   expect(viewSource(from({ referer: 'https://www.google.com/' }), {})).toBe('www.google.com');
   expect(viewSource(from({ referer: 'https://leetvibecode.authentyc.ai/lvc/problems' }), {})).toBe('internal');
+  // The language switch keeps the tags: the visitor already counted.
+  expect(viewSource(from({ referer: 'https://leetvibecode.authentyc.ai/lvc?utm_source=facebook' }), { utm_source: 'facebook' })).toBe('internal');
+  expect(viewSource(from({ referer: 'https://m.facebook.com/' }), { utm_source: 'facebook' })).toBe('facebook');
+  expect(viewSource(from({ referer: 'not an address' }), {})).toBe('direct');
   expect(viewSource(from({}), {})).toBe('direct');
 });
 
@@ -40,12 +44,14 @@ describe('POST /api/view', () => {
   test('counts a real page and an open problem, and stores no IP address', async () => {
     expect(await post({ path: '/lvc', source: 'facebook/p01' })).toBe(204);
     expect(await post({ path: '/lvc/problems/bus', source: 'direct' })).toBe(204);
-    expect(counted()).toEqual([{ p_path: '/lvc', p_source: 'facebook/p01' }, { p_path: '/lvc/problems/bus', p_source: 'direct' }]);
+    expect(await post({ path: '/lvc/id/problems/bus', source: 'direct' })).toBe(204); // in Bahasa, counted on its own
+    expect(counted()).toEqual([{ p_path: '/lvc', p_source: 'facebook/p01' }, { p_path: '/lvc/problems/bus', p_source: 'direct' }, { p_path: '/lvc/id/problems/bus', p_source: 'direct' }]);
     expect(JSON.stringify(rpc.mock.calls)).not.toContain('203.0.113.7');
   });
 
   test.each([
     ['a page that does not exist', { path: '/made-up', source: 'direct' }, 404],
+    ['a problem in Bahasa that is not open', { path: '/lvc/id/problems/secret', source: 'direct' }, 404],
     ['a problem that is not open', { path: '/lvc/problems/secret', source: 'direct' }, 404],
     ['a source that no link gives', { path: '/lvc', source: 'Buy <b>now</b>' }, 400],
     ['a long source', { path: '/lvc', source: 'x'.repeat(41) }, 400],

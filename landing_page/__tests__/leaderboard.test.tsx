@@ -21,7 +21,7 @@ const row = (nickname: string, score: number) => ({ score, finished_at: '2026-12
 
 it('ranks ties together and puts AI alone above everyone who does not beat it', async () => {
   rows = [row('ana', 100), row('budi', 90), row('cici', 90), row('dodo', 86), row('eka', 50)];
-  render(await Leaderboard());
+  render(await Leaderboard({}));
   expect(screen.getAllByRole('row').slice(1).map((r) => r.textContent)).toEqual([
     '1ana10020 Dec 2026',
     '2budi9020 Dec 2026',
@@ -34,7 +34,7 @@ it('ranks ties together and puts AI alone above everyone who does not beat it', 
 
 it('shows AI alone and invites the first player when no one is on it', async () => {
   rows = [];
-  render(await Leaderboard());
+  render(await Leaderboard({}));
   expect(screen.getAllByRole('row')).toHaveLength(2);
   expect(screen.getByText(/be the first/)).toBeInTheDocument();
 });

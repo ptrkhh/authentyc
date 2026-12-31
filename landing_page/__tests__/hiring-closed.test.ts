@@ -76,7 +76,11 @@ it('refuses an open-to-work profile before storing anything', async () => {
 });
 
 it('lists the open problems in the sitemap, and no hiring pages', async () => {
-  expect((await sitemap()).map((page) => new URL(page.url).pathname)).toEqual(['/', '/', '/lvc/problems', '/ai-coding-interviews', '/practice-coding-with-ai', '/vague-prompt-study', '/lvc/problems/hotel-elevator', '/privacy', '/terms']);
+  const pages = await sitemap();
+  expect(pages.map((page) => new URL(page.url).pathname)).toEqual(['/', '/', '/lvc/id', '/lvc/problems', '/lvc/id/problems', '/ai-coding-interviews', '/practice-coding-with-ai', '/vague-prompt-study', '/lvc/problems/hotel-elevator', '/lvc/id/problems/hotel-elevator', '/privacy', '/terms']);
+  // Both languages of a page name each other.
+  const languages = { en: `${LVC_URL}/lvc/problems/hotel-elevator`, id: `${LVC_URL}/lvc/id/problems/hotel-elevator` };
+  expect(pages.filter((page) => page.url.endsWith('/hotel-elevator')).map((page) => page.alternates?.languages)).toEqual([expect.objectContaining(languages), expect.objectContaining(languages)]);
 });
 
 // In the middleware, because a redirect from the page itself still sends the page's title and description.

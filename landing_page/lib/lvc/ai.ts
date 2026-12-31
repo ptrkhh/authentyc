@@ -3,6 +3,8 @@
 // and LVC_AI_PARAMS, JSON merged into the request: providers set a model's thinking differently.
 // Pick a model that thinks outside its answer: one with thinking off argued with itself in code comments until it was cut off.
 
+import type { Lang } from '@/lib/copy';
+
 export const MAX_PROMPT_CHARS = 800;
 
 export type Problem = { title: string; statement: string; fnName: string };
@@ -29,19 +31,19 @@ export function extractCode(text: string): string | null {
   return code ? code : null;
 }
 
-const system = (p: Problem) => `You are the coding assistant in LeetVibeCode. A player is solving the problem below by prompting you; they cannot type code, so you write all of it.
+const system = (p: Problem, lang: Lang) => `You are the coding assistant in LeetVibeCode. A player is solving the problem below by prompting you; they cannot type code, so you write all of it.
 
 Write plain JavaScript: no imports, no input or output, no console. The code must define function ${p.fnName}.
-Reply with at most three short sentences, then the complete code in one \`\`\`js block, short and without comments.
+Reply with at most three short sentences, then the complete code in one \`\`\`js block, short and without comments.${lang === 'id' ? "\nWrite the sentences in the language of the player's prompt." : ''}
 
 # ${p.title}
 
 ${p.statement}`;
 
 /** Earlier turns keep only the start of the replies' words: old code and long answers would cost tokens on every later prompt. */
-export function messagesFor(problem: Problem, code: string, history: Turn[], prompt: string) {
+export function messagesFor(problem: Problem, code: string, history: Turn[], prompt: string, lang: Lang = 'en') {
   return [
-    { role: 'system', content: system(problem) },
+    { role: 'system', content: system(problem, lang) },
     ...history.flatMap((t) => [
       { role: 'user', content: t.prompt },
       { role: 'assistant', content: t.reply.replace(/```[\s\S]*?```/g, '[code]').trim().slice(0, 500) },
@@ -61,13 +63,13 @@ export async function ask(...args: Parameters<typeof askOnce>): Promise<Answer> 
   }
 }
 
-async function askOnce(problem: Problem, code: string, history: Turn[], prompt: string, env = process.env): Promise<Answer> {
+async function askOnce(problem: Problem, code: string, history: Turn[], prompt: string, env = process.env, lang?: Lang): Promise<Answer> {
   const res = await fetch(`${env.LVC_AI_BASE_URL}/chat/completions`, {
     method: 'POST',
     headers: { authorization: `Bearer ${env.LVC_AI_KEY}`, 'content-type': 'application/json' },
     body: JSON.stringify({
       model: env.LVC_AI_MODEL,
-      messages: messagesFor(problem, code, history, prompt),
+      messages: messagesFor(problem, code, history, prompt, lang),
       temperature: 0,
       max_tokens: 2500, // a normal answer takes under 1,000, thinking included; everyone shares the daily allowance
       ...JSON.parse(env.LVC_AI_PARAMS || '{}'),

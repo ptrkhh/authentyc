@@ -8,6 +8,8 @@ import type { Metadata } from 'next';
 import { Inter, Space_Grotesk } from 'next/font/google';
 import './globals.css';
 import { COMPANY_INFO, SITE_URL } from '@/lib/constants';
+import { pageLang } from '@/lib/lvc/metadata';
+import { STRINGS } from '@/lib/lvc/strings';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -38,13 +40,14 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const lang = await pageLang();
   return (
-    <html lang="en" className={`${inter.variable} ${spaceGrotesk.variable}`}>
+    <html lang={lang} className={`${inter.variable} ${spaceGrotesk.variable}`}>
       <head>
         <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -55,7 +58,7 @@ export default function RootLayout({
       </head>
       <body className="antialiased font-sans">
         <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:top-4 focus:left-4 focus:bg-brand-primary focus:text-white focus:px-4 focus:py-2 focus:rounded-md focus:text-sm">
-          Skip to main content
+          {STRINGS[lang].skip}
         </a>
         {children}
       </body>

@@ -1,4 +1,6 @@
 import { Fragment } from 'react';
+import type { Lang } from '@/lib/copy';
+import { STRINGS } from '@/lib/lvc/strings';
 import { supabaseServer } from '@/lib/supabase/server';
 
 type Player = { nickname: string; score: number; finishedAt: string };
@@ -28,18 +30,19 @@ async function load(): Promise<{ players: Player[]; aiAlone: number | null } | n
   };
 }
 
-const date = (iso: string) =>
-  new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const date = (iso: string, locale: string) =>
+  new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 const cell = 'border-b border-white/10 px-3 py-2';
 
 /** The public LeetVibeCode leaderboard. AI alone is a row of its own, so players see whether they beat it. */
-export async function Leaderboard() {
+export async function Leaderboard({ lang = 'en' }: { lang?: Lang }) {
+  const t = STRINGS[lang].leaderboard;
   const data = await load();
   if (!data) {
     return (
       <>
-        <h2 id="leaderboard" className="font-display text-3xl font-semibold">Leaderboard</h2>
-        <p className="mt-4 text-muted-foreground">The leaderboard is not available right now. Try again later.</p>
+        <h2 id="leaderboard" className="font-display text-3xl font-semibold">{t.title}</h2>
+        <p className="mt-4 text-muted-foreground">{t.down}</p>
       </>
     );
   }
@@ -50,7 +53,7 @@ export async function Leaderboard() {
   const aiRow = aiAlone !== null && (
     <tr className="bg-brand-primary/10">
       <td className={cell}>–</td>
-      <td className={cell}>AI alone: Claude Sonnet 5.5 as a coding agent, same runs and time (December 2026)</td>
+      <td className={cell}>{t.aiAlone}</td>
       <td className={`${cell} tabular-nums`}>{aiAlone}</td>
       <td className={cell} />
     </tr>
@@ -58,18 +61,18 @@ export async function Leaderboard() {
 
   return (
     <>
-      <h2 id="leaderboard" className="font-display text-3xl font-semibold">Leaderboard</h2>
+      <h2 id="leaderboard" className="font-display text-3xl font-semibold">{t.title}</h2>
       <p className="mt-4 text-muted-foreground">
-        Everyone who finished a challenge and chose to show their score under a nickname. Scores are out of 100.
+        {t.intro}
       </p>
       <div className="mt-6 overflow-x-auto">
         <table className="w-full max-w-3xl text-left text-sm">
           <thead>
             <tr className="text-muted-foreground">
-              <th scope="col" className={cell}>Rank</th>
-              <th scope="col" className={cell}>Player</th>
-              <th scope="col" className={cell}>Score</th>
-              <th scope="col" className={cell}>Date</th>
+              <th scope="col" className={cell}>{t.rank}</th>
+              <th scope="col" className={cell}>{t.player}</th>
+              <th scope="col" className={cell}>{t.score}</th>
+              <th scope="col" className={cell}>{t.date}</th>
             </tr>
           </thead>
           <tbody>
@@ -80,7 +83,7 @@ export async function Leaderboard() {
                   <td className={`${cell} tabular-nums`}>{ranks[i]}</td>
                   <td className={cell}>{p.nickname}</td>
                   <td className={`${cell} tabular-nums`}>{p.score}</td>
-                  <td className={cell}>{date(p.finishedAt)}</td>
+                  <td className={cell}>{date(p.finishedAt, t.locale)}</td>
                 </tr>
               </Fragment>
             ))}
@@ -89,7 +92,7 @@ export async function Leaderboard() {
         </table>
       </div>
       {players.length === 0 && (
-        <p className="mt-4 text-muted-foreground">No one is on the leaderboard yet. Take the challenge and be the first.</p>
+        <p className="mt-4 text-muted-foreground">{t.empty}</p>
       )}
     </>
   );
