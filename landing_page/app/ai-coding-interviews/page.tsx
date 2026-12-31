@@ -251,6 +251,10 @@ export default async function AiCodingInterviews({ searchParams }: Props) {
         <Link href="/practice-coding-with-ai" className={link}>
           where you can practise coding with AI
         </Link>
+        . And if the problem is vague, does a stronger model help?{' '}
+        <Link href="/vague-prompt-study" className={link}>
+          We tested four
+        </Link>
         .
       </p>
       <Link href="/lvc/problems" className="mt-8 inline-flex h-11 items-center rounded-md bg-brand-primary px-6 font-semibold text-dark-950 hover:bg-brand-primary-hover">

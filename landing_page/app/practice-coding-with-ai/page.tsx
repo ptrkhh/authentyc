@@ -224,6 +224,10 @@ export default async function PracticeCodingWithAi({ searchParams }: Props) {
         <Link href="/ai-coding-interviews" className={link}>
           which companies let you use AI in a coding interview
         </Link>
+        . Wondering how much the AI model matters? See{' '}
+        <Link href="/vague-prompt-study" className={link}>
+          our test with vague descriptions
+        </Link>
         .
       </p>
 

@@ -79,6 +79,12 @@ export default async function ProblemsPage({ searchParams }: Props) {
           Which companies let you use AI in a coding interview
         </a>
       </p>
+      <p className="mt-2 text-sm text-muted-foreground">
+        Is it the model or the prompt?{' '}
+        <a href="/vague-prompt-study" className="underline underline-offset-4">
+          What four AI models did with vague descriptions
+        </a>
+      </p>
       {player && UUID.test(player) && (
         <details className="mt-8 text-xs text-muted-foreground">
           <summary className="cursor-pointer">See or delete your games</summary>

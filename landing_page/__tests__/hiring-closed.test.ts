@@ -76,7 +76,7 @@ it('refuses an open-to-work profile before storing anything', async () => {
 });
 
 it('lists the open problems in the sitemap, and no hiring pages', async () => {
-  expect((await sitemap()).map((page) => new URL(page.url).pathname)).toEqual(['/', '/', '/lvc/problems', '/ai-coding-interviews', '/practice-coding-with-ai', '/lvc/problems/hotel-elevator', '/privacy', '/terms']);
+  expect((await sitemap()).map((page) => new URL(page.url).pathname)).toEqual(['/', '/', '/lvc/problems', '/ai-coding-interviews', '/practice-coding-with-ai', '/vague-prompt-study', '/lvc/problems/hotel-elevator', '/privacy', '/terms']);
 });
 
 // In the middleware, because a redirect from the page itself still sends the page's title and description.

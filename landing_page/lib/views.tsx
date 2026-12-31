@@ -4,7 +4,7 @@ import { ReportView } from '@/components/ReportView';
 type Query = Record<string, string | string[] | undefined>;
 
 /** The pages whose visits count. The problem pages count too: app/api/view checks that the problem is open. */
-export const PAGES = ['/lvc', '/lvc/problems', '/ai-coding-interviews', '/practice-coding-with-ai'] as const;
+export const PAGES = ['/lvc', '/lvc/problems', '/ai-coding-interviews', '/practice-coding-with-ai', '/vague-prompt-study'] as const;
 export const PROBLEM = '/lvc/problems/';
 type Page = (typeof PAGES)[number] | `${typeof PROBLEM}${string}`;
 
