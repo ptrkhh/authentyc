@@ -4,7 +4,7 @@ import { Leaderboard } from '@/components/lvc/Leaderboard';
 import { LVC_URL } from '@/lib/constants';
 import { LVC_COPY } from '@/lib/copy';
 import { newToday } from '@/lib/lvc/play';
-import { countView } from '@/lib/views';
+import { CountView } from '@/lib/views';
 
 // The leaderboard is read on every visit, and the build has no database.
 export const dynamic = 'force-dynamic';
@@ -25,7 +25,6 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 
 /** LeetVibeCode's home. middleware.ts serves it at / on LeetVibeCode's host. */
 export default async function LeetVibeCodeHome({ searchParams }: Props) {
-  await countView('/lvc', searchParams);
   // The page opens without the database too, with the button from the copy.
   const today = await newToday().catch((error) => console.error('[lvc] could not read the new problem', error));
   const { hero } = LVC_COPY;
@@ -33,6 +32,7 @@ export default async function LeetVibeCodeHome({ searchParams }: Props) {
   return (
     <Landing copy={cta ? { ...LVC_COPY, hero: { ...hero, cta } } : LVC_COPY}>
       <Leaderboard />
+      <CountView path="/lvc" searchParams={searchParams} />
     </Landing>
   );
 }

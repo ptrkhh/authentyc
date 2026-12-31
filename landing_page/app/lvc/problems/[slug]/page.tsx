@@ -8,7 +8,7 @@ import { LVC_URL } from '@/lib/constants';
 import { isServed } from '@/lib/countries';
 import { practiceMetadata } from '@/lib/lvc/metadata';
 import { aiIsOff, loadAttempt, loadProblem, nextProblemDay, timeUntil, viewOf } from '@/lib/lvc/play';
-import { countView } from '@/lib/views';
+import { CountView } from '@/lib/views';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,7 +32,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ProblemPage({ params, searchParams }: Props) {
   const problem = await problemOf((await params).slug);
   if (!problem) notFound();
-  await countView(`/lvc/problems/${problem.slug}`, searchParams);
   const attempt = await loadAttempt((await cookies()).get('lvc_player')?.value, problem.slug);
   const visitor = await headers();
   const [next, aiOff] = await Promise.all([nextProblemDay(), aiIsOff()]);
@@ -43,6 +42,7 @@ export default async function ProblemPage({ params, searchParams }: Props) {
   const home = visitor.get('host') === new URL(LVC_URL).host ? '/' : '/lvc';
   return (
     <main id="main-content" className="mx-auto max-w-6xl px-6 pb-12 pt-3 sm:pt-12">
+      <CountView path={`/lvc/problems/${problem.slug}`} searchParams={searchParams} />
       <Machine slug={problem.slug} className="float-right -mt-2 ml-4 h-8 sm:-mt-6 sm:h-24" />
       <p className="mb-1 text-sm text-muted-foreground sm:mb-6">
         <a href={home} className="font-semibold text-brand-primary underline underline-offset-4">

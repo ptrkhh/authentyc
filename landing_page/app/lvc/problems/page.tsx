@@ -4,7 +4,7 @@ import { LVC_URL } from '@/lib/constants';
 import { isServed } from '@/lib/countries';
 import { practiceMetadata } from '@/lib/lvc/metadata';
 import { listProblems, timeUntil, UUID } from '@/lib/lvc/play';
-import { countView } from '@/lib/views';
+import { CountView } from '@/lib/views';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,13 +17,13 @@ export const metadata = practiceMetadata(
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export default async function ProblemsPage({ searchParams }: Props) {
-  await countView('/lvc/problems', searchParams);
   const player = (await cookies()).get('lvc_player')?.value;
   const { problems, solved, next } = await listProblems(player);
   const visitor = await headers();
   const home = visitor.get('host') === new URL(LVC_URL).host ? '/' : '/lvc';
   return (
     <main id="main-content" className="mx-auto max-w-3xl px-6 py-16">
+      <CountView path="/lvc/problems" searchParams={searchParams} />
       <p className="mb-8 text-sm text-muted-foreground">
         <a href={home} className="font-semibold text-brand-primary underline underline-offset-4">
           LeetVibeCode
@@ -77,6 +77,12 @@ export default async function ProblemsPage({ searchParams }: Props) {
         Preparing for a job?{' '}
         <a href="/ai-coding-interviews" className="underline underline-offset-4">
           Which companies let you use AI in a coding interview
+        </a>
+      </p>
+      <p className="mt-2 text-sm text-muted-foreground">
+        Is it the model or the prompt?{' '}
+        <a href="/vague-prompt-study" className="underline underline-offset-4">
+          What four AI models did with vague descriptions
         </a>
       </p>
       {player && UUID.test(player) && (
