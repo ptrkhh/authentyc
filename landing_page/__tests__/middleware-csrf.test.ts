@@ -31,6 +31,19 @@ it("serves LeetVibeCode's home at / on its host, and nothing else changes", () =
   expect(get('https://www.authentyc.ai/').headers.get('x-middleware-rewrite')).toBeNull();
 });
 
+it('serves /lvc/id with the pages of /lvc, told that they are in Bahasa Indonesia', () => {
+  const get = (path: string) => middleware(new NextRequest(`https://leetvibecode.authentyc.ai${path}`)).headers;
+  for (const [path, page] of [['/lvc/id?utm_source=x', '/lvc?utm_source=x'], ['/lvc/id/problems', '/lvc/problems'], ['/lvc/id/problems/id-card', '/lvc/problems/id-card']]) {
+    expect(get(path).get('x-middleware-rewrite')).toBe(`https://leetvibecode.authentyc.ai${page}`);
+    expect(get(path).get('x-middleware-request-x-lang')).toBe('id');
+  }
+  // English pages, addresses that only look like it, and the pictures, which have their own files.
+  for (const path of ['/lvc', '/lvc/problems/id', '/lvc/idea', '/lvc/id/opengraph-image', '/lvc/id/problems/bus/opengraph-image']) {
+    expect(get(path).get('x-middleware-rewrite')).toBeNull();
+    expect(get(path).get('x-middleware-request-x-lang')).toBeNull();
+  }
+});
+
 describe('middleware CSRF — same-origin invariant (production)', () => {
   it('allows a same-origin POST on the apex domain', () => {
     const res = postFrom('authentyc.ai', { origin: 'https://authentyc.ai' });

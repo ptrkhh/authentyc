@@ -14,10 +14,16 @@ export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   // Here and not in the pages: a page's own redirect still sends its title, description and share image.
   if (!HIRING_OPEN && /^\/(developers|id)(\/|$)/.test(pathname)) return NextResponse.redirect(LVC_URL);
+  const headers = new Headers(request.headers);
+  const rewrite = (path: string) => NextResponse.rewrite(new URL(path + request.nextUrl.search, request.url), { request: { headers } }); // with the link's tags, for lib/views.ts
+  // /lvc/id/... is /lvc/... in Bahasa Indonesia: the same pages, which read the language with pageLang(). Only the pictures have their own files.
+  const inIndonesian = /^\/lvc\/id(?=\/|$)(?!.*\/opengraph-image)/.test(pathname);
+  if (inIndonesian) headers.set('x-lang', 'id');
   // LeetVibeCode is this app on its own host, with its own home page; every other page is shared.
-  const response =
-    pathname === '/' && request.headers.get('host') === LVC_HOST
-      ? NextResponse.rewrite(new URL(`/lvc${request.nextUrl.search}`, request.url)) // with the link's tags, for lib/views.ts
+  const response = inIndonesian
+    ? rewrite(pathname.replace('/id', ''))
+    : pathname === '/' && request.headers.get('host') === LVC_HOST
+      ? rewrite('/lvc')
       : NextResponse.next();
 
   // --- Security Headers ---

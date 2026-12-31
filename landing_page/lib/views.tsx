@@ -1,5 +1,7 @@
 import { headers } from 'next/headers';
 import { ReportView } from '@/components/ReportView';
+import { pageLang } from '@/lib/lvc/metadata';
+import { inLang } from '@/lib/lvc/strings';
 
 type Query = Record<string, string | string[] | undefined>;
 
@@ -25,8 +27,8 @@ export function viewSource(visitor: Pick<Headers, 'get'>, query: Query): string 
   }
 }
 
-/** Counts a visit once the page has been looked at for a few seconds. Stores no IP address, cookie or player ID. */
+/** Counts a visit once the page has been looked at for a few seconds. `path` is the English one. Stores no IP address, cookie or player ID. */
 export async function CountView({ path, searchParams }: { path: Page; searchParams: Promise<Query> }) {
   const source = viewSource(await headers(), await searchParams);
-  return source && <ReportView path={path} source={source} />;
+  return source && <ReportView path={inLang(path, await pageLang())} source={source} />;
 }

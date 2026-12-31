@@ -1,6 +1,7 @@
 /**
  * Landing page copy: employers in English (/), developers in English (/developers) and
- * Bahasa Indonesia (/id), and LeetVibeCode in English (/ on its own host, /lvc here).
+ * Bahasa Indonesia (/id), and LeetVibeCode in English (/ on its own host, /lvc here) and
+ * Bahasa Indonesia (/lvc/id). The rest of LeetVibeCode's texts are in lib/lvc/strings.ts.
  */
 
 import { LVC_URL, type Site } from '@/lib/constants';
@@ -487,4 +488,120 @@ export const LVC_COPY: Copy = {
     ...formErrors,
   },
   footer,
+};
+
+export const LVC_COPY_ID: Copy = {
+  lang: 'id',
+  side: 'developer',
+  site: 'lvc',
+  brand: 'LeetVibeCode',
+  links: [
+    { href: '/lvc/id/problems', label: 'Latihan' },
+    { href: '#leaderboard', label: 'Papan peringkat' },
+  ],
+  hero: {
+    eyebrow: 'Teka-teki gratis buat kamu yang ngoding pakai AI',
+    title: 'Mesin tua ini punya rahasia. Bisa kamu temukan?',
+    subtitle:
+      'Beri input dan lihat apa yang dilakukannya. Kalau aturan rahasianya sudah ketemu, jelaskan ke AI dengan kata-kata biasa. AI yang menulis kodenya, lalu tes tersembunyi memeriksanya.',
+    cta: {
+      label: 'Coba soal lift hotel',
+      href: '/lvc/id/problems/hotel-elevator',
+      note: 'Gratis, tanpa daftar, dan kamu tidak perlu menulis kode.',
+      more: { label: 'Semua soal', href: '/lvc/id/problems' },
+    },
+  },
+  challenge: {
+    title: 'Bisa mengalahkan AI yang bekerja sendirian?',
+    body: 'Selesaikan satu tantangan coding dengan AI apa pun yang kamu suka, termasuk agent. Brief-nya sengaja tidak lengkap dan kode lamanya punya keanehan yang tidak didokumentasikan, jadi kamu mengujinya dulu dengan beberapa run sebelum mulai membuat. Tes tersembunyi menilai kodemu dari 0 sampai 100, dan kamu melihatnya berdampingan dengan skor coding agent AI yang bekerja sendirian. Tantangan berskor ini terpisah dari soal latihan: pakai AI-mu sendiri, 45 menit, satu kesempatan. Halaman tantangannya berbahasa Inggris.',
+    beside: {
+      title: 'Latihan dulu, tanpa daftar',
+      body: 'Robot penyedot debu, lift hotel, papan skor arcade: sistem lama dengan aturan yang tidak pernah ditulis. Temukan aturannya, lalu jelaskan ke AI yang menulis kodenya. Semua orang memakai AI yang sama, dan kamu bisa melihat hasil pemain AI di soal yang sama.',
+    },
+  },
+  steps: {
+    heading: 'Cara kerja tantangan berskor',
+    items: [
+      {
+        title: 'Daftar dengan email',
+        body: 'Kami kirim link pribadi ke tantanganmu. Mulai kapan saja saat kamu punya waktu satu jam.',
+      },
+      {
+        title: 'Uji dulu, baru buat',
+        body: '45 menit, jatah run kode lama yang terbatas, dan maksimal tiga kali submit. Pakai chatbot, coding agent, atau script buatanmu: agent-mu bisa memanggil API tantangannya sendiri.',
+      },
+      {
+        title: 'Lihat skormu di samping skor AI',
+        body: 'Tes tersembunyi menilai submit terbaikmu dari 0 sampai 100, berdampingan dengan skor AI yang bekerja sendirian di tantangan yang sama.',
+      },
+      {
+        title: 'Masuk papan peringkat',
+        body: 'Kalau mau, pilih nama panggilan untuk memasang skormu di papan peringkat publik. Nama dan alamat email-mu tetap rahasia.',
+      },
+    ],
+  },
+  points: {
+    heading: 'Apa bedanya',
+    items: [
+      {
+        title: 'Brief-nya tidak menyebut semuanya',
+        body: 'Seperti di pekerjaan sungguhan, detail yang hilang ada di kode lama yang cuma bisa kamu jalankan beberapa kali. Memilih apa yang diuji, itulah keahliannya.',
+      },
+      {
+        title: 'Dinilai oleh tes, bukan oleh AI',
+        body: 'Tes tersembunyi yang tetap menilai kodenya. Tidak ada AI yang menghakimimu, dan tidak ada yang menebak-nebak kepribadianmu.',
+      },
+      {
+        title: 'Skormu milikmu',
+        body: 'Cuma kamu yang melihat hasilmu, kecuali kamu memilih nama panggilan untuk papan peringkat. Kamu bisa keluar dari sana kapan saja.',
+      },
+    ],
+  },
+  faq: {
+    heading: 'Pertanyaan umum',
+    items: [
+      { title: 'Apakah gratis?', body: 'Ya, selalu. Tidak ada hadiah: kamu bermain demi skornya.' },
+      {
+        title: 'Boleh pakai AI?',
+        body: 'Boleh. Di tantangan berskor, AI apa pun: chatbot, coding agent, apa saja. Justru itu intinya. Soal latihan sudah punya AI bawaan, yang sama untuk semua pemain.',
+      },
+      {
+        title: 'Siapa yang boleh ikut?',
+        body: 'Siapa pun yang berusia 18 tahun ke atas, dari mana saja kecuali Uni Eropa, EEA, Inggris, dan negara yang terkena sanksi menyeluruh Amerika Serikat.',
+      },
+      {
+        title: 'Siapa yang melihat hasilku?',
+        body: 'Cuma kamu, kecuali kamu memilih nama panggilan: papan peringkat akan menampilkannya bersama skor dan tanggalnya. Kamu bisa keluar dari papan peringkat kapan saja.',
+      },
+      {
+        title: 'Bisa main lagi?',
+        body: 'Untuk sekarang, tantangan berskor cuma sekali per orang, supaya skornya bisa dibandingkan. Soal latihan tidak perlu daftar; tiap soal dimainkan sekali, dan AI bawaan yang gratis punya batas harian.',
+      },
+      {
+        title: 'Siapa yang menjalankan LeetVibeCode?',
+        body: 'Authentyc. Keduanya tidak pernah meminta biaya, deposit, atau data rekening darimu.',
+      },
+    ],
+  },
+  form: {
+    heading: 'Ikuti tantangannya',
+    body: 'Gratis. Link tantanganmu langsung kami kirim lewat email. Siapkan waktu satu jam.',
+    email: 'Email',
+    emailPlaceholder: 'nama@email.com',
+    country: 'Negara tempat tinggal',
+    choose: 'Pilih salah satu',
+    consent: {
+      before: 'Saya berusia 18 tahun ke atas, setuju dengan ',
+      link: 'kebijakan privasi',
+      href: '/privacy#id',
+      after: ', dan bersedia menerima email dari LeetVibeCode.',
+    },
+    submit: 'Kirim tantangannya',
+    submitting: 'Mengirim…',
+    success: 'Cek email-mu: link tantanganmu sedang dikirim. Cek juga folder spam.',
+    invalid: DEVELOPER_COPY_ID.form.invalid,
+    rateLimited: DEVELOPER_COPY_ID.form.rateLimited,
+    error: DEVELOPER_COPY_ID.form.error,
+  },
+  footer: DEVELOPER_COPY_ID.footer,
 };

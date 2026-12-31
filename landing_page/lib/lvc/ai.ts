@@ -33,6 +33,7 @@ const system = (p: Problem) => `You are the coding assistant in LeetVibeCode. A 
 
 Write plain JavaScript: no imports, no input or output, no console. The code must define function ${p.fnName}.
 Reply with at most three short sentences, then the complete code in one \`\`\`js block, short and without comments.
+Write the sentences in the language of the player's prompt.
 
 # ${p.title}
 

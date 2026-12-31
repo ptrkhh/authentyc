@@ -6,8 +6,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { LVC_URL } from '@/lib/constants';
+import type { Lang } from '@/lib/copy';
 import { MAX_PROMPT_CHARS } from '@/lib/lvc/ai';
 import type { View } from '@/lib/lvc/play';
+import { inLang, judgeSays, ONLY_ID, STRINGS } from '@/lib/lvc/strings';
+import { Rich } from './Rich';
 
 type Action = 'prompt' | 'try' | 'submit' | 'hand';
 
@@ -19,7 +22,6 @@ const headingClass = 'mt-10 font-display text-xl font-semibold';
 const errorClass = 'mt-3 text-sm text-red-400';
 const utcDay = () => new Date().toISOString().slice(0, 10);
 const json = (value: unknown) => JSON.stringify(value);
-const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 /** Bold and inline code, the only inline markdown the statements use. */
 const inline = (line: string) =>
@@ -62,66 +64,56 @@ function Statement({ text }: { text: string }) {
 }
 
 /** How a game went: "8 runs, 2 prompts, 2 submissions". */
-const breakdown = (view: View) =>
-  [
-    count(view.tries.length, 'run'),
-    count(view.prompts, 'prompt'),
-    count(view.submissions.length, 'submission'),
-    ...(view.checks.length ? [`${count(view.checks.length, 'check')} by hand`] : []),
-  ].join(', ');
+const breakdown = (view: View, lang: Lang) => STRINGS[lang].play.breakdown(view.tries.length, view.prompts, view.submissions.length, view.checks.length);
 /** Solved by hand and Accepted are different results, so their moves are never compared. */
-const how = (byHand: unknown) => (byHand ? 'by hand' : 'with the AI');
+const how = (byHand: unknown, lang: Lang) => (byHand ? STRINGS[lang].play.byHand : STRINGS[lang].play.withAi);
 
 /** What a player sends to a friend. It never says what the hidden rules are, or who the player is. */
-export function shareText(view: View, beat?: number, beatByHand?: boolean): string {
-  const problems = `${LVC_URL}/lvc/problems`;
+export function shareText(view: View, beat?: number, beatByHand?: boolean, lang: Lang = 'en'): string {
+  const t = STRINGS[lang].share;
+  const problems = LVC_URL + inLang('/lvc/problems', lang);
   const { byHand } = view;
   const text = byHand && !beat
     ? [
-        `I predicted what this old system with secret rules answers, 5 out of 5, ${byHand.prompts ? 'by hand' : 'without the AI'}. It took me ${count(byHand.moves, 'move')}.`,
-        'Can you find its rules too?',
+        byHand.prompts ? t.byHand(byHand.moves) : t.withoutAi(byHand.moves),
+        t.canYouFind,
         `${problems}/${view.slug}?beat=${byHand.moves}&by=hand&utm_source=challenge`,
       ]
     : beat && (byHand || (beatByHand && view.accepted))
-    ? [`You needed ${count(beat, 'move')} ${how(beatByHand)}, I needed ${byHand?.moves ?? view.moves} ${how(byHand)}.`, 'Rematch on the newest problem?', `${problems}?utm_source=reply`]
+    ? [t.different(beat, how(beatByHand, lang), byHand?.moves ?? view.moves, how(byHand, lang)), t.rematch, `${problems}?utm_source=reply`]
     : !view.accepted
-    ? [
-        `${count(view.prompts, 'prompt')}, and this old system's secret rules still beat me.`,
-        `Just asking the AI to "Implement it." passes ${view.lazy.passed} of ${view.hidden} tests. Can you do it?`,
-        `${problems}/${view.slug}?utm_source=share`,
-      ]
+    ? [t.lost(view.prompts), t.lazy(view.lazy.passed, view.hidden), `${problems}/${view.slug}?utm_source=share`]
     : beat
-      ? [`You needed ${beat} moves, I needed ${view.moves} (${breakdown(view)}).`, 'Rematch on the newest problem?', `${problems}?utm_source=reply`]
+      ? [t.against(beat, view.moves, breakdown(view, lang)), t.rematch, `${problems}?utm_source=reply`]
       : [
-          `I found this old system's secret rules and got the AI to match them in ${view.moves} moves (${breakdown(view)}).${view.ai?.moves ? ` An AI player needed ${view.ai.moves}.` : ''}`,
-          `Can you beat ${view.moves}?`,
+          `${t.won(view.moves, breakdown(view, lang))}${view.ai?.moves ? ` ${t.aiNeeded(view.ai.moves)}` : ''}`,
+          t.canYouBeat(view.moves),
           `${problems}/${view.slug}?beat=${view.moves}&utm_source=challenge`,
         ];
   return [`LeetVibeCode: ${view.title}`, ...text].join('\n');
 }
 
 /** The result against the friend who sent the link. */
-function duel(view: View, beat: number, beatByHand = false) {
+function duel(view: View, beat: number, beatByHand = false, lang: Lang) {
+  const t = STRINGS[lang].play;
   const { byHand } = view;
   const moves = byHand?.moves ?? view.moves;
-  const needed = count(beat, 'move');
-  if (!view.accepted && !byHand) return `The challenger solved it ${beatByHand ? 'by hand ' : ''}in ${needed}. They win this one.`;
-  if (Boolean(byHand) !== beatByHand) {
-    return `The challenger solved it ${how(beatByHand)} in ${needed}, you ${how(byHand)} in ${moves}. Those are two different results, so there is no winner.`;
-  }
-  if (moves === beat) return `The challenger needed ${needed} too. A draw.`;
-  return `The challenger needed ${needed}. ${moves < beat ? `You win by ${beat - moves}` : `They win by ${moves - beat}`}.`;
+  if (!view.accepted && !byHand) return beatByHand ? t.theyWinByHand(beat) : t.theyWin(beat);
+  if (Boolean(byHand) !== beatByHand) return t.noWinner(how(beatByHand, lang), beat, how(byHand, lang), moves);
+  if (moves === beat) return t.draw(beat);
+  return moves < beat ? t.youWinBy(beat, beat - moves) : t.theyWinBy(beat, moves - beat);
 }
 
 /** The result against the AI player, once the game is over. */
-function againstAi({ ai, accepted, moves }: View) {
-  if (!ai?.moves) return 'An AI player did not solve it.';
-  if (accepted && moves === ai.moves) return `An AI player needed ${ai.moves} moves too.`;
-  return `An AI player needed ${ai.moves} moves.${accepted && moves < ai.moves ? ` You beat it by ${ai.moves - moves}.` : ''}`;
+function againstAi({ ai, accepted, moves }: View, lang: Lang) {
+  const t = STRINGS[lang].play;
+  if (!ai?.moves) return t.aiFailed;
+  if (accepted && moves === ai.moves) return t.aiSame(ai.moves);
+  return `${t.aiNeeded(ai.moves)}${accepted && moves < ai.moves ? ` ${t.youBeatIt(ai.moves - moves)}` : ''}`;
 }
 
 /** Reads what a player typed; `example` shows what it should look like. Phones type curly quotes, and nobody thinks to quote a plain name. */
-export function parseInput(name: string, text: string, example: unknown): { value: unknown } | { error: string } {
+export function parseInput(name: string, text: string, example: unknown, lang: Lang = 'en'): { value: unknown } | { error: string } {
   const typed = text.trim().replace(/[“”„]/g, '"').replace(/[‘’]/g, "'");
   // Digits without quotes are text too where the problem takes text.
   if (typeof example === 'string' && typed && !/["[\]{}]/.test(typed)) return { value: typed };
@@ -133,11 +125,13 @@ export function parseInput(name: string, text: string, example: unknown): { valu
       if (!isList || Array.isArray(value)) return { value };
     } catch {}
   }
-  return { error: typeof example === 'number' ? `${name} must be a number, such as ${example}.` : `${name} should look like ${json(example)}.` };
+  const { mustBeNumber, shouldLookLike } = STRINGS[lang].play;
+  return { error: (typeof example === 'number' ? mustBeNumber : shouldLookLike)(name, json(example)) };
 }
 
 /** `beat` is the moves of the friend who sent the link, by hand or not; `next` is how long until the next problem. */
-export function Play({ initial, beat, beatByHand, next, aiOff, inIndonesia }: { initial: View; beat?: number; beatByHand?: boolean; next?: string; aiOff?: boolean; inIndonesia?: boolean }) {
+export function Play({ lang = 'en', initial, beat, beatByHand, next, aiOff, inIndonesia }: { lang?: Lang; initial: View; beat?: number; beatByHand?: boolean; next?: string; aiOff?: boolean; inIndonesia?: boolean }) {
+  const t = STRINGS[lang].play;
   const [view, setView] = useState(initial);
   const [busy, setBusy] = useState<Action | ''>('');
   const [latest, setLatest] = useState<Action | ''>('');
@@ -226,7 +220,7 @@ export function Play({ initial, beat, beatByHand, next, aiOff, inIndonesia }: { 
     try {
       const response = await fetch(`/api/lvc/${action}`, {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: { 'content-type': 'application/json', 'x-lang': lang },
         body: JSON.stringify({ slug: view.slug, ...body }),
       });
       const reply = await response.json().catch(() => null);
@@ -238,10 +232,10 @@ export function Play({ initial, beat, beatByHand, next, aiOff, inIndonesia }: { 
       if (reply && 'aiOff' in reply) setOffDay(reply.aiOff ? utcDay() : '');
       setError({
         action,
-        text: reply?.error ?? (response.status === 504 ? 'That took too long, so it was not counted. Try again.' : 'Something went wrong. Try again.'),
+        text: reply?.error ?? (response.status === 504 ? t.tookTooLong : STRINGS[lang].errors.generic),
       });
     } catch {
-      setError({ action, text: `The connection dropped. Reload the page to see if this move counted. Your ${action === 'hand' ? 'answers are' : 'prompt is'} kept.` });
+      setError({ action, text: action === 'hand' ? t.droppedAnswers : t.droppedPrompt });
     } finally {
       setBusy('');
     }
@@ -251,7 +245,7 @@ export function Play({ initial, beat, beatByHand, next, aiOff, inIndonesia }: { 
   function runOldSystem() {
     const parsed: unknown[] = [];
     for (const [i, text] of args.entries()) {
-      const input = parseInput(view.params[i], text, view.examples.at(-1)?.args?.[i]);
+      const input = parseInput(view.params[i], text, view.examples.at(-1)?.args?.[i], lang);
       if ('error' in input) return setError({ action: 'try', text: input.error });
       parsed.push(input.value);
     }
@@ -260,12 +254,12 @@ export function Play({ initial, beat, beatByHand, next, aiOff, inIndonesia }: { 
 
   function share(text: string) {
     // Browsers inside other apps often have neither a share sheet nor a clipboard.
-    const byHand = () => setCopied(`Copy this message:\n\n${text}`);
+    const byHand = () => setCopied(`${t.copyThis}\n\n${text}`);
     if (matchMedia('(pointer: coarse)').matches && navigator.share) {
       return void navigator.share({ text }).catch((reason) => reason?.name !== 'AbortError' && byHand()); // AbortError: they closed it
     }
     if (!navigator.clipboard) return byHand();
-    void navigator.clipboard.writeText(text).then(() => setCopied('Copied. Paste it anywhere.'), byHand);
+    void navigator.clipboard.writeText(text).then(() => setCopied(t.copied), byHand);
   }
 
   /** aria-disabled, not disabled: a button that turns disabled while it works drops the keyboard's place on the page. */
@@ -287,8 +281,8 @@ export function Play({ initial, beat, beatByHand, next, aiOff, inIndonesia }: { 
   const wrong = view.submissions.filter((s) => s.passed < s.total).length;
   const best = Math.max(0, ...view.submissions.map((s) => s.passed));
   const cases = [
-    ...view.examples.map((c, i) => ({ ...c, label: `Example ${i + 1}` })),
-    ...view.tries.map((c, i) => ({ ...c, label: `Your input ${i + 1}` })),
+    ...view.examples.map((c, i) => ({ ...c, label: t.example(i + 1) })),
+    ...view.tries.map((c, i) => ({ ...c, label: t.yourInput(i + 1) })),
   ];
   const visible = view.run?.results ?? [];
   const failing = cases.filter((_, i) => visible[i] && !visible[i].passed).map((c) => c.label);
@@ -298,7 +292,9 @@ export function Play({ initial, beat, beatByHand, next, aiOff, inIndonesia }: { 
   const odd =
     lastTry && view.lazy.plain !== undefined && json(lastTry.args) === json(view.starter) && json(lastTry.expected) !== json(view.lazy.plain);
   // Every statement tells the story first, then what the function must return.
-  const [story, task] = view.statement.split(/^(?=Write a function)/m);
+  const statementLang = view.untranslated ? 'en' : lang;
+  const [story, task] = view.statement.split(new RegExp(`^(?=${STRINGS[statementLang].play.taskStart})`, 'm'));
+  const loadError = view.run?.loadError && judgeSays(view.run.loadError, lang);
   const solved = view.accepted || view.byHand !== null;
   const checksLeft = view.maxChecks - view.checks.length;
   // Saved before the reply, so that a reload after a dropped connection knows too which answers were checked.
@@ -322,30 +318,14 @@ export function Play({ initial, beat, beatByHand, next, aiOff, inIndonesia }: { 
   const notice = view.moves === 0 && (
     <div className="mt-3 space-y-1 text-sm text-muted-foreground">
       <p>
-        By playing you confirm that you are 18 or over and agree to our{' '}
-        <a href="/terms" className="underline">
-          terms
-        </a>{' '}
-        and{' '}
-        <a href="/privacy" className="underline">
-          privacy policy
-        </a>
-        . We store your games in Singapore under a random ID in a cookie, for a year after your last move, and your prompts go to
-        an AI run by Cloudflare (United States). Do not put personal information in a prompt.
+        <Rich text={t.notice} className="underline" />
       </p>
-      <details lang="id" open={inIndonesia}>
-        <summary className="cursor-pointer">Bahasa Indonesia</summary>
-        Dengan bermain, kamu menyatakan bahwa kamu berusia 18 tahun ke atas dan menyetujui{' '}
-        <a href="/terms#id" className="underline">
-          ketentuan
-        </a>{' '}
-        serta{' '}
-        <a href="/privacy#id" className="underline">
-          kebijakan privasi
-        </a>{' '}
-        kami. Kami menyimpan permainanmu di Singapura dengan ID acak dalam cookie, selama satu tahun setelah langkah terakhirmu, dan
-        prompt-mu dikirim ke AI yang dijalankan Cloudflare (Amerika Serikat). Jangan menulis informasi pribadi di dalam prompt.
-      </details>
+      {lang === 'en' && (
+        <details lang="id" open={inIndonesia}>
+          <summary className="cursor-pointer">Bahasa Indonesia</summary>
+          <Rich text={STRINGS.id.play.notice} className="underline" />
+        </details>
+      )}
     </div>
   );
 
@@ -354,28 +334,24 @@ export function Play({ initial, beat, beatByHand, next, aiOff, inIndonesia }: { 
       <h1 className="font-display text-2xl font-bold sm:text-3xl">{view.title}</h1>
       {off && showByHand && (
         <p className="mt-2 rounded-md border border-brand-primary/50 px-2 py-1 text-sm sm:mt-3 sm:px-3 sm:py-2">
-          The AI is back at 00:00 UTC.{' '}
-          {offerByHand && <><a href="#by-hand" className="text-brand-primary underline underline-offset-4">Solve it by hand</a>.</>}
+          {t.aiBack} {offerByHand && <Rich text={t.solveByHandLink} />}
         </p>
       )}
       {beat && !view.done && !view.byHand ? (
         <p className="mt-2 font-medium leading-snug sm:mt-3 sm:text-lg">
-          {beatByHand
-            ? `A friend solved this by hand in ${count(beat, 'move')}. Can you find its secret rules too?`
-            : `A friend found this old system's secret rules in ${beat} moves. Can you do it in fewer?`}
+          {beatByHand ? t.friendByHand(beat) : t.friend(beat)}
         </p>
       ) : (
-        <p className="mt-2 font-medium leading-snug sm:mt-3 sm:text-lg">
-          This old system has secret rules. Run it to find them, then {offerByHand ? 'solve it by hand' : 'tell the AI what to build'}.
-        </p>
+        <p className="mt-2 font-medium leading-snug sm:mt-3 sm:text-lg">{offerByHand ? t.goalByHand : t.goal}</p>
       )}
-      <div className="mt-2 max-w-3xl leading-snug sm:mt-3 sm:leading-normal">
+      {view.untranslated && <p className="mt-2 text-sm text-muted-foreground">{ONLY_ID.untranslated}</p>}
+      <div lang={statementLang} className="mt-2 max-w-3xl leading-snug sm:mt-3 sm:leading-normal">
         <Statement text={story} />
       </div>
       <div className="mt-2 grid grid-cols-1 gap-x-12 sm:mt-6 lg:grid-cols-2">
-        <section aria-label="Problem">
+        <section aria-label={t.problem}>
           <h2 className="font-display text-xl font-semibold">
-            {view.tries.length ? 'Run the old system' : 'Try it: the first input is filled in'}
+            {view.tries.length ? t.runTitle : t.firstRun}
           </h2>
           {view.params.map((name, i) => (
             <div key={name}>
@@ -399,7 +375,7 @@ export function Play({ initial, beat, beatByHand, next, aiOff, inIndonesia }: { 
             className={`mt-2 sm:mt-3 ${primaryClass} ${offClass}`}
             {...press(view.done || triesLeft === 0, runOldSystem)}
           >
-            {busy === 'try' ? 'Running…' : view.tries.length ? `Run the old system (${triesLeft} left)` : 'Run the old system'}
+            {busy === 'try' ? t.running : view.tries.length ? t.runLeft(triesLeft) : t.run}
           </Button>
           <div ref={answer} aria-live="polite" className="scroll-my-4">
             {alert('try')}
@@ -407,19 +383,15 @@ export function Play({ initial, beat, beatByHand, next, aiOff, inIndonesia }: { 
               <div className="mt-3 rounded-md border border-brand-primary/50 p-3 [overflow-wrap:anywhere]">
                 {odd && (
                   <p>
-                    By the description: <code>{json(view.lazy.plain)}</code>
+                    {t.byDescription} <code>{json(view.lazy.plain)}</code>
                   </p>
                 )}
                 <p>
-                  The old system: <code>{json(lastTry.expected)}</code>
+                  {t.oldSystem} <code>{json(lastTry.expected)}</code>
                 </p>
                 <p className="mt-2">
-                  {odd && <strong>They differ: you are on to a secret rule. </strong>}
-                  {triesLeft > 0 ? 'Change the input to test your idea, or ' : 'That was your last run. Now '}
-                  <a href={offerByHand ? '#by-hand' : '#prompt'} className="text-brand-primary underline underline-offset-4">
-                    {offerByHand ? 'solve it by hand' : 'tell the AI'}
-                  </a>
-                  {offerByHand ? '.' : ' what you found.'}
+                  {odd && <strong>{t.differ} </strong>}
+                  <Rich text={triesLeft > 0 ? (offerByHand ? t.nextByHand : t.nextPrompt) : offerByHand ? t.lastRunByHand : t.lastRunPrompt} />
                 </p>
               </div>
             )}
@@ -428,50 +400,40 @@ export function Play({ initial, beat, beatByHand, next, aiOff, inIndonesia }: { 
             <>
               {latest !== 'try' && !view.done && (
                 <p className="mt-2 text-sm text-muted-foreground">
-                  Inputs the old system rejects don&apos;t use a run. Found the rules?{' '}
-                  <a href={offerByHand ? '#by-hand' : '#prompt'} className="text-brand-primary underline underline-offset-4">
-                    {offerByHand ? 'Solve it by hand' : 'Prompt the AI'}
-                  </a>
+                  <Rich text={offerByHand ? t.foundByHand : t.foundPrompt} />
                 </p>
               )}
               <p className="mt-3 text-sm text-muted-foreground">
-                Moves: {view.moves} · Prompts: {view.prompts} of {view.maxPrompts} · Runs of the old system: {view.tries.length} of {view.maxTries} ·
-                Submissions: {view.submissions.length}
-                {view.hand && ` · Checks by hand: ${view.checks.length} of ${view.maxChecks}`}
-                {view.accepted ? ' · Accepted' : view.byHand && ' · Solved by hand'}
+                {[
+                  t.counters(view.moves, view.prompts, view.maxPrompts, view.tries.length, view.maxTries, view.submissions.length),
+                  view.hand && t.checksCounter(view.checks.length, view.maxChecks),
+                  view.accepted ? t.accepted : view.byHand && t.solvedByHand,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
               </p>
             </>
           )}
           {notice}
           <details className="mt-6 text-sm text-muted-foreground">
-            <summary className="cursor-pointer font-semibold text-foreground">How to play</summary>
+            <summary className="cursor-pointer font-semibold text-foreground">{t.howTitle}</summary>
             <ul className="mt-2 list-disc space-y-1 pl-5">
-              <li>
-                Every run, prompt and submission is one move. Solve it in the fewest moves. A wrong submission really costs two: itself
-                and the prompt that fixes it.
-              </li>
-              <li>
-                You can&apos;t type code. Tell the built-in AI what to do in words, up to {MAX_PROMPT_CHARS} characters a prompt and{' '}
-                {view.maxPrompts} prompts in all. It writes and rewrites the code.
-              </li>
-              <li>
-                The old system follows a few rules that the statement leaves out. Run it on inputs of your choice to find them: you
-                get {view.maxTries} runs, and the examples are free.
-              </li>
-              <li>The examples and your inputs become tests you can see, with a ✓ when the AI&apos;s code matches the old system.</li>
-              <li>Submit runs {view.hidden} hidden tests and tells you how many pass.</li>
-              <li>Nobody checks how you play, and there are no prizes. Compare yourself with your friends and with the AI player.</li>
+              {t.how(MAX_PROMPT_CHARS, view.maxPrompts, view.maxTries, view.hidden).map((rule) => (
+                <li key={rule}>{rule}</li>
+              ))}
             </ul>
           </details>
           {task && (
             <>
-              <h2 className={headingClass}>The task for the AI</h2>
-              <Statement text={task} />
+              <h2 className={headingClass}>{t.task}</h2>
+              <div lang={statementLang}>
+                <Statement text={task} />
+              </div>
             </>
           )}
 
-          <h2 className={headingClass}>Tests</h2>
-          {view.run?.loadError && <p className={errorClass}>The AI&apos;s code does not run: {view.run.loadError}</p>}
+          <h2 className={headingClass}>{t.tests}</h2>
+          {loadError && <p className={errorClass}>{t.codeDoesNotRun(loadError)}</p>}
           {cases.map((c, i) => {
             const result = view.run?.results[i];
             const input = view.params.map((name, j) => (view.params.length > 1 ? `${name} = ${json(c.args?.[j])}` : json(c.args?.[j]))).join(', ');
@@ -486,7 +448,7 @@ export function Play({ initial, beat, beatByHand, next, aiOff, inIndonesia }: { 
                 </p>
                 {result && !result.passed && (
                   <p className="text-red-400">
-                    AI&apos;s code: <code>{result.error ?? result.output}</code>
+                    {t.codeSays} <code>{result.error ? judgeSays(result.error, lang) : result.output}</code>
                   </p>
                 )}
               </div>
@@ -494,21 +456,17 @@ export function Play({ initial, beat, beatByHand, next, aiOff, inIndonesia }: { 
           })}
         </section>
 
-        <section aria-label="Your work">
+        <section aria-label={t.work}>
           {showByHand && (
             <>
               <h2 id="by-hand" className={`${headingClass} lg:mt-0`}>
-                {view.moves || !off ? 'Solve it by hand' : 'Next: solve it by hand'}
+                {view.moves || !off ? t.byHandTitle : t.byHandNext}
               </h2>
-              <p className="mt-2">
-                Found the rules? Predict what the old system answers for 5 of the hidden tests. All 5 right means solved by hand. You get{' '}
-                {view.maxChecks} checks. Each check is one move and tells you how many are right, not which.
-              </p>
+              <p className="mt-2">{t.byHandIntro(view.maxChecks)}</p>
               {view.hand ? (
                 <>
                   <p className="mt-2 text-sm text-muted-foreground [overflow-wrap:anywhere]">
-                    Write each answer as the old system does, for example <code>{json(view.examples[0]?.expected)}</code>. Quotes and
-                    brackets don&apos;t matter.
+                    {t.writeLike} <code>{json(view.examples[0]?.expected)}</code>. {t.writeLikeAfter}
                   </p>
                   {view.hand.map((args, i) => (
                     <div key={i}>
@@ -534,21 +492,19 @@ export function Play({ initial, beat, beatByHand, next, aiOff, inIndonesia }: { 
                     {...press(checksLeft === 0 || rechecked, checkAnswers)}
                   >
                     {busy === 'hand'
-                      ? 'Checking…'
+                      ? t.checking
                       : checksLeft === 0
-                        ? 'No checks left'
+                        ? t.noChecks
                         : rechecked
-                          ? 'Change an answer to check again'
-                          : `Check my answers (${checksLeft} left)`}
+                          ? t.recheck
+                          : t.check(checksLeft)}
                   </Button>
                 </>
               ) : (
                 <>
-                  <p className="mt-2 text-sm text-muted-foreground">
-                    Once you see these 5 inputs, the old system no longer runs them. It still runs any other input.
-                  </p>
+                  <p className="mt-2 text-sm text-muted-foreground">{t.beforeInputs}</p>
                   <Button type="button" variant={view.moves ? undefined : 'outline'} className={`mt-3 ${view.moves ? primaryClass : wrapClass} ${offClass}`} {...press(false, () => act('hand', {}))}>
-                    {busy === 'hand' ? 'Opening…' : 'Show the 5 inputs'}
+                    {busy === 'hand' ? t.opening : t.showInputs}
                   </Button>
                 </>
               )}
@@ -556,37 +512,27 @@ export function Play({ initial, beat, beatByHand, next, aiOff, inIndonesia }: { 
                 {alert('hand')}
                 {view.checks.map((right, i) => (
                   <p key={i} className="mt-3 text-sm">
-                    Check {i + 1}: {right} of 5 right.
+                    {t.checked(i + 1, right)}
                   </p>
                 ))}
                 {view.checks.length > 0 && (
                   <p className="mt-1 text-sm">
-                    {checksLeft > 0 ? (
-                      <>
-                        Not there yet.{' '}
-                        <a href="#arg-0" className="text-brand-primary underline underline-offset-4">
-                          Run more inputs
-                        </a>
-                        , change your answers, then check again.
-                      </>
-                    ) : (
-                      `You have used your ${view.maxChecks} checks. When the AI is back, you can still tell it the rules and get Accepted.`
-                    )}
+                    <Rich text={checksLeft > 0 ? t.notYet : t.checksUsed(view.maxChecks)} />
                   </p>
                 )}
               </div>
               {notice}
             </>
           )}
-          <h2 className={`${headingClass} ${showByHand ? '' : 'lg:mt-0'}`}>{view.moves || offerByHand ? 'Prompt the AI' : 'Next: prompt the AI'}</h2>
-          {view.moves === 0 && !offerByHand && <p className="mt-2 text-muted-foreground">First run the old system and look for its rules. Then tell the AI here what to build.</p>}
-          {view.turns.map((t, i) => (
+          <h2 className={`${headingClass} ${showByHand ? '' : 'lg:mt-0'}`}>{view.moves || offerByHand ? t.promptTitle : t.promptNext}</h2>
+          {view.moves === 0 && !offerByHand && <p className="mt-2 text-muted-foreground">{t.promptIntro}</p>}
+          {view.turns.map((turn, i) => (
             <div key={i} className="mt-4 text-sm">
               <p className="whitespace-pre-wrap break-words rounded-md bg-white/5 p-3">
-                <span className="font-semibold">You:</span> {t.prompt}
+                <span className="font-semibold">{t.you}</span> {turn.prompt}
               </p>
               <p className="mt-1 whitespace-pre-wrap break-words p-3">
-                <span className="font-semibold">AI:</span> {t.reply || 'Here is the code.'}
+                <span className="font-semibold">{t.ai}</span> {turn.reply || t.hereIsTheCode}
               </p>
             </div>
           ))}
@@ -594,35 +540,28 @@ export function Play({ initial, beat, beatByHand, next, aiOff, inIndonesia }: { 
             <div aria-live="polite">
               {view.code && (
                 <p className="font-semibold">
-                  {latest === 'prompt' && 'The AI answered. '}
-                  {view.run?.loadError
-                    ? `Its code does not run: ${view.run.loadError}`
-                    : `Its code passes ${visible.length - failing.length} of ${visible.length} tests you can see.`}
+                  {latest === 'prompt' && `${t.answered} `}
+                  {loadError ? t.itsCodeDoesNotRun(loadError) : t.itsCodePasses(visible.length - failing.length, visible.length)}
                 </p>
               )}
-              {latest === 'prompt' && !view.code && <p className="font-semibold">The AI answered without code. Read its answer above.</p>}
-              {failing.length > 0 && <p className="mt-1 text-sm">Not yet: {failing.join(', ')}.</p>}
+              {latest === 'prompt' && !view.code && <p className="font-semibold">{t.answeredWithoutCode}</p>}
+              {failing.length > 0 && <p className="mt-1 text-sm">{t.failing(failing.join(', '))}</p>}
             </div>
             {view.code && !view.accepted && !(view.done && view.run?.loadError) && (
               <Button type="button" className={`mt-3 ${primaryClass} ${offClass}`} {...press(resubmit, () => act('submit', {}))}>
-                {busy === 'submit' ? 'Checking…' : resubmit ? 'Submitted: change the code to submit again' : `Submit to ${view.hidden} hidden tests`}
+                {busy === 'submit' ? t.checking : resubmit ? t.submitted : t.submit(view.hidden)}
               </Button>
             )}
             <div aria-live="polite">
               {alert('submit')}
               {view.submissions.map((s, i) => (
                 <p key={i} className="mt-3 text-sm">
-                  Submission {i + 1}, after prompt {s.prompt}:{' '}
-                  {s.passed === s.total ? <strong>Accepted</strong> : `${s.passed} of ${s.total} hidden tests pass.`}
+                  {t.submission(i + 1, s.prompt)} {s.passed === s.total ? <strong>{t.accepted}</strong> : t.hiddenPass(s.passed, s.total)}
                 </p>
               ))}
               {wrong > 0 && !view.done && (
                 <p className="mt-1 text-sm">
-                  Some rules are still missing, or the AI got one wrong.{' '}
-                  <a href="#arg-0" className="text-brand-primary underline underline-offset-4">
-                    Run more inputs
-                  </a>
-                  , then prompt again.
+                  <Rich text={t.missing} />
                 </p>
               )}
             </div>
@@ -631,60 +570,49 @@ export function Play({ initial, beat, beatByHand, next, aiOff, inIndonesia }: { 
             <div className="mt-6 rounded-md border border-brand-primary/50 p-4">
               <h2 ref={result} tabIndex={-1} className="font-display text-xl font-semibold">
                 {view.accepted
-                  ? `Accepted in ${view.moves} moves`
+                  ? t.acceptedIn(view.moves)
                   : view.byHand
-                    ? `Solved by hand in ${count(view.byHand.moves, 'move')}`
-                    : `Out of prompts. ${view.submissions.length ? `Your best: ${best} of ${view.hidden} hidden tests` : !view.code || view.run?.loadError ? 'The AI left no code that runs' : 'Submit the code to see how it does'}`}
+                    ? t.byHandIn(view.byHand.moves)
+                    : `${t.outOfPrompts} ${view.submissions.length ? t.best(best, view.hidden) : !view.code || loadError ? t.noCodeRuns : t.submitToSee}`}
               </h2>
-              {view.accepted && <p className="mt-1 text-sm text-muted-foreground">{breakdown(view)}</p>}
+              {view.accepted && <p className="mt-1 text-sm text-muted-foreground">{breakdown(view, lang)}</p>}
               {view.byHand && (
                 <p className="mt-1">
-                  You predicted 5 of 5 answers.{' '}
-                  {view.done ? 'You are out of prompts.' : `For "Accepted", get the AI to match the rules too${off ? ': it is back at 00:00 UTC' : ''}.`}
+                  {t.predicted} {view.done ? t.youAreOut : off ? t.forAcceptedLater : t.forAccepted}
                 </p>
               )}
-              {beat && <p className="mt-3 font-semibold">{duel(view, beat, beatByHand)}</p>}
-              {!view.byHand && <p className="mt-3">{againstAi(view)}</p>}
-              <p className="mt-1 text-sm text-muted-foreground">
-                The prompt &quot;Implement it.&quot; alone passes {view.lazy.passed} of {view.hidden} hidden tests.
-              </p>
+              {beat && <p className="mt-3 font-semibold">{duel(view, beat, beatByHand, lang)}</p>}
+              {!view.byHand && <p className="mt-3">{againstAi(view, lang)}</p>}
+              <p className="mt-1 text-sm text-muted-foreground">{t.lazy(view.lazy.passed, view.hidden)}</p>
               <div className="mt-4 flex flex-wrap gap-3">
                 {solved && beat && (
-                  <Button type="button" className={primaryClass} onClick={() => share(shareText(view, beat, beatByHand))}>
-                    Answer the challenger
+                  <Button type="button" className={primaryClass} onClick={() => share(shareText(view, beat, beatByHand, lang))}>
+                    {t.answerChallenger}
                   </Button>
                 )}
                 <Button
                   type="button"
                   variant={solved && !beat ? undefined : 'outline'}
                   className={solved && !beat ? primaryClass : 'h-11'}
-                  onClick={() => share(shareText(view))}
+                  onClick={() => share(shareText(view, undefined, undefined, lang))}
                 >
-                  {solved ? 'Challenge a friend' : 'Share your result'}
+                  {solved ? t.challenge : t.share}
                 </Button>
               </div>
-              <p className="mt-2 text-sm text-muted-foreground">The message shows your result and nothing about who you are.</p>
+              <p className="mt-2 text-sm text-muted-foreground">{t.sharePrivate}</p>
               <p role="status" className="mt-2 select-text whitespace-pre-wrap text-sm [overflow-wrap:anywhere]">
                 {copied}
               </p>
-              {next && <p className="mt-4 text-sm">The next problem comes in {next}.</p>}
+              {next && <p className="mt-4 text-sm">{STRINGS[lang].next(next)}</p>}
               <p className="mt-4 text-sm">
-                {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- Back would show an old game */}
-                <a href="/lvc/problems" className="text-brand-primary underline underline-offset-4">
-                  See all your results
-                </a>{' '}
-                or{' '}
-                <a href={`${LVC_URL}/#challenge`} className="text-brand-primary underline underline-offset-4">
-                  take the scored challenge
-                </a>
-                .
+                <Rich text={t.allResults(inLang('/lvc/problems', lang), `${LVC_URL}${lang === 'en' ? '/' : inLang('/lvc', lang)}#challenge`)} />
               </p>
             </div>
           )}
           {!view.done && (
             <>
               <Label htmlFor="prompt" className="mt-6 block">
-                Prompt {view.prompts + 1} of {view.maxPrompts}: what should the code do?
+                {t.promptLabel(view.prompts + 1, view.maxPrompts)}
               </Label>
               <Textarea
                 id="prompt"
@@ -696,7 +624,8 @@ export function Play({ initial, beat, beatByHand, next, aiOff, inIndonesia }: { 
                 className="mt-2 scroll-mt-12 bg-dark-950"
               />
               <p id="prompt-length" className={`mt-1 text-xs ${tooLong ? 'text-red-400' : 'text-muted-foreground'}`}>
-                {prompt.length} of {MAX_PROMPT_CHARS} characters{tooLong && ': shorten it to send it'}
+                {t.characters(prompt.length, MAX_PROMPT_CHARS)}
+                {tooLong && `: ${t.shorten}`}
               </p>
               <Button
                 type="button"
@@ -704,37 +633,31 @@ export function Play({ initial, beat, beatByHand, next, aiOff, inIndonesia }: { 
                 className={`mt-3 ${view.moves ? primaryClass : wrapClass} ${offClass}`}
                 {...press(!prompt.trim() || tooLong || off, async () => (await act('prompt', { prompt })) && box.current?.value === prompt && write(''))}
               >
-                {busy === 'prompt' ? 'The AI is writing…' : off ? 'The AI is back at 00:00 UTC' : 'Send'}
+                {busy === 'prompt' ? t.writing : off ? t.aiBackButton : t.send}
               </Button>
               <div aria-live="polite">
-                {busy === 'prompt' && <p className="mt-2 text-sm text-muted-foreground">Usually a few seconds, at most 45.</p>}
+                {busy === 'prompt' && <p className="mt-2 text-sm text-muted-foreground">{t.wait}</p>}
                 {alert('prompt')}
                 {!showByHand && alert('hand')}
-                {offerByHand && <p className="mt-2 text-sm">You can <a href="#by-hand" className="text-brand-primary underline underline-offset-4">solve it by hand</a> now, without the AI.</p>}
+                {offerByHand && <p className="mt-2 text-sm"><Rich text={t.canSolveByHand} /></p>}
               </div>
               {!off && notice}
             </>
           )}
           {view.moves > 0 && (
             <p className="mt-3 text-sm text-muted-foreground">
-              {!view.done && "Don't put personal information in a prompt. "}
-              <a href="/terms" className="underline">
-                Terms
-              </a>{' '}
-              ·{' '}
-              <a href="/privacy" className="underline">
-                Privacy
-              </a>
+              {!view.done && `${t.noPersonal} `}
+              <Rich text={t.terms} className="underline" />
             </p>
           )}
 
-          <h2 className={headingClass}>The AI&apos;s code</h2>
+          <h2 className={headingClass}>{t.codeTitle}</h2>
           {view.code ? (
-            <pre tabIndex={0} role="region" aria-label="The AI's code" className={preClass}>
+            <pre tabIndex={0} role="region" aria-label={t.codeTitle} className={preClass}>
               {view.code}
             </pre>
           ) : (
-            <p className="mt-2 text-sm text-muted-foreground">No code yet: send your first prompt.</p>
+            <p className="mt-2 text-sm text-muted-foreground">{t.noCode}</p>
           )}
         </section>
       </div>

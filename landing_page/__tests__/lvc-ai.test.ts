@@ -27,6 +27,7 @@ it('sends the problem, the words of earlier turns and the current code', () => {
   const messages = messagesFor(problem, 'function sum(a) { return 0 }', history, 'Handle empty arrays.');
   expect(messages[0].content).toContain('Add the numbers.');
   expect(messages[0].content).toContain('function sum');
+  expect(messages[0].content).toContain("in the language of the player's prompt");
   expect(messages[2]).toEqual({ role: 'assistant', content: 'Done.\n[code]' });
   expect(messages.at(-1)?.content).toMatch(/^Current code:\n```js\nfunction sum\(a\) \{ return 0 \}\n```\n\nHandle empty arrays\.$/);
 });
