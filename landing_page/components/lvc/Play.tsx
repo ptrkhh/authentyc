@@ -151,12 +151,13 @@ export function Play({ initial, beat, beatByHand, next, aiOff, inIndonesia }: { 
     return () => document.removeEventListener('visibilitychange', checkDay);
   }, []);
   const [answers, setAnswers] = useState(['', '', '', '', '']);
-  const [checked, setChecked] = useState(''); // the answers of the last check
+  const [checked, setChecked] = useState(''); // the answers last sent, after the number of the check that they make
   const [prompt, setPrompt] = useState('');
   const box = useRef<HTMLTextAreaElement>(null);
   // An unsent prompt and the answers by hand stay in this tab, so a reload or a look at the terms does not lose them.
   const draft = `lvc-draft-${initial.slug}`;
   const handDraft = `lvc-hand-${initial.slug}`;
+  const handChecked = `${handDraft}-checked`;
   useEffect(() => {
     try {
       // On a slow phone people type before the page is ready.
@@ -166,8 +167,9 @@ export function Play({ initial, beat, beatByHand, next, aiOff, inIndonesia }: { 
       setPrompt((now) => now || typed || (saved.trim() === initial.turns.at(-1)?.prompt ? '' : saved));
       const answered = JSON.parse(sessionStorage.getItem(handDraft) ?? 'null');
       if (answered) setAnswers((now) => (now.some(Boolean) ? now : answered));
+      setChecked((now) => now || (sessionStorage.getItem(handChecked) ?? ''));
     } catch {} // storage is blocked
-  }, [draft, handDraft, initial.turns]);
+  }, [draft, handDraft, handChecked, initial.turns]);
   function write(text: string) {
     setPrompt(text);
     try {
@@ -183,9 +185,9 @@ export function Play({ initial, beat, beatByHand, next, aiOff, inIndonesia }: { 
   }
   useEffect(() => {
     try {
-      if (view.byHand || view.done) sessionStorage.removeItem(handDraft);
+      if (view.byHand || view.done) [handDraft, handChecked].forEach((key) => sessionStorage.removeItem(key));
     } catch {}
-  }, [handDraft, view.byHand, view.done]);
+  }, [handDraft, handChecked, view.byHand, view.done]);
   const [copied, setCopied] = useState('');
   // The input boxes start from a valid input, so nobody starts from an empty box.
   const [args, setArgs] = useState(() => {
@@ -299,7 +301,17 @@ export function Play({ initial, beat, beatByHand, next, aiOff, inIndonesia }: { 
   const [story, task] = view.statement.split(/^(?=Write a function)/m);
   const solved = view.accepted || view.byHand !== null;
   const checksLeft = view.maxChecks - view.checks.length;
-  const rechecked = json(answers) === checked;
+  // Saved before the reply, so that a reload after a dropped connection knows too which answers were checked.
+  const asCheck = (n: number) => json([n, ...answers]);
+  const rechecked = checked === asCheck(view.checks.length);
+  function checkAnswers() {
+    const sent = asCheck(view.checks.length + 1);
+    setChecked(sent);
+    try {
+      sessionStorage.setItem(handChecked, sent);
+    } catch {}
+    return act('hand', { answers });
+  }
   // Inputs opened while the AI was off stay open after it is back.
   const showByHand = !view.done && !view.byHand && (off || (view.hand !== null && checksLeft > 0));
   const offerByHand = showByHand && off && checksLeft > 0;
@@ -374,11 +386,11 @@ export function Play({ initial, beat, beatByHand, next, aiOff, inIndonesia }: { 
                 id={`arg-${i}`}
                 value={args[i]}
                 onChange={(event) => setArgs(args.map((a, j) => (j === i ? event.target.value : a)))}
-                rows={Math.min(6, Math.ceil(args[i].length / 32) || 1)} // 32 letters fit in a line on a phone
+                rows={Math.min(6, Math.ceil(args[i].length / 24) || 1)} // a guess, for browsers without field-sizing
                 spellCheck={false}
                 autoCapitalize="off"
                 autoCorrect="off"
-                className="mt-1 min-h-11 scroll-mt-12 bg-dark-950 py-2 font-mono sm:mt-1.5 sm:py-2.5"
+                className="mt-1 max-h-44 min-h-11 scroll-mt-12 [field-sizing:content] bg-dark-950 py-2 font-mono sm:mt-1.5 sm:py-2.5"
               />
             </div>
           ))}
@@ -519,7 +531,7 @@ export function Play({ initial, beat, beatByHand, next, aiOff, inIndonesia }: { 
                   <Button
                     type="button"
                     className={`mt-4 ${primaryClass} ${offClass}`}
-                    {...press(checksLeft === 0 || rechecked, async () => (await act('hand', { answers })) && setChecked(json(answers)))}
+                    {...press(checksLeft === 0 || rechecked, checkAnswers)}
                   >
                     {busy === 'hand'
                       ? 'Checking…'

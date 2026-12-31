@@ -317,6 +317,34 @@ it('keeps the answers by hand over a reload, until the problem is solved', async
   expect(boxes().map((box) => (box as HTMLInputElement).value)).toEqual(['', '', '', '', '']);
 });
 
+it('does not check the same answers twice after a reload, even if the reply to the check got lost', async () => {
+  const open = { ...view, hand: [[1], [2], [3], [4], [5]] } as unknown as View;
+  const once = { ...open, checks: [2], moves: 1 } as unknown as View;
+  const boxes = () => screen.getAllByRole('textbox', { name: /^\d\. \d →$/ });
+  const check = () => screen.getByRole('button', { name: /answer/ });
+  const { unmount } = render(<Play initial={open} aiOff />);
+  boxes().forEach((box) => fireEvent.change(box, { target: { value: '7' } }));
+  global.fetch = jest.fn(async () => { throw new Error('offline'); }) as unknown as typeof fetch;
+  fireEvent.click(check());
+  await screen.findByText(/The connection dropped/);
+  expect(check()).toHaveTextContent('Check my answers (3 left)'); // it may not have counted
+  unmount();
+
+  const again = render(<Play initial={once} aiOff />); // it did count
+  expect(check()).toHaveTextContent('Change an answer to check again');
+  fireEvent.click(check());
+  expect(fetch).toHaveBeenCalledTimes(1);
+  fireEvent.change(boxes()[0], { target: { value: '8' } });
+  answer({ ...once, checks: [2, 3], moves: 2 });
+  fireEvent.click(check());
+  await screen.findByText('Check 2: 3 of 5 right.');
+  again.unmount();
+
+  render(<Play initial={{ ...once, checks: [2, 3], moves: 2 }} aiOff />);
+  expect(check()).toHaveTextContent('Change an answer to check again');
+  sessionStorage.clear();
+});
+
 it('does not offer a prompt again that the AI already answered', () => {
   sessionStorage.setItem(`lvc-draft-${view.slug}`, ' go ');
   render(<Play initial={{ ...view, prompts: 1, moves: 1, code: 'f', turns: [{ prompt: 'go', reply: 'Done.' }] }} />);
