@@ -17,6 +17,10 @@ test('names the source of a visit from tags, then the linking site', () => {
   expect(viewSource(from({}), { utm_source: 'Facebook', utm_content: 'vibecodingai' })).toBe('facebook/vibecodingai');
   expect(viewSource(from({ referer: 'https://www.google.com/' }), {})).toBe('www.google.com');
   expect(viewSource(from({ referer: 'https://leetvibecode.authentyc.ai/lvc/problems' }), {})).toBe('internal');
+  // The language switch keeps the tags: the visitor already counted.
+  expect(viewSource(from({ referer: 'https://leetvibecode.authentyc.ai/lvc?utm_source=facebook' }), { utm_source: 'facebook' })).toBe('internal');
+  expect(viewSource(from({ referer: 'https://m.facebook.com/' }), { utm_source: 'facebook' })).toBe('facebook');
+  expect(viewSource(from({ referer: 'not an address' }), {})).toBe('direct');
   expect(viewSource(from({}), {})).toBe('direct');
 });
 

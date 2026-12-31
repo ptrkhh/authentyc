@@ -7,7 +7,7 @@ import { NextRequest } from 'next/server';
 type Row = Record<string, unknown>;
 let db: Record<string, Row[]>;
 let replies: string[];
-let asked: unknown; // the problem as the AI got it
+let asked: unknown; // the problem as the AI got it, and the page's language
 
 const problem = {
   slug: 'double',
@@ -42,8 +42,8 @@ jest.mock('../lib/lvc/ai', () => {
   const actual = jest.requireActual('../lib/lvc/ai');
   return {
     ...actual,
-    ask: async (problem: unknown) => {
-      asked = problem;
+    ask: async (...[problem, , , , , lang]: unknown[]) => {
+      asked = { problem, lang };
       const reply = replies.shift();
       if (reply === 'daily limit') throw new actual.DailyLimit();
       if (!reply) throw new Error('The AI is unavailable (503).');
@@ -212,7 +212,7 @@ test('a player in Bahasa gets the title, the statement and the answers in Bahasa
   replies = [NAIVE];
   const { body } = await move('prompt', { prompt: 'Kalikan dua.' }, '', 'id');
   expect(body).toMatchObject({ title: 'Kali Dua', statement: expect.stringMatching(/^Buat fungsi/), untranslated: false });
-  expect(asked).toEqual({ title: 'Double It', statement: 'Return twice `x`.', fnName: 'double' });
+  expect(asked).toEqual({ problem: { title: 'Double It', statement: 'Return twice `x`.', fnName: 'double' }, lang: 'id' });
   expect((await move('try', { args: ['two'] }, '', 'id')).body.error).toBe('Sistem lama menolak input itu: x must be a number. Ubah dulu input-nya: run ini tidak dihitung.');
   expect((await move('prompt', { prompt: ' ' }, 'GB', 'id')).body.error).toBe('LeetVibeCode belum tersedia di negaramu.');
   // The same game in English.
@@ -224,6 +224,7 @@ test('a problem without a translation shows its English text in Bahasa, and says
   const fresh = await loadAttempt(undefined, 'double');
   expect(viewOf(p, fresh, 'id')).toMatchObject({ title: 'Double It', untranslated: true });
   expect(viewOf(p, fresh)).toMatchObject({ title: 'Double It', untranslated: false });
+  expect(viewOf({ ...p, translations: { id: { title: 'Kali Dua' } } }, fresh, 'id')).toMatchObject({ title: 'Double It', statement: 'Return twice `x`.', untranslated: true });
   db.lvc_problems[0].title_id = 'Kali Dua'; // what the database makes of translations->id->>title
   expect((await listProblems(undefined, 'id')).problems[0].title).toBe('Kali Dua');
   expect((await listProblems(undefined)).problems[0]).toMatchObject({ title: 'Double It' });

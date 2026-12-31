@@ -30,7 +30,7 @@ export type ProblemRow = {
   ai: { accepted: boolean; prompts: number; probes: number; wrong: number };
   published: boolean;
   publish_on: string;
-  translations?: { id?: { title: string; statement: string } } | null;
+  translations?: { id?: { title?: string; statement?: string } } | null;
 };
 /** `hand` marks solving by hand: 0 when the player opened the inputs, which is no move, then the moves so far at each check. */
 export type Submission = { passed: number; total: number; prompt: number; hand?: number };
@@ -62,7 +62,10 @@ export async function loadProblem(slug: string): Promise<ProblemRow | null> {
 }
 
 /** The title and statement in the player's language, or in English while there is no translation. The AI always gets the English ones. */
-export const textOf = (p: ProblemRow, lang: Lang) => (lang === 'id' && p.translations?.id) || p;
+export function textOf(p: ProblemRow, lang: Lang) {
+  const { title, statement } = (lang === 'id' && p.translations?.id) || {};
+  return title && statement ? { title, statement } : p;
+}
 // The lists need the titles only, so the translated statements stay in the database.
 const TITLES = 'title, title_id:translations->id->>title';
 const titleOf = (p: Titles, lang: Lang) => (lang === 'id' && p.title_id) || p.title;
@@ -185,7 +188,8 @@ const judge = (p: ProblemRow, code: string, cases: TestCase[]) => runCases(code,
 /** The code's results on everything the player can see: the examples and their own inputs. */
 const check = (p: ProblemRow, code: string, tries: TestCase[]) => (code ? judge(p, code, [...p.examples, ...tries]) : null);
 
-export async function prompt(p: ProblemRow, a: Attempt, text: string, t: Errors): Promise<Outcome> {
+export async function prompt(p: ProblemRow, a: Attempt, text: string, lang: Lang): Promise<Outcome> {
+  const t = STRINGS[lang].errors;
   text = text.trim();
   if (done(a)) return finished(a, t);
   if (!text) return { error: t.emptyPrompt, status: 400 };
@@ -194,7 +198,7 @@ export async function prompt(p: ProblemRow, a: Attempt, text: string, t: Errors)
   if (await aiIsOff()) return { error: t.aiOff, status: 503, aiOff: true };
   let answer;
   try {
-    answer = await ask({ title: p.title, statement: p.statement, fnName: p.fn_name }, a.code, a.history, text);
+    answer = await ask({ title: p.title, statement: p.statement, fnName: p.fn_name }, a.code, a.history, text, process.env, lang);
   } catch (error) {
     console.error('[lvc/prompt] the AI failed', error);
     // Just after 00:00 UTC a refusal can still be yesterday's: it must not switch the new day off.
@@ -270,14 +274,14 @@ export async function byHand(p: ProblemRow, a: Attempt, answers: string[] | unde
 
 /** What the player sees: never the old system's code or the hidden tests. */
 export function viewOf(p: ProblemRow, a: Attempt, lang: Lang = 'en') {
-  const { title, statement } = textOf(p, lang);
+  const text = textOf(p, lang);
   return {
     slug: p.slug,
-    title,
+    title: text.title,
     difficulty: p.difficulty,
     tags: p.tags,
-    statement,
-    untranslated: lang === 'id' && !p.translations?.id,
+    statement: text.statement,
+    untranslated: lang === 'id' && text === p,
     params: p.params,
     examples: p.examples,
     starter: p.starter,

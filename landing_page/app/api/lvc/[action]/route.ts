@@ -52,7 +52,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     const attempt = await loadAttempt(player, problem.slug);
     const outcome =
       action === 'prompt'
-        ? await prompt(problem, attempt, parsed.data.prompt ?? '', t)
+        ? await prompt(problem, attempt, parsed.data.prompt ?? '', lang)
         : action === 'try'
           ? await tryInput(problem, attempt, parsed.data.args, t)
           : action === 'hand'

@@ -8,7 +8,12 @@
  */
 
 import { usePathname } from 'next/navigation';
-import { STRINGS } from '@/lib/lvc/strings';
+
+// Here and not in lib/lvc/strings.ts, which would add every text in both languages to every page.
+const TEXTS = {
+  en: { title: 'Something went wrong', body: 'An unexpected error occurred while rendering this page. Please try again.', again: 'Try again' },
+  id: { title: 'Ada yang error', body: 'Halaman ini gagal ditampilkan. Coba lagi.', again: 'Coba lagi' },
+};
 
 interface ErrorBoundaryProps {
   error: Error & { digest?: string };
@@ -17,7 +22,7 @@ interface ErrorBoundaryProps {
 
 export default function Error({ error, reset }: ErrorBoundaryProps) {
   console.error('[error-boundary] Component error:', error);
-  const t = STRINGS[usePathname().startsWith('/lvc/id') ? 'id' : 'en'].crash;
+  const t = TEXTS[usePathname().startsWith('/lvc/id') ? 'id' : 'en'];
 
   return (
     <div style={{

@@ -13,12 +13,6 @@ const en = {
   skip: 'Skip to main content',
   playToday: (title: string) => `Play ${title}`, // the home page's button on a day with a new problem
   notServed: 'LeetVibeCode is not available in your country yet.',
-  crash: {
-    title: 'Something went wrong',
-    body: 'An unexpected error occurred while rendering this page. Please try again.',
-    again: 'Try again',
-  },
-
   /** Titles, descriptions and pictures for search engines and link previews. A line on a picture has room for 2 x 25 letters. */
   meta: {
     homeTitle: 'LeetVibeCode: this old machine has a secret. Can you find it?',
@@ -272,12 +266,6 @@ const id: Strings = {
   skip: 'Langsung ke isi halaman',
   playToday: (title) => `Coba: ${title}`,
   notServed: 'LeetVibeCode belum tersedia di negaramu.',
-  crash: {
-    title: 'Ada yang error',
-    body: 'Halaman ini gagal ditampilkan. Coba lagi.',
-    again: 'Coba lagi',
-  },
-
   meta: {
     homeTitle: 'LeetVibeCode: mesin tua ini punya rahasia. Bisa menemukannya?',
     homeDescription:
