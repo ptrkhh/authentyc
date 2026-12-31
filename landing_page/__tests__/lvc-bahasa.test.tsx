@@ -93,7 +93,7 @@ it('cuts the statement in two in either language, and says so when it is still i
 
 it("shows the judge's saved English messages in Bahasa", () => {
   render(<Play lang="id" initial={{ ...view, code: 'x', prompts: 1, moves: 1, run: { loadError: 'Your code must define a function named double.', results: [] } }} />);
-  expect(screen.getByText('Kode AI tidak bisa jalan: Kodenya harus punya fungsi bernama double.')).toBeInTheDocument();
+  expect(screen.getByText('Kode AI tidak bisa dijalankan: Kodenya harus punya fungsi bernama double.')).toBeInTheDocument();
 });
 
 it('sends a friend to the page in Bahasa', () => {

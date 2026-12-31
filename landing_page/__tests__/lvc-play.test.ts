@@ -213,7 +213,7 @@ test('a player in Bahasa gets the title, the statement and the answers in Bahasa
   const { body } = await move('prompt', { prompt: 'Kalikan dua.' }, '', 'id');
   expect(body).toMatchObject({ title: 'Kali Dua', statement: expect.stringMatching(/^Buat fungsi/), untranslated: false });
   expect(asked).toEqual({ title: 'Double It', statement: 'Return twice `x`.', fnName: 'double' });
-  expect((await move('try', { args: ['two'] }, '', 'id')).body.error).toBe('Sistem lama menolak input itu: x must be a number. Run ini tidak dihitung.');
+  expect((await move('try', { args: ['two'] }, '', 'id')).body.error).toBe('Sistem lama menolak input itu: x must be a number. Ubah dulu input-nya: run ini tidak dihitung.');
   expect((await move('prompt', { prompt: ' ' }, 'GB', 'id')).body.error).toBe('LeetVibeCode belum tersedia di negaramu.');
   // The same game in English.
   expect((await move('try', { args: [-3] })).body).toMatchObject({ title: 'Double It', untranslated: false, prompts: 1 });

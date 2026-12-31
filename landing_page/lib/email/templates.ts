@@ -148,13 +148,13 @@ const DEVELOPER_TEXT = {
       'Untuk berhenti menerima email dan menghapus datamu, balas email ini dengan kata "hapus".',
     scam:
       '<strong>Penting:</strong> LeetVibeCode dan Authentyc tidak pernah meminta biaya, deposit, atau data rekening. ' +
-      'Jika ada yang mengaku dari salah satunya dan meminta hal-hal itu, itu penipuan.',
+      'Kalau ada yang mengaku dari LeetVibeCode atau Authentyc dan memintanya, itu penipuan.',
     link: (url: string) => linkParagraphs(url, 'Buka tantanganmu', 'Jika tombolnya tidak bisa diklik, buka link ini:'),
     welcome: {
       subject: 'Tantangan LeetVibeCode-mu sudah siap',
       intro: [
         'Terima kasih sudah mendaftar di LeetVibeCode. Tantanganmu sudah siap.',
-        'Ini satu tantangan coding 45 menit, boleh pakai AI apa pun yang kamu suka, termasuk agent. Kamu dapat brief yang sengaja tidak lengkap dan beberapa kesempatan menjalankan kode lama yang dijelaskannya. Cari tahu apa yang sebenarnya dilakukan kode itu, lalu buat ulang. Tes tersembunyi menilai kodemu dari 0 sampai 100, dan kamu melihatnya berdampingan dengan skor coding agent AI yang bekerja sendirian. Halaman tantangannya berbahasa Inggris. Siapkan waktu satu jam.',
+        'Bentuknya satu tantangan coding 45 menit, boleh pakai AI apa pun yang kamu suka, termasuk agent. Kamu dapat brief yang sengaja tidak lengkap dan beberapa kesempatan menjalankan kode lama yang dijelaskannya. Cari tahu apa yang sebenarnya dilakukan kode itu, lalu buat ulang. Tes tersembunyi menilai kodemu dari 0 sampai 100, dan kamu bisa membandingkannya dengan skor coding agent AI yang bekerja sendirian. Halaman tantangannya berbahasa Inggris. Siapkan waktu satu jam.',
       ],
       outro: [
         'Link ini khusus untukmu, jadi jangan dibagikan. Mulai kapan saja: waktunya baru berjalan saat kamu menekan tombol Start, dan tantangannya hanya bisa dikerjakan sekali.',
@@ -166,7 +166,7 @@ const DEVELOPER_TEXT = {
     reminder: {
       subject: 'Link tantangan LeetVibeCode-mu',
       intro: [
-        'Ada yang mencoba mendaftar di LeetVibeCode dengan alamat email ini. Kamu sudah terdaftar, jadi tidak perlu mendaftar lagi.',
+        'Ada yang mencoba mendaftar di LeetVibeCode dengan alamat email ini (mungkin kamu sendiri). Kamu sudah terdaftar, jadi tidak perlu mendaftar lagi.',
         'Ini link tantanganmu:',
       ],
     },

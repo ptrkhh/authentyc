@@ -501,9 +501,9 @@ export const LVC_COPY_ID: Copy = {
   ],
   hero: {
     eyebrow: 'Teka-teki gratis buat kamu yang ngoding pakai AI',
-    title: 'Mesin tua ini punya rahasia. Bisa kamu temukan?',
+    title: 'Mesin tua ini punya rahasia. Bisa menemukannya?',
     subtitle:
-      'Beri input dan lihat apa yang dilakukannya. Kalau aturan rahasianya sudah ketemu, jelaskan ke AI dengan kata-kata biasa. AI yang menulis kodenya, lalu tes tersembunyi memeriksanya.',
+      'Beri input, lalu lihat hasilnya. Kalau aturan rahasianya sudah ketemu, jelaskan ke AI dengan kata-kata biasa. AI yang menulis kodenya, lalu tes tersembunyi memeriksanya.',
     cta: {
       label: 'Coba soal lift hotel',
       href: '/lvc/id/problems/hotel-elevator',
@@ -512,8 +512,8 @@ export const LVC_COPY_ID: Copy = {
     },
   },
   challenge: {
-    title: 'Bisa mengalahkan AI yang bekerja sendirian?',
-    body: 'Selesaikan satu tantangan coding dengan AI apa pun yang kamu suka, termasuk agent. Brief-nya sengaja tidak lengkap dan kode lamanya punya keanehan yang tidak didokumentasikan, jadi kamu mengujinya dulu dengan beberapa run sebelum mulai membuat. Tes tersembunyi menilai kodemu dari 0 sampai 100, dan kamu melihatnya berdampingan dengan skor coding agent AI yang bekerja sendirian. Tantangan berskor ini terpisah dari soal latihan: pakai AI-mu sendiri, 45 menit, satu kesempatan. Halaman tantangannya berbahasa Inggris.',
+    title: 'Kamu bisa mengalahkan AI yang bekerja sendirian?',
+    body: 'Selesaikan satu tantangan coding dengan AI apa pun yang kamu suka, termasuk agent. Brief-nya sengaja tidak lengkap dan kode lamanya punya kebiasaan aneh yang tidak tercatat di mana pun, jadi kamu menguji kode itu dulu dengan beberapa run sebelum membuat versimu. Tes tersembunyi menilai kodemu dari 0 sampai 100, dan kamu bisa membandingkannya dengan skor coding agent AI yang bekerja sendirian. Tantangan berskor ini terpisah dari soal latihan: pakai AI-mu sendiri, 45 menit, satu kesempatan. Halaman tantangannya berbahasa Inggris.',
     beside: {
       title: 'Latihan dulu, tanpa daftar',
       body: 'Robot penyedot debu, lift hotel, papan skor arcade: sistem lama dengan aturan yang tidak pernah ditulis. Temukan aturannya, lalu jelaskan ke AI yang menulis kodenya. Semua orang memakai AI yang sama, dan kamu bisa melihat hasil pemain AI di soal yang sama.',
@@ -524,15 +524,15 @@ export const LVC_COPY_ID: Copy = {
     items: [
       {
         title: 'Daftar dengan email',
-        body: 'Kami kirim link pribadi ke tantanganmu. Mulai kapan saja saat kamu punya waktu satu jam.',
+        body: 'Kami kirim link pribadi untuk tantanganmu lewat email. Mulai kapan saja saat kamu punya waktu satu jam.',
       },
       {
         title: 'Uji dulu, baru buat',
         body: '45 menit, jatah run kode lama yang terbatas, dan maksimal tiga kali submit. Pakai chatbot, coding agent, atau script buatanmu: agent-mu bisa memanggil API tantangannya sendiri.',
       },
       {
-        title: 'Lihat skormu di samping skor AI',
-        body: 'Tes tersembunyi menilai submit terbaikmu dari 0 sampai 100, berdampingan dengan skor AI yang bekerja sendirian di tantangan yang sama.',
+        title: 'Bandingkan skormu dengan AI',
+        body: 'Tes tersembunyi menilai submit terbaikmu dari 0 sampai 100. Di sampingnya ada skor AI yang bekerja sendirian di tantangan yang sama.',
       },
       {
         title: 'Masuk papan peringkat',
@@ -541,7 +541,7 @@ export const LVC_COPY_ID: Copy = {
     ],
   },
   points: {
-    heading: 'Apa bedanya',
+    heading: 'Yang bikin beda',
     items: [
       {
         title: 'Brief-nya tidak menyebut semuanya',
@@ -549,7 +549,7 @@ export const LVC_COPY_ID: Copy = {
       },
       {
         title: 'Dinilai oleh tes, bukan oleh AI',
-        body: 'Tes tersembunyi yang tetap menilai kodenya. Tidak ada AI yang menghakimimu, dan tidak ada yang menebak-nebak kepribadianmu.',
+        body: 'Kodemu dinilai oleh tes tersembunyi yang tidak berubah-ubah. Tidak ada AI yang menghakimimu, dan tidak ada yang menebak-nebak kepribadianmu.',
       },
       {
         title: 'Skormu milikmu',
@@ -579,7 +579,7 @@ export const LVC_COPY_ID: Copy = {
       },
       {
         title: 'Siapa yang menjalankan LeetVibeCode?',
-        body: 'Authentyc. Keduanya tidak pernah meminta biaya, deposit, atau data rekening darimu.',
+        body: 'Authentyc. LeetVibeCode dan Authentyc tidak pernah meminta biaya, deposit, atau data rekening darimu.',
       },
     ],
   },
@@ -596,7 +596,7 @@ export const LVC_COPY_ID: Copy = {
       href: '/privacy#id',
       after: ', dan bersedia menerima email dari LeetVibeCode.',
     },
-    submit: 'Kirim tantangannya',
+    submit: 'Minta link tantangan',
     submitting: 'Mengirim…',
     success: 'Cek email-mu: link tantanganmu sedang dikirim. Cek juga folder spam.',
     invalid: DEVELOPER_COPY_ID.form.invalid,
