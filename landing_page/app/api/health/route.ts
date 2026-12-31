@@ -9,7 +9,10 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { openProblems } from '@/lib/lvc/play';
 import { supabaseServer } from '@/lib/supabase/server';
+
+const DAILY_FROM = '2027-01-04'; // from this day on, a new practice problem opens every day
 
 interface TableStatus {
   name: string;
@@ -20,6 +23,7 @@ interface HealthResponse {
   status: string;
   timestamp: string;
   service: string;
+  game?: string; // why nobody can play, or why there is nothing new
   database?: {
     connected: boolean;
     tables: TableStatus[];
@@ -39,7 +43,7 @@ export async function GET(request: NextRequest) {
   };
 
   try {
-    const tables = ['developers', 'employers', 'test_sessions', 'rate_limits', 'email_jobs'];
+    const tables = ['developers', 'employers', 'test_sessions', 'rate_limits', 'email_jobs', 'lvc_problems', 'lvc_attempts'];
 
     if (isAuthorized) {
       checks.database = { connected: false, tables: [] };
@@ -71,6 +75,14 @@ export async function GET(request: NextRequest) {
       .eq('status', 'failed')
       .gte('created_at', new Date(Date.now() - 26 * 3_600_000).toISOString());
     if (failed.error || failed.count) checks.status = 'degraded';
+
+    // Read only: no move is played and the AI is not asked.
+    const [newest] = await openProblems();
+    const today = checks.timestamp.slice(0, 10);
+    if (!newest || (today >= DAILY_FROM && newest.publish_on !== today)) {
+      checks.status = 'degraded';
+      checks.game = newest ? 'No new problem today.' : 'No open problem.';
+    }
 
     if (isAuthorized && checks.database) {
       checks.database.connected = allAccessible;
