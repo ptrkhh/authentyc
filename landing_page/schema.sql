@@ -218,7 +218,8 @@ select cron.schedule(
   $$delete from public.lvc_attempts where updated_at < now() - interval '1 year'$$
 );
 
--- How often each page was opened and where people came from. No IP address, cookie or player ID.
+-- How often each page was looked at for 3 seconds (until 31 December 2026: opened) and where people came from.
+-- No IP address, cookie or player ID.
 create table page_views (
   day date not null,
   path text not null,

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { LVC_URL } from '@/lib/constants';
 import { practiceMetadata } from '@/lib/lvc/metadata';
-import { countView } from '@/lib/views';
+import { CountView } from '@/lib/views';
 
 export const dynamic = 'force-dynamic';
 
@@ -166,9 +166,9 @@ function Companies({ rows }: { rows: Row[] }) {
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export default async function AiCodingInterviews({ searchParams }: Props) {
-  await countView('/ai-coding-interviews', searchParams);
   return (
     <main id="main-content" className="mx-auto max-w-3xl px-6 py-16">
+      <CountView path="/ai-coding-interviews" searchParams={searchParams} />
       <p className="mb-8 text-sm text-muted-foreground">
         <a href={LVC_URL} className="font-semibold text-brand-primary underline underline-offset-4">
           LeetVibeCode
